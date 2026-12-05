@@ -1,0 +1,478 @@
+{
+ "surfaces": [
+  {
+   "name": "Armadillo",
+   "file": "surfaces/Armadillo.lshc",
+   "n": 11344,
+   "nf": 22684,
+   "omega_deg": 719.9999999998527,
+   "chi": 2,
+   "bbox": 388.650456997776,
+   "h": 3.2428808717559057,
+   "a_default": 29.934284970054513
+  },
+  {
+   "name": "Bunny",
+   "file": "surfaces/Bunny.lshc",
+   "n": 9067,
+   "nf": 18130,
+   "omega_deg": 719.999999999915,
+   "chi": 2,
+   "bbox": 146.8239179166576,
+   "h": 1.6118086715375002,
+   "a_default": 11.308418785815615
+  },
+  {
+   "name": "Duck(Bob)",
+   "file": "surfaces/Duck_bob.lshc",
+   "n": 14981,
+   "nf": 29962,
+   "omega_deg": -1.5027484758978823e-10,
+   "chi": 0,
+   "bbox": 225.67073242041243,
+   "h": 1.881677051312396,
+   "a_default": 17.369326627499042
+  },
+  {
+   "name": "developableSrf1",
+   "file": "surfaces/developableSrf1.lshc",
+   "n": 15116,
+   "nf": 29782,
+   "omega_deg": -1.4593511071897454,
+   "chi": 1,
+   "bbox": 33.26015562087879,
+   "h": 0.27716947282638926,
+   "a_default": 2.5584874414743624
+  },
+  {
+   "name": "genus1_torus",
+   "file": "surfaces/genus1_torus.lshc",
+   "n": 17619,
+   "nf": 35238,
+   "omega_deg": -1.70172397677024e-10,
+   "chi": 0,
+   "bbox": 34.86009280992134,
+   "h": 0.2905932629027116,
+   "a_default": 2.682399349871184
+  },
+  {
+   "name": "genus2",
+   "file": "surfaces/genus2.lshc",
+   "n": 16358,
+   "nf": 32720,
+   "omega_deg": -720.0000000002054,
+   "chi": -2,
+   "bbox": 47.32006252092671,
+   "h": 0.3944307012081533,
+   "a_default": 3.640898780382954
+  },
+  {
+   "name": "genus3",
+   "file": "surfaces/genus3.lshc",
+   "n": 13493,
+   "nf": 26994,
+   "omega_deg": -1440.0000000001758,
+   "chi": -4,
+   "bbox": 61.450865735199095,
+   "h": 0.5120959331240802,
+   "a_default": 4.727039382683817
+  },
+  {
+   "name": "Goose",
+   "file": "surfaces/goose.lshc",
+   "n": 8860,
+   "nf": 17716,
+   "omega_deg": 719.9999999998818,
+   "chi": 2,
+   "bbox": 169.46968110946696,
+   "h": 1.4163275884313402,
+   "a_default": 13.073793123981602
+  },
+  {
+   "name": "HalfTube",
+   "file": "surfaces/HalfTube.lshc",
+   "n": 12356,
+   "nf": 24295,
+   "omega_deg": -2.6733122477578855,
+   "chi": 1,
+   "bbox": 29.99998529331188,
+   "h": 0.25,
+   "a_default": 2.3076923076923075
+  },
+  {
+   "name": "mix",
+   "file": "surfaces/mix.lshc",
+   "n": 10319,
+   "nf": 20300,
+   "omega_deg": -3.3266535207034345,
+   "chi": 1,
+   "bbox": 61.35456488200588,
+   "h": 0.5112952939884482,
+   "a_default": 4.719648867585676
+  },
+  {
+   "name": "saddle1",
+   "file": "surfaces/saddle1.lshc",
+   "n": 10114,
+   "nf": 19842,
+   "omega_deg": -144.2699056948613,
+   "chi": 1,
+   "bbox": 30.866254282424155,
+   "h": 0.2572269859088066,
+   "a_default": 2.3744029468505223
+  },
+  {
+   "name": "saddle2",
+   "file": "surfaces/saddle2.lshc",
+   "n": 9501,
+   "nf": 18596,
+   "omega_deg": -37.67579405604856,
+   "chi": 1,
+   "bbox": 31.35442331446939,
+   "h": 0.26130539670172287,
+   "a_default": 2.4120498157082113
+  },
+  {
+   "name": "saddle3",
+   "file": "surfaces/saddle3.lshc",
+   "n": 9526,
+   "nf": 18666,
+   "omega_deg": -156.48189434583148,
+   "chi": 1,
+   "bbox": 30.866254283647777,
+   "h": 0.2572269859088066,
+   "a_default": 2.3744029468505223
+  },
+  {
+   "name": "tree",
+   "file": "surfaces/tree.lshc",
+   "n": 38435,
+   "nf": 76266,
+   "omega_deg": -1800.0462720292815,
+   "chi": -4,
+   "bbox": 337.4845930671065,
+   "h": 1.4061859900506348,
+   "a_default": 25.960356739396335
+  },
+  {
+   "name": "treeBig",
+   "file": "surfaces/treeBig.lshc",
+   "n": 7739,
+   "nf": 15220,
+   "omega_deg": -1800.2859749550314,
+   "chi": -4,
+   "bbox": 10517.113135921185,
+   "h": 87.64391194850577,
+   "a_default": 809.0207256785149
+  },
+  {
+   "name": "cylinder",
+   "file": "surfaces/cylinder.lshc",
+   "n": 22321,
+   "nf": 44638,
+   "omega_deg": 719.9999999997945,
+   "chi": 2,
+   "bbox": 139.4718305666958,
+   "h": 1.1622656747255973,
+   "a_default": 10.728606228236284
+  },
+  {
+   "name": "open_cylinder",
+   "file": "surfaces/open_cylinder.lshc",
+   "n": 20366,
+   "nf": 40602,
+   "omega_deg": 358.6786004684282,
+   "chi": 1,
+   "bbox": 139.4717391160198,
+   "h": 1.1622656747255973,
+   "a_default": 10.728606228236284
+  },
+  {
+   "name": "Tube",
+   "file": "surfaces/Tube.lshc",
+   "n": 18235,
+   "nf": 35958,
+   "omega_deg": -4.428518813013257,
+   "chi": 0,
+   "bbox": 34.640852362307136,
+   "h": 0.2886751345948129,
+   "a_default": 2.6646935501059654
+  },
+  {
+   "name": "v3Cone_half",
+   "file": "surfaces/v3Cone_half.lshc",
+   "n": 8795,
+   "nf": 17268,
+   "omega_deg": 135.39194627812967,
+   "chi": 1,
+   "bbox": 28.38628007783899,
+   "h": 0.23660669499467044,
+   "a_default": 2.184061799950804
+  },
+  {
+   "name": "v3Cone_round",
+   "file": "surfaces/v3Cone_round.lshc",
+   "n": 11335,
+   "nf": 22476,
+   "omega_deg": 234.73620801432875,
+   "chi": 1,
+   "bbox": 31.616766267352393,
+   "h": 0.26352272605560473,
+   "a_default": 2.432517471282505
+  },
+  {
+   "name": "v3Cone_sharp",
+   "file": "surfaces/v3Cone_sharp.lshc",
+   "n": 10305,
+   "nf": 20352,
+   "omega_deg": 151.05331613887915,
+   "chi": 1,
+   "bbox": 31.615975036187113,
+   "h": 0.26352313833389723,
+   "a_default": 2.4325212769282825
+  },
+  {
+   "name": "v4Cone_round",
+   "file": "surfaces/v4Cone_round.lshc",
+   "n": 9931,
+   "nf": 19668,
+   "omega_deg": 192.48830223641997,
+   "chi": 1,
+   "bbox": 29.996875490431552,
+   "h": 0.24999430180130808,
+   "a_default": 2.3076397089351515
+  },
+  {
+   "name": "v4Cone_sharp",
+   "file": "surfaces/v4Cone_sharp.lshc",
+   "n": 9222,
+   "nf": 18186,
+   "omega_deg": 104.7851775667103,
+   "chi": 1,
+   "bbox": 29.992830489379973,
+   "h": 0.25,
+   "a_default": 2.3076923076923075
+  },
+  {
+   "name": "v5Cone_round",
+   "file": "surfaces/v5Cone_round.lshc",
+   "n": 8418,
+   "nf": 16578,
+   "omega_deg": 125.69684037828657,
+   "chi": 1,
+   "bbox": 28.94953689134363,
+   "h": 0.2412635431154097,
+   "a_default": 2.2270480902960896
+  },
+  {
+   "name": "v5Cone_sharp",
+   "file": "surfaces/v5Cone_sharp.lshc",
+   "n": 8189,
+   "nf": 16120,
+   "omega_deg": 53.33411855591128,
+   "chi": 1,
+   "bbox": 28.944196795214808,
+   "h": 0.24126354311540524,
+   "a_default": 2.2270480902960483
+  },
+  {
+   "name": "flat disk (n=6)",
+   "file": "surfaces/flat_disk_n6.lshc",
+   "n": 6780,
+   "nf": 13366,
+   "omega_deg": -6.152464975823027e-11,
+   "chi": 1,
+   "bbox": 28.28423883220426,
+   "h": 0.23570226039551584,
+   "a_default": 2.175713172881685
+  }
+ ],
+ "lattices": [
+  {
+   "id": "v4Cone_sharp",
+   "name": "v4 cone, 135 cells",
+   "file": "lattices/v4Cone_sharp_v4_135v.obj",
+   "note": "one 4 at the apex",
+   "scale": 1.0,
+   "len": 30
+  },
+  {
+   "id": "v5Cone_sharp",
+   "name": "v5 cone, 101 cells",
+   "file": "lattices/v5Cone_sharp_v5_101v.obj",
+   "note": "one 5 at the apex",
+   "scale": 1.0,
+   "len": 30
+  },
+  {
+   "id": "tube_v6_90v",
+   "name": "tube, 90 cells",
+   "file": "lattices/tube_v6_90v.obj",
+   "note": "no singular cell",
+   "scale": 0.3,
+   "len": 50
+  },
+  {
+   "id": "tube_v6_84v",
+   "name": "tube, 84 cells",
+   "file": "lattices/tube_v6_84v.obj",
+   "note": "no singular cell",
+   "scale": 0.3,
+   "len": 45
+  },
+  {
+   "id": "y_shape_round_v9_75v",
+   "name": "Y shape, 75 cells",
+   "file": "lattices/y_shape_round_v9_75v.obj",
+   "note": "four 7s and an 8",
+   "scale": 0.3,
+   "len": 90
+  },
+  {
+   "id": "y_shape_round_v9_142v",
+   "name": "Y shape, 142 cells",
+   "file": "lattices/y_shape_round_v9_142v.obj",
+   "note": "six 7s",
+   "scale": 0.3,
+   "len": 100
+  },
+  {
+   "id": "cylinder_v6_104v",
+   "name": "capped cylinder, 104 cells",
+   "file": "lattices/cylinder_v6_104v.obj",
+   "note": "twelve 5s",
+   "scale": 0.3,
+   "len": 155
+  },
+  {
+   "id": "cylinder_v6_158v",
+   "name": "capped cylinder, 158 cells",
+   "file": "lattices/cylinder_v6_158v.obj",
+   "note": "twelve 5s",
+   "scale": 0.3,
+   "len": 100
+  },
+  {
+   "id": "tree_branch45x3_188v",
+   "name": "tree, three branches, 188 cells",
+   "file": "lattices/tree_branch45x3_v9_188v.obj",
+   "note": "six 7s, three 8s",
+   "scale": 0.3,
+   "len": 100
+  },
+  {
+   "id": "canopy_tree_round",
+   "name": "canopy tree, 419 cells",
+   "file": "lattices/canopy_tree_round_v9_419v.obj",
+   "note": "28 sevens and an 8"
+  },
+  {
+   "id": "two_columns_canopy",
+   "name": "two columns with a canopy, 287 cells",
+   "file": "lattices/two_columns_canopy_v9_287v.obj"
+  },
+  {
+   "id": "dodecahedron",
+   "name": "dodecahedron, 32 cells",
+   "file": "lattices/dodecahedron.obj",
+   "note": "twelve 5s",
+   "scale": 0.2,
+   "len": 100
+  },
+  {
+   "id": "quadYShape",
+   "name": "quad mesh Y, as an STL, 221 cells",
+   "file": "lattices/quadYShape.stl",
+   "note": "3 to 12 sides (Ji, 20 Nov)"
+  },
+  {
+   "id": "sphere",
+   "name": "sphere, 122 cells",
+   "file": "lattices/sphere_v3_122v.obj",
+   "note": "twelve 5s"
+  },
+  {
+   "id": "cylinder",
+   "name": "capped cylinder, 290 cells",
+   "file": "lattices/cylinder_v3_290v.obj",
+   "note": "six 5s on each crease"
+  },
+  {
+   "id": "Tube",
+   "name": "open tube, 216 cells",
+   "file": "lattices/Tube_v6_216v.obj"
+  },
+  {
+   "id": "Tube230",
+   "name": "open tube, 230 cells",
+   "file": "lattices/Tube_v6_230v.obj"
+  },
+  {
+   "id": "Bunny",
+   "name": "Bunny, 309 cells",
+   "file": "lattices/Bunny_v3_309v.obj",
+   "note": "61 singular cells"
+  },
+  {
+   "id": "srf",
+   "name": "srf, 365 cells",
+   "file": "lattices/srf_v6_365v.obj",
+   "note": "open surface, three 5s and a 7"
+  },
+  {
+   "id": "torus201",
+   "name": "small torus, 201 cells",
+   "file": "lattices/genus1_torus_v6_201v.obj"
+  },
+  {
+   "id": "torus",
+   "name": "torus, 696 cells",
+   "file": "lattices/genus1_torus_v6_696v.obj",
+   "note": "five closed strands"
+  },
+  {
+   "id": "treeBig",
+   "name": "tree, 527 cells",
+   "file": "lattices/treeBig_v9_527v.obj",
+   "note": "thirty 7s"
+  },
+  {
+   "id": "twocolumn",
+   "name": "two columns, 529 cells",
+   "file": "lattices/twocolumn_v9_529v.obj",
+   "note": "twelve 7s"
+  },
+  {
+   "id": "Duck",
+   "name": "duck, 584 cells",
+   "file": "lattices/Duck_bob_v6_583v.obj",
+   "note": "46 singular cells, closed"
+  }
+ ],
+ "scenes": [
+  {
+   "name": "v5 dome (cm)",
+   "file": "scenes/v5dome_cm.json"
+  },
+  {
+   "name": "dome basic",
+   "file": "scenes/dome_basic.json"
+  },
+  {
+   "name": "dual v5 dome (cm)",
+   "file": "scenes/dualv5dome_cm.json"
+  },
+  {
+   "name": "dual v5 dome, lath groups",
+   "file": "scenes/dualv5dome_cm_hybrid.json"
+  },
+  {
+   "name": "tree (cm)",
+   "file": "scenes/tree_cm.json"
+  },
+  {
+   "name": "v5 dome failure",
+   "file": "scenes/v5dome_failure.json"
+  }
+ ]
+}

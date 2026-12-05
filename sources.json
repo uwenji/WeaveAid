@@ -1,0 +1,23 @@
+{
+ "model": {
+  "app": "TryTriWeave",
+  "commit": "596ab81",
+  "date": "2026-11-24",
+  "subject": "mesh edit tool",
+  "remote": "https://github.com/uwenji/try-tri-weave"
+ },
+ "assemble": {
+  "app": "WeaveTogether",
+  "commit": "c0a8347",
+  "date": "2026-11-26",
+  "subject": "add guide",
+  "remote": "https://github.com/uwenji/WeaveTogether"
+ },
+ "simulate": {
+  "app": "WeaveSim",
+  "commit": "e9af832",
+  "date": "2026-11-25",
+  "subject": "update WeaveSim Web 2026-11-25 20:02 (1 files)",
+  "remote": "https://github.com/uwenji/weave-sim"
+ }
+}

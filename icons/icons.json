@@ -1,0 +1,452 @@
+[
+ {
+  "name": "model",
+  "label": "Model",
+  "used": "shell · workspace",
+  "no": 1
+ },
+ {
+  "name": "assemble",
+  "label": "Assemble",
+  "used": "shell · workspace",
+  "no": 2
+ },
+ {
+  "name": "simulate",
+  "label": "Simulate",
+  "used": "shell · workspace",
+  "no": 3
+ },
+ {
+  "name": "lattice",
+  "label": "Lattice",
+  "used": "Model · Density (Carrier); File menu",
+  "no": 4
+ },
+ {
+  "name": "open",
+  "label": "Open",
+  "used": "shell · the file chip; every workspace · File menu",
+  "no": 18
+ },
+ {
+  "name": "examples",
+  "label": "Examples",
+  "used": "every workspace · File menu",
+  "no": 19
+ },
+ {
+  "name": "export",
+  "label": "Export",
+  "used": "every workspace · File menu",
+  "no": 20
+ },
+ {
+  "name": "display",
+  "label": "Display",
+  "used": "every workspace · button under the navigation cube",
+  "no": 5
+ },
+ {
+  "name": "undo",
+  "label": "Undo",
+  "used": "Model · Edit",
+  "no": 22
+ },
+ {
+  "name": "setup",
+  "label": "Setup",
+  "used": "shell · top bar (panel)",
+  "no": 6
+ },
+ {
+  "name": "monitor",
+  "label": "Monitor",
+  "used": "Simulate · button under the navigation cube",
+  "no": 7
+ },
+ {
+  "name": "theme",
+  "label": "Light / dark",
+  "used": "shell · top bar",
+  "no": 8
+ },
+ {
+  "name": "info",
+  "label": "About",
+  "used": "shell · help and theory links",
+  "no": 9
+ },
+ {
+  "name": "more",
+  "label": "Panel menu",
+  "used": "shell · panel head",
+  "no": 10
+ },
+ {
+  "name": "close",
+  "label": "Close",
+  "used": "shell · panels and sheets",
+  "no": 11
+ },
+ {
+  "name": "chevron",
+  "label": "Collapse",
+  "used": "shell · panel head (turned for expand)",
+  "no": 12
+ },
+ {
+  "name": "grip",
+  "label": "Move",
+  "used": "shell · panel head",
+  "no": 13
+ },
+ {
+  "name": "dock-left",
+  "label": "Left",
+  "used": "shell · panel menu",
+  "no": 14
+ },
+ {
+  "name": "dock-right",
+  "label": "Right",
+  "used": "shell · panel menu",
+  "no": 15
+ },
+ {
+  "name": "float",
+  "label": "Floating",
+  "used": "shell · panel menu",
+  "no": 16
+ },
+ {
+  "name": "height",
+  "label": "Reset height",
+  "used": "shell · panel menu",
+  "no": 17
+ },
+ {
+  "name": "surface",
+  "label": "Surface",
+  "used": "Model · group",
+  "no": 23
+ },
+ {
+  "name": "edge-a",
+  "label": "Edge a",
+  "used": "Model · Density",
+  "no": 24
+ },
+ {
+  "name": "sites",
+  "label": "Sites",
+  "used": "Model · Density",
+  "no": 25
+ },
+ {
+  "name": "uniform-field",
+  "label": "Uniform field",
+  "used": "Model · Singularity",
+  "no": 26
+ },
+ {
+  "name": "from-curvature",
+  "label": "From curvature",
+  "used": "Model · Singularity",
+  "no": 27
+ },
+ {
+  "name": "manual-centre",
+  "label": "Manual centre",
+  "used": "Model · Singular (Local centre)",
+  "no": 28
+ },
+ {
+  "name": "run",
+  "label": "Run",
+  "used": "Model and Simulate · run pill, Grow; Assemble · play",
+  "no": 29
+ },
+ {
+  "name": "pause",
+  "label": "Pause",
+  "used": "Model and Simulate · run pill",
+  "no": 30
+ },
+ {
+  "name": "re-seed",
+  "label": "Re-seed / Reset",
+  "used": "Model · Grow; Simulate · run pill",
+  "no": 31
+ },
+ {
+  "name": "singular",
+  "label": "Singular",
+  "used": "Model · group Singular",
+  "no": 32
+ },
+ {
+  "name": "heal",
+  "label": "Heal",
+  "used": "Model · Edit",
+  "no": 33
+ },
+ {
+  "name": "post-edit",
+  "label": "Post edit",
+  "used": "Model · Edit (Post Edit freezes the lattice)",
+  "no": 34
+ },
+ {
+  "name": "smooth",
+  "label": "Smooth",
+  "used": "Model · Edit",
+  "no": 35
+ },
+ {
+  "name": "flip",
+  "label": "Flip",
+  "used": "Model · Edit",
+  "no": 36
+ },
+ {
+  "name": "collapse",
+  "label": "Collapse",
+  "used": "Model · Edit",
+  "no": 37
+ },
+ {
+  "name": "split",
+  "label": "Split",
+  "used": "Model · Edit",
+  "no": 38
+ },
+ {
+  "name": "to-rim",
+  "label": "To rim",
+  "used": "Model · Edit",
+  "no": 39
+ },
+ {
+  "name": "patch",
+  "label": "Patch",
+  "used": "Model · Edit",
+  "no": 40
+ },
+ {
+  "name": "pattern",
+  "label": "Pattern",
+  "used": "Assemble · group",
+  "no": 41
+ },
+ {
+  "name": "stock-length",
+  "label": "Stock length",
+  "used": "Assemble · Discretise",
+  "no": 42
+ },
+ {
+  "name": "joints",
+  "label": "Joints",
+  "used": "Assemble · group Discretise; Simulate · group",
+  "no": 43
+ },
+ {
+  "name": "suggest",
+  "label": "Suggest",
+  "used": "Assemble · Discretise; Simulate · Joints",
+  "no": 44
+ },
+ {
+  "name": "method",
+  "label": "Method",
+  "used": "Assemble · Plan",
+  "no": 45
+ },
+ {
+  "name": "weavers",
+  "label": "Weavers",
+  "used": "Assemble · Plan",
+  "no": 46
+ },
+ {
+  "name": "starts",
+  "label": "Starts",
+  "used": "Assemble · Plan",
+  "no": 47
+ },
+ {
+  "name": "profile",
+  "label": "Profile",
+  "used": "Assemble · group",
+  "no": 48
+ },
+ {
+  "name": "tune",
+  "label": "Tune",
+  "used": "Assemble · Profile; Simulate · Test",
+  "no": 49
+ },
+ {
+  "name": "markers",
+  "label": "Markers",
+  "used": "Assemble · group Marker",
+  "no": 50
+ },
+ {
+  "name": "lengths",
+  "label": "Lengths",
+  "used": "Assemble · group Check",
+  "no": 51
+ },
+ {
+  "name": "previous",
+  "label": "Previous",
+  "used": "Assemble · history (spare)",
+  "no": 52
+ },
+ {
+  "name": "next",
+  "label": "Next",
+  "used": "Assemble · history (spare)",
+  "no": 53
+ },
+ {
+  "name": "step",
+  "label": "Step",
+  "used": "Simulate · run pill; Model · +500",
+  "no": 55
+ },
+ {
+  "name": "material",
+  "label": "Material",
+  "used": "Simulate · group",
+  "no": 56
+ },
+ {
+  "name": "section",
+  "label": "Section",
+  "used": "Simulate · Material",
+  "no": 57
+ },
+ {
+  "name": "knots",
+  "label": "Knots",
+  "used": "Simulate · Weave, Contact",
+  "no": 58
+ },
+ {
+  "name": "friction",
+  "label": "Friction",
+  "used": "Simulate · Contact",
+  "no": 59
+ },
+ {
+  "name": "gravity",
+  "label": "Gravity",
+  "used": "Simulate · Loads",
+  "no": 60
+ },
+ {
+  "name": "point-load",
+  "label": "Point load",
+  "used": "Simulate · Loads",
+  "no": 61
+ },
+ {
+  "name": "support",
+  "label": "Support",
+  "used": "Simulate · Anchors",
+  "no": 62
+ },
+ {
+  "name": "ground",
+  "label": "Ground",
+  "used": "Simulate · Anchors",
+  "no": 63
+ },
+ {
+  "name": "solver",
+  "label": "Solver",
+  "used": "Simulate · group",
+  "no": 64
+ },
+ {
+  "name": "zero",
+  "label": "Zero",
+  "used": "Simulate · Solver",
+  "no": 65
+ },
+ {
+  "name": "pick-knots",
+  "label": "Pick knots",
+  "used": "Simulate · Results",
+  "no": 66
+ },
+ {
+  "name": "diagram",
+  "label": "Diagram",
+  "used": "Simulate · Results",
+  "no": 67
+ },
+ {
+  "name": "colour-by",
+  "label": "Colour by",
+  "used": "Simulate · Results",
+  "no": 68
+ },
+ {
+  "name": "probe",
+  "label": "Test",
+  "used": "Simulate · group (UTM test, calibration)",
+  "no": 69
+ },
+ {
+  "name": "discretise",
+  "label": "Discretise",
+  "used": "Assemble · group",
+  "no": 54
+ },
+ {
+  "name": "model-option",
+  "label": "Model option",
+  "used": "every workspace · File menu",
+  "no": 21
+ },
+ {
+  "name": "formation",
+  "label": "Formation",
+  "used": "Model · group Formation",
+  "no": 70
+ },
+ {
+  "name": "glide",
+  "label": "Glide",
+  "used": "Model · Edit, option",
+  "no": 71
+ },
+ {
+  "name": "lone",
+  "label": "Lone",
+  "used": "Model · Edit, option",
+  "no": 72
+ },
+ {
+  "name": "pin",
+  "label": "Pin",
+  "used": "Model · Edit, option",
+  "no": 73
+ },
+ {
+  "name": "freeze",
+  "label": "Freeze",
+  "used": "spare (Post Edit uses 34)",
+  "no": 74
+ },
+ {
+  "name": "unfreeze",
+  "label": "Unfreeze",
+  "used": "Model · Edit, after Post Edit",
+  "no": 75
+ }
+]

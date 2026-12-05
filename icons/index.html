@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weave icons</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="lattice.svg">
+<style>
+:root{ --canvas:#f6f6f5; --panel:#fbfbfa; --panel-2:#f0f0ee; --border:#dcdcd9; --fg:#212324; --dim:#70737a; --accent:#2973c7; --warn:#c26a1c; --ok:#2f8a4a; --wv-tone:#2973c7; --wv-icbg:var(--panel); --wv-sel:#2973c7;
+  --ui:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono","SF Mono",Menlo,Consolas,monospace; color-scheme:light; }
+:root[data-theme="dark"]{ --canvas:#1d1f22; --panel:#26282c; --panel-2:#2e3135; --border:#3a3d42; --fg:#e4e5e3; --dim:#9a9ea6; --accent:#6aa6e8; --warn:#e3924a; --ok:#6cc083; --wv-tone:#6aa6e8; color-scheme:dark; }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--canvas); color:var(--fg); font:14px/1.5 var(--ui); }
+main{ max-width:1180px; margin:0 auto; padding:28px 20px 60px; }
+h1{ font-size:24px; margin:0 0 4px; } h2{ font-size:16px; margin:34px 0 8px; }
+p{ margin:6px 0; max-width:74ch; } .dim{ color:var(--dim); } code, .mono{ font-family:var(--mono); font-size:12.5px; }
+code{ background:var(--panel-2); padding:1px 5px; border-radius:4px; }
+a{ color:var(--accent); }
+.bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:16px 0 4px; }
+.bar button, .bar input{ font:inherit; font-size:13px; color:var(--fg); background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:6px 11px; min-height:34px; }
+.bar button{ cursor:pointer; } .bar button.on{ background:var(--wv-sel); color:#fff; border-color:var(--wv-sel); }
+.bar input{ flex:1 1 200px; max-width:320px; }
+.note{ border-left:3px solid var(--accent); background:var(--panel); padding:10px 14px; border-radius:0 8px 8px 0; margin:14px 0; max-width:86ch; }
+.rules{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; margin:12px 0; }
+.rule{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+.rule b{ display:block; margin-bottom:2px; } .rule svg{ display:block; margin:8px 0 2px; }
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:8px; }
+.card{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:10px 12px; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; }
+.card.missing{ border-color:var(--warn); }
+.sizes{ display:flex; align-items:flex-end; gap:8px; grid-row:span 3; padding:6px 8px; border-radius:6px; }
+.sel{ display:inline-flex; padding:5px; border-radius:6px; background:var(--wv-sel); color:#fff; --wv-tone:#fff; --wv-icbg:var(--wv-sel); margin-left:4px; }
+.wv-ic{ display:inline-block; flex:none; line-height:0; } .wv-ic svg{ display:block; width:100%; height:100%; overflow:visible; }
+.wv-ic.missing{ outline:1.5px dashed currentColor; outline-offset:-3px; border-radius:5px; }
+.tone{ display:inline-block; width:12px; height:12px; border-radius:3px; border:1px solid var(--border); vertical-align:-1px; margin-right:5px; }
+.card .n{ font-weight:600; } .card .no{ display:inline-block; min-width:1.6em; font-family:var(--mono); font-size:11.5px; color:var(--accent); } .card .f{ font-family:var(--mono); font-size:11.5px; color:var(--dim); overflow-wrap:anywhere; } .card .u{ font-size:12px; color:var(--dim); }
+.card .bad{ color:var(--warn); font-size:12px; grid-column:1 / -1; }
+.btn{ display:inline-flex; flex-direction:column; align-items:center; gap:3px; width:66px; padding:7px 2px 5px; border-radius:7px; font-size:11px; line-height:1.15; text-align:center; }
+.btn.on{ background:var(--wv-sel); color:#fff; --wv-tone:#fff; --wv-icbg:var(--wv-sel); }
+.demo{ display:flex; gap:6px; flex-wrap:wrap; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:10px; width:max-content; max-width:100%; }
+table{ border-collapse:collapse; margin:8px 0; } td, th{ text-align:left; padding:4px 14px 4px 0; border-bottom:1px solid var(--border); vertical-align:top; } th{ color:var(--dim); font-weight:500; font-size:12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Weave icons</h1>
+  <p class="dim">Every icon file of the app, drawn here exactly as the app draws it. This page reads the files of this folder, so a file you replace shows here after a reload.</p>
+
+  <div class="note">
+    <b>This folder is the only place the app takes its icons from:</b> <code>try-tri-weave/weave/icons/</code>. One SVG file per icon. To change an icon, save your design under the same file name, or redraw it on the sheet <code>source/weave-icons.svg</code> and run <code>node weave/tools/split_icon_sheet.js</code>, which cuts the sheet into these files. No code changes.
+  </div>
+
+  <h2>How a file has to be made</h2>
+  <div class="rules">
+    <div class="rule"><b>SVG, 24 × 24</b>One file per icon, <code>viewBox="0 0 24 24"</code>. The app shows it at 15 to 26 px, so a line thinner than 1 unit gets thinner than a screen pixel.
+      <svg width="96" height="96" viewBox="0 0 24 24"><rect width="24" height="24" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width=".2"/><g stroke="currentColor" stroke-opacity=".15" stroke-width=".1"><path d="M4 0v24M8 0v24M12 0v24M16 0v24M20 0v24M0 4h24M0 8h24M0 12h24M0 16h24M0 20h24"/></g><rect x="2" y="2" width="20" height="20" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width=".2" stroke-dasharray=".8 .8"/><path fill="currentColor" fill-rule="evenodd" d="M12 2l8.66 5v10L12 22l-8.66-5V7zM12 6.6L7.3 9.3v5.4l4.7 2.7 4.7-2.7V9.3z"/></svg>
+      <span class="dim">Keep the drawing inside the dashed 20 × 20 area.</span></div>
+    <div class="rule"><b>Three tones, by the colour you draw in</b>
+      <p><span class="tone" style="background:#000"></span><b style="display:inline">Black</b> is the ink: the text colour of the theme.</p>
+      <p><span class="tone" style="background:#606060"></span><b style="display:inline">Grey</b> (or any colour) is the second tone: blue in the app.</p>
+      <p><span class="tone" style="background:#fff"></span><b style="display:inline">White</b> is a cut: it takes the colour behind the icon.</p>
+      <span class="dim">On a selected button the ink and the second tone are both white, on blue. One file serves light, dark and selected.</span></div>
+    <div class="rule"><b>Strokes and overlaps are fine</b>Nothing has to be flattened: a stroke stays a stroke, shapes may lie over each other, a white line on top separates two shapes. Later shapes cover earlier ones, as in the drawing program.
+      <span class="dim">Left out when a file is read: bitmaps and text. Convert text to outlines, redraw a placed picture as shapes.</span></div>
+    <div class="rule"><b>Same file name</b>The name is how the app finds the icon: <code>edge-a.svg</code>, <code>heal.svg</code> and so on, lower case with hyphens, as listed below. A missing file shows as a dashed square in the app and is marked on this page.</div>
+  </div>
+
+  <h2>As buttons</h2>
+  <div class="demo" id="demo"></div>
+  <p class="dim">A tool is icon and label. A selected tool is filled blue, its icon all white.</p>
+
+  <h2>All icons <span class="dim" id="count" style="font-weight:400;font-size:13px"></span></h2>
+  <div class="bar">
+    <input id="q" type="search" placeholder="filter by name or place" aria-label="filter">
+    <button id="theme" type="button">Dark</button>
+    <span class="dim" id="status"></span>
+  </div>
+  <div id="groups"></div>
+
+  <h2>The sizes the app uses</h2>
+  <table>
+    <tr><th>where</th><th>size on screen</th></tr>
+    <tr><td>tool rail, tool buttons in a panel</td><td>22 px (20 px on a phone held sideways)</td></tr>
+    <tr><td>run pill: the main button</td><td>22 px in a 38 px disc</td></tr>
+    <tr><td>workspace switch, lattice chip, menus, panel heads</td><td>18 px</td></tr>
+  </table>
+  <p class="dim">The files come from the drawn sheet <code>source/weave-icons.svg</code>. <code>weave/tools/split_icon_sheet.js</code> writes one file per cell of the sheet; <code>--keep name</code> leaves a file alone that was redrawn by hand in this folder.</p>
+</main>
+<script type="module">
+import { icon } from '../shell/icons.js';
+const $ = (id) => document.getElementById(id);
+const ic = (name, px) => icon(name).replace('<wv-icon ', `<wv-icon style="width:${px}px;height:${px}px" `);
+const exists = (name) => new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = name + '.svg?' + Date.now(); });
+const check = async (name) => {                                       // what a designer's export can get wrong
+  const notes = [];
+  try {
+    const t = await (await fetch(name + '.svg', { cache: 'no-store' })).text();
+    const vb = /viewBox\s*=\s*["']\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([-\d.]+)[\s,]+([-\d.]+)/.exec(t);
+    if (!vb) notes.push('no viewBox: add viewBox="0 0 24 24"');
+    else if (Math.abs(vb[3] - vb[4]) > 0.01) notes.push(`viewBox is ${+vb[3]} × ${+vb[4]}: make it square (24 × 24)`);
+    const thin = [...t.matchAll(/stroke-width\s*[=:]\s*["']?\s*([\d.]+)/g)].map(m => +m[1]).filter(w => w > 0 && w < 0.6);
+    if (thin.length) notes.push(`has a line ${Math.min(...thin)} thin: under a pixel at every size, it will hardly show`);
+    if (/<text\b/i.test(t)) notes.push('has text: it is left out, convert it to outlines');
+    if (/<image\b/i.test(t)) notes.push('has a placed picture: it is left out, redraw it as shapes');
+  } catch (e) { /* opened from disk without a server: the file check is skipped */ }
+  return notes;
+};
+(async () => {
+  let list;
+  try { list = await (await fetch('icons.json', { cache: 'no-store' })).json(); }
+  catch (e) { $('groups').innerHTML = '<p>Open this page through the app\'s web server (<code>python3 weave/serve.py</code>, then <code>http://localhost:8090/weave/icons/</code>), or on GitHub Pages: a browser does not let a page opened from disk read the list of icons.</p>'; return; }
+  const groups = new Map();
+  for (const x of list) { const g = x.used.split(' · ')[0]; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
+  const title = { shell: 'The shell: top bar, panels, lattice', 'every workspace': 'In every workspace', Model: 'Model', Assemble: 'Assemble', Simulate: 'Simulate' };
+  let h = '';
+  for (const [g, xs] of groups) h += `<h3 style="margin:22px 0 8px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em">${title[g] || g} · ${xs.length}</h3><div class="grid">` + xs.map(x =>
+    `<div class="card" data-name="${x.name}" data-text="${((x.no || '') + ' ' + x.name + ' ' + x.label + ' ' + x.used).toLowerCase()}"><div class="sizes">${ic(x.name, 32)}${ic(x.name, 22)}${ic(x.name, 18)}<span class="sel">${ic(x.name, 22)}</span></div><div class="n"><span class="no">${x.no || ''}</span> ${x.label}</div><div class="f">${x.name}.svg</div><div class="u">${x.used}</div></div>`).join('') + '</div>';
+  $('groups').innerHTML = h; $('count').textContent = `· ${list.length} files`;
+  const demo = ['surface', 'edge-a', 'manual-centre', 'formation', 'heal', 'export'];
+  $('demo').innerHTML = demo.map((n, i) => `<span class="btn${i === 1 ? ' on' : ''}">${ic(n, 22)}<span>${(list.find(x => x.name === n) || { label: n }).label}</span></span>`).join('');
+  let missing = 0, flagged = 0;
+  await Promise.all(list.map(async (x) => {
+    const card = document.querySelector(`.card[data-name="${x.name}"]`);
+    if (!(await exists(x.name))) { missing++; card.classList.add('missing'); card.insertAdjacentHTML('beforeend', `<div class="bad">file missing: ${x.name}.svg</div>`); return; }
+    const notes = await check(x.name); if (notes.length) { flagged++; card.classList.add('missing'); card.insertAdjacentHTML('beforeend', notes.map(n => `<div class="bad">${n}</div>`).join('')); }
+  }));
+  $('status').textContent = missing || flagged ? `${missing} missing, ${flagged} to look at (marked in orange)` : 'all files found, none flagged';
+  $('q').addEventListener('input', () => { const q = $('q').value.trim().toLowerCase(); for (const c of document.querySelectorAll('.card')) c.style.display = !q || c.dataset.text.includes(q) ? '' : 'none'; });
+})();
+$('theme').addEventListener('click', () => { const d = document.documentElement, dark = d.dataset.theme !== 'dark'; d.dataset.theme = dark ? 'dark' : 'light'; $('theme').textContent = dark ? 'Light' : 'Dark'; });
+if (matchMedia('(prefers-color-scheme: dark)').matches) $('theme').click();
+</script>
+</body>
+</html>

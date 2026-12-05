@@ -1,0 +1,528 @@
+<div id="app">
+  <header id="statusbar">
+    <span class="brand">WeaveSim</span>
+    <span id="st-units" class="st mono dim2">[mm·N]</span>
+    <span id="st-topo" class="st">no model</span>
+    <span id="st-run" class="st"></span>
+    <span id="st-msg" class="st dim"></span>
+    <button id="st-backend" class="st pill" title="solver backend — click to switch">…</button>
+    <!-- the theme switch (as in TryTriWeave): light ⟷ dark, the knob on the side in use; follows the system until it is used -->
+    <button id="theme-switch" class="tswitch" type="button" role="switch" aria-checked="false" aria-label="dark theme" title="light / dark — follows the system until you switch it">
+      <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1" fill="currentColor"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.35 1.35M11.45 11.45l1.35 1.35M3.2 12.8l1.35-1.35M11.45 4.55l1.35-1.35"/></g></svg>
+      <span class="track"><span class="knob"></span></span>
+      <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.7 5.7 0 1 0 7.3 7.3z" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <aside id="panel" aria-label="Setup">
+    <div class="side-head" id="setup-head">
+      <button id="setup-toggle" class="side-toggle" aria-expanded="true" title="show / hide the setup"><span class="chev"></span><span class="t">Setup</span></button>
+      <button id="setup-dock" class="nbtn" title="move the setup to the other side of the view">⇄</button>
+    </div>
+    <div id="sections" class="side-body">
+    <details class="sec" name="setup" id="sec-file" open>
+      <summary><span class="chev"></span><h2>1 File</h2><span class="sum" id="sum-file"></span></summary>
+      <div class="body">
+        <div class="row">
+          <label for="sel-example">example</label>
+          <select id="sel-example"><option value="">—</option></select>
+          <span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="Open a scene.json together with its mesh (select both, or drop them on the view). A mesh alone starts a new scene with the default settings.">i</button>
+        </div>
+        <div class="row buttons">
+          <label class="btn file"><input type="file" id="file-scene" accept=".json,.stl,.obj" multiple hidden>Open scene / mesh…</label>
+          <button id="btn-save" class="btn">Save scene</button>
+          <button id="btn-export-results" class="btn">Export results</button>
+          <button id="btn-shot" class="btn">Screenshot</button>
+        </div>
+        <div class="readout" id="ro-file">—</div>
+        <h3>Rhino</h3>
+        <div class="row buttons"><button id="btn-3dm" class="btn" title="Rhino 7 file + a .3dm.json index of the object ids">Export Rhino .3dm</button><span class="readout inline" id="ro-3dm"></span></div>
+        <details class="sub">
+          <summary>export options</summary>
+          <div class="row" id="x3dm-opts">
+            <label class="check"><input type="checkbox" data-x3dm="pre" checked> model (pre)</label>
+            <label class="check"><input type="checkbox" data-x3dm="result" checked> result</label>
+            <label class="check"><input type="checkbox" data-x3dm="joints" checked> joints</label>
+            <label class="check"><input type="checkbox" data-x3dm="supports" checked> supports &amp; loads</label>
+            <label class="check"><input type="checkbox" data-x3dm="input_mesh" checked> input mesh</label>
+            <label class="check"><input type="checkbox" data-x3dm="nurbs" checked> nurbs</label>
+            <span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="Layers by lath group; user text on every object (strand, group, family, values). Result layers, diagrams, contact forces and reactions need a solved state.">i</button>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-weave">
+      <summary><span class="chev"></span><h2>2 Weave</h2><span class="sum" id="sum-weave"></span></summary>
+      <div class="body">
+        <div class="row"><label for="nb-subdiv" class="w">subdivisions / span</label><input type="number" id="nb-subdiv" class="num" min="1" step="1"></div>
+        <div class="row"><label for="nb-overhang" class="w">overhang</label><input type="number" id="nb-overhang" class="num" min="0" step="any"><span class="unit u-len"></span></div>
+        <div class="row"><label for="sel-offset" class="w">knot pre-offset</label><select id="sel-offset"><option value="half_height">half_height</option><option value="none">none</option></select></div>
+        <div class="row"><label for="nb-phase" class="w">seed phase (0/1)</label><input type="number" id="nb-phase" class="num" min="0" max="1" step="1"></div>
+        <div class="row buttons">
+          <button id="btn-regen" class="btn">Regenerate</button>
+          <button id="btn-flipmode" class="btn toggle" title="click laths at crossings to swap over / under">Flip crossings…</button>
+          <button id="btn-clearflips" class="btn">Clear flips</button>
+        </div>
+        <div class="readout" id="ro-weave">—</div>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-material">
+      <summary><span class="chev"></span><h2>3 Units &amp; material</h2><span class="sum" id="sum-material"></span></summary>
+      <div class="body">
+        <div class="row">
+          <label for="sel-len">length</label><select id="sel-len"><option>mm</option><option>cm</option><option>m</option></select>
+          <label for="sel-force">force</label><select id="sel-force"><option>N</option><option>kN</option></select>
+        </div>
+        <div class="row" id="row-groups">
+          <label class="check"><input type="checkbox" id="ck-hybrid"> lath groups</label>
+          <span id="grp-ctl" hidden>
+            <label for="nb-ngroups">groups</label><input type="number" id="nb-ngroups" class="num sm" min="1" max="6" step="1">
+            <label for="sel-group">edit</label><select id="sel-group"></select>
+          </span>
+        </div>
+        <div class="row" id="row-grpname" hidden><label for="tx-grpname" class="w">name</label><input type="text" id="tx-grpname" class="txt"></div>
+        <div id="row-assign" hidden>
+          <div class="row buttons">
+            <button id="btn-lathmode" class="btn toggle" title="click laths in the view to add / remove them (Esc leaves)">Select laths…</button>
+            <button id="btn-piecemode" class="btn toggle" title="click pieces between the joints in the view to add / remove them (needs joints: Monitor › Discretisation; Esc leaves)">Select pieces…</button>
+            <button id="btn-selgroup" class="btn sm" title="select the laths (in piece mode: the pieces) of the edited group">laths of group</button>
+            <button id="btn-lathclear" class="btn sm">clear</button>
+          </div>
+          <div class="row buttons"><button id="btn-assign" class="btn primary">Assign to group</button><span class="readout inline" id="ro-assign"></span>
+            <span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="Whole laths, or single pieces between the joints of a discretisation (Monitor › Discretisation › Run, then Select pieces…), go to a group: a piece takes that group's material, section and active-beam settings in the solver, the rest of its lath keeps the lath's group. Pieces are numbered along the lath from its start; Clear joints drops the piece assignments.">i</button></div>
+        </div>
+        <div class="grid2">
+          <label for="nb-E">E <span class="unit u-stress"></span></label><input type="number" id="nb-E" class="num" step="any" data-bind="material.E">
+          <label for="nb-G">G <span class="unit u-stress"></span></label><input type="number" id="nb-G" class="num" step="any" data-bind="material.G">
+          <label for="nb-rho">density [kg/m³]</label><input type="number" id="nb-rho" class="num" step="any" data-bind="material.density">
+          <label for="nb-w">width X <span class="unit u-len"></span></label><input type="number" id="nb-w" class="num" step="any" data-bind="section.width">
+          <label for="nb-h">height Y <span class="unit u-len"></span></label><input type="number" id="nb-h" class="num" step="any" data-bind="section.height">
+        </div>
+        <details class="sub">
+          <summary>embedment (E90, fc90, H)</summary>
+          <div class="grid2">
+            <label for="nb-E90">E90 ⊥ grain <span class="unit u-stress"></span></label><input type="number" id="nb-E90" class="num" step="any" data-bind="material.E90">
+            <label for="nb-fc90">fc90 crushing <span class="unit u-stress"></span></label><input type="number" id="nb-fc90" class="num" step="any" data-bind="material.fc90">
+            <label for="nb-H">H side hardness <span class="unit u-stress"></span></label><input type="number" id="nb-H" class="num" step="any" data-bind="material.H">
+          </div>
+          <div class="row end"><button type="button" class="info" aria-label="About this" data-tip="Used by the contact-type and pressure colour layers and by the seat law (4 Contact).">i</button></div>
+        </details>
+        <details class="sub">
+          <summary>override Ix / Iy / J</summary>
+          <div class="row"><label class="check"><input type="checkbox" id="ck-override"> explicit section constants</label></div>
+          <div class="grid2" id="grid-override">
+            <label for="nb-Ix">Ix (flatwise)</label><input type="number" id="nb-Ix" class="num" step="any">
+            <label for="nb-Iy">Iy (edgewise)</label><input type="number" id="nb-Iy" class="num" step="any">
+            <label for="nb-J">J</label><input type="number" id="nb-J" class="num" step="any">
+          </div>
+        </details>
+        <div class="readout" id="ro-section">—</div>
+        <details class="sub" open>
+          <summary>active beam</summary>
+          <div class="row"><label for="sel-beammode" class="w">mode</label><select id="sel-beammode"><option value="simple">simple</option><option value="advanced">advanced</option></select>
+            <span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="Each lath is a Cosserat rod: bending about both axes, twist, stretch and shear (κGA), with the roll moment of anisotropic bending, so lateral–torsional coupling is included.\nActivation 1 = flat rest state (full active bending), 0 = as built (no prestress).\nMaterial, beam and loads apply to a running solve; section changes rebuild the model.">i</button></div>
+          <div id="beam-simple">
+            <div class="row slider"><label for="sl-act">activation</label><input type="range" id="sl-act" min="0" max="1" step="0.01" data-bind="beam.activation"><output id="out-act" class="mono"></output></div>
+            <div class="row slider"><label for="sl-stiff">stiffness ×</label><input type="range" id="sl-stiff" min="0.1" max="5" step="0.01" data-bind="beam.stiffness"><output id="out-stiff" class="mono"></output></div>
+          </div>
+          <div id="beam-adv" hidden>
+            <div class="row slider"><label for="sl-actf">activation flat</label><input type="range" id="sl-actf" min="0" max="1" step="0.01" data-bind="beam.activation_flat"><output class="mono"></output></div>
+            <div class="row slider"><label for="sl-acte">activation edge</label><input type="range" id="sl-acte" min="0" max="1" step="0.01" data-bind="beam.activation_edge"><output class="mono"></output></div>
+            <div class="row slider"><label for="sl-actt">activation twist</label><input type="range" id="sl-actt" min="0" max="1" step="0.01" data-bind="beam.activation_twist"><output class="mono"></output></div>
+            <div class="row slider"><label for="sl-kf">EIx × (flat)</label><input type="range" id="sl-kf" min="0.1" max="5" step="0.01" data-bind="beam.stiffness_flat"><output class="mono"></output></div>
+            <div class="row slider"><label for="sl-ke">EIy × (edge)</label><input type="range" id="sl-ke" min="0.1" max="5" step="0.01" data-bind="beam.stiffness_edge"><output class="mono"></output></div>
+            <div class="row slider"><label for="sl-kt">GJ × (twist)</label><input type="range" id="sl-kt" min="0.1" max="5" step="0.01" data-bind="beam.stiffness_twist"><output class="mono"></output></div>
+            <div class="row slider"><label for="sl-ka">EA × (axial)</label><input type="range" id="sl-ka" min="0.1" max="5" step="0.01" data-bind="beam.stiffness_axial"><output class="mono"></output></div>
+            <div class="row slider"><label for="sl-kga">κGA × (shear)</label><input type="range" id="sl-kga" min="0.1" max="5" step="0.01" data-bind="beam.stiffness_shear"><output class="mono"></output></div>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-contact">
+      <summary><span class="chev"></span><h2>4 Contact</h2><span class="sum" id="sum-contact"></span></summary>
+      <div class="body">
+        <div class="row slider"><label for="sl-mu">μ friction</label><input type="range" id="sl-mu" min="0" max="1" step="0.01" data-bind="contact.mu"><output class="mono"></output></div>
+        <div class="grid2">
+          <label for="nb-str">strength (normal) <span class="unit u-kpen"></span></label><input type="number" id="nb-str" class="num" step="any" data-bind="contact.strength">
+          <label for="nb-stick">stick strength <span class="unit u-kpen"></span></label><input type="number" id="nb-stick" class="num" step="any" data-bind="contact.stick_strength">
+          <label for="nb-tf">torsion factor</label><input type="number" id="nb-tf" class="num" step="any" data-bind="contact.torsion_factor">
+          <label for="nb-eps">epsilon (window) <span class="unit u-len"></span></label><input type="number" id="nb-eps" class="num" step="any" data-bind="contact.epsilon">
+          <label for="nb-ramp">penalty ramp [it]</label><input type="number" id="nb-ramp" class="num" step="1" data-bind="contact.ramp_iter" data-int>
+        </div>
+        <div class="row slider"><label for="sl-slip">slip rate</label><input type="range" id="sl-slip" min="0.05" max="1" step="0.01" data-bind="contact.slip_rate"><output class="mono"></output></div>
+        <div class="row"><label class="check"><input type="checkbox" id="ck-locked" data-bind="contact.locked"> lock all crossings (fastened)</label></div>
+        <div class="row"><label class="check" title="Fn = λ + strength·pen; λ is updated every al_every iterations after the ramp"><input type="checkbox" id="ck-aug" data-bind="contact.augmented"> augmented-Lagrangian gap</label>
+          <label for="nb-alevery">every</label><input type="number" id="nb-alevery" class="num sm" step="1" data-bind="contact.al_every" data-int></div>
+        <details class="sub">
+          <summary>crossing mechanics (W2 / W3)</summary>
+          <div class="row"><label class="check"><input type="checkbox" id="ck-rotf" data-bind="contact.rot_friction"> rotational (scissor) friction</label>
+            <label for="nb-rotf">factor</label><input type="number" id="nb-rotf" class="num sm" step="any" data-bind="contact.rot_factor"></div>
+          <div class="row"><label for="sel-seat" class="w">seat law (dents)</label><select id="sel-seat" data-bind="contact.seat_law"><option value="off">off</option><option value="L1">L1</option></select></div>
+          <div class="row"><label class="check"><input type="checkbox" id="ck-seatgap" data-bind="contact.seat_gap"> dents shorten the gap</label></div>
+          <div class="grid2">
+            <label for="nb-dentrate">dent rate / it</label><input type="number" id="nb-dentrate" class="num" step="any" data-bind="contact.dent_rate">
+            <label for="nb-dentafter">dents after it (−1 auto)</label><input type="number" id="nb-dentafter" class="num" step="1" data-bind="contact.dent_after_iter" data-int>
+            <label for="nb-edgethr">edge threshold</label><input type="number" id="nb-edgethr" class="num" step="0.01" data-bind="contact.edge_threshold">
+          </div>
+          <div class="row end"><button type="button" class="info" aria-label="About this" data-tip="Rotational (scissor) friction and the seat law apply on Reset. Their colour layers: ctype, pressure, util, dent, M_rot.">i</button></div>
+        </details>
+        <div class="readout" id="ro-contact">—</div>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-loads">
+      <summary><span class="chev"></span><h2>5 Loads</h2><span class="sum" id="sum-loads"></span></summary>
+      <div class="body">
+        <div class="row"><label class="check"><input type="checkbox" id="ck-grav"> gravity (self-weight)</label>
+          <label>dir</label><input type="number" id="nb-gx" class="num xs" step="any"><input type="number" id="nb-gy" class="num xs" step="any"><input type="number" id="nb-gz" class="num xs" step="any"></div>
+        <div class="row"><label class="check"><input type="checkbox" id="ck-udl"> UDL</label>
+          <input type="number" id="nb-qx" class="num xs" step="any"><input type="number" id="nb-qy" class="num xs" step="any"><input type="number" id="nb-qz" class="num xs" step="any">
+          <select id="sel-udlper"><option value="length">per length</option><option value="area">per area</option></select></div>
+        <h3>point loads</h3>
+        <div class="readout sel-readout"></div>
+        <div class="row">
+          <select id="sel-loaddir"><option value="world">world vector</option><option value="frame">frame axis</option></select>
+          <span id="load-vec"><input type="number" id="nb-lx" class="num xs" step="any" value="0"><input type="number" id="nb-ly" class="num xs" step="any" value="0"><input type="number" id="nb-lz" class="num xs" step="any" value="-1"></span>
+          <select id="sel-loadaxis" hidden><option value="0">+X (width)</option><option value="1">+Y (normal)</option><option value="2">+Z (tangent)</option><option value="3">−X</option><option value="4">−Y</option><option value="5">−Z</option></select>
+        </div>
+        <div class="row"><label for="nb-lmag">magnitude <span class="unit u-force"></span></label><input type="number" id="nb-lmag" class="num" step="any" value="100">
+          <button id="btn-addload" class="btn">Add to selection</button></div>
+        <div id="list-loads" class="list"></div>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-anchors">
+      <summary><span class="chev"></span><h2>6 Anchors</h2><span class="sum" id="sum-anchors"></span></summary>
+      <div class="body">
+        <div class="readout sel-readout"></div>
+        <div class="row buttons"><span class="hint">select</span>
+          <button class="btn sm" id="btn-sel-start">all start frames</button><button class="btn sm" id="btn-sel-end">all end frames</button><button class="btn sm" id="btn-sel-bnd">boundary</button><button class="btn sm" id="btn-sel-clear">clear</button></div>
+        <div class="row" id="row-selz"><span class="hint">Z range</span>
+          <input type="number" id="nb-zlo" class="num sm" step="any" aria-label="lowest Z"><span class="hint">…</span><input type="number" id="nb-zhi" class="num sm" step="any" aria-label="highest Z"><span class="unit u-len"></span>
+          <button class="btn sm" id="btn-sel-z" title="select the crossing frames whose height is within the range (shift adds to the selection)">select</button>
+          <button class="btn sm toggle" id="btn-boxmode" title="drag a rectangle in the view to select the crossing frames inside it (shift adds, alt removes; Esc leaves)">Box select…</button>
+          <span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="Z range: all crossing frames between the two heights (the model's extent is shown as the placeholder; shift-click adds to the selection).\nBox select…: left-drag a rectangle in the view; every frame inside is selected, through the model (shift adds, alt removes). The selection is then used by Add for selection — and by the point loads in 5 Loads.">i</button></div>
+        <div class="readout" id="ro-zrange"></div>
+        <div class="row" id="row-floor"><span class="hint">ground</span>
+          <label class="check" title="a horizontal plane that no lath can pass"><input type="checkbox" id="ck-floor">on</label>
+          <span class="pair"><span class="hint">Z</span><input type="number" id="nb-floorz" class="num sm" step="any" aria-label="height of the ground"><span class="unit u-len"></span></span>
+          <span class="pair"><span class="hint" title="friction coefficient of the ground">μ</span><input type="number" id="nb-floormu" class="num xs" step="0.05" min="0" aria-label="friction coefficient of the ground"></span>
+          <button class="btn sm" id="btn-floorlow" title="put the ground under the lowest point of the laths as they are now">at lowest</button>
+          <span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="Ground: a horizontal plane at height Z that no lath can pass. A lath that reaches it is pushed up (a penalty spring with the stiffness of 4 Contact) and held sideways by Coulomb friction μ: it sticks until the sideways force exceeds μ × the normal force, then slides.\nat lowest: puts the plane under the lowest point of the laths as they are now (ticking the box the first time does the same).\nWith anchors, the ground acts next to them. Without any anchor the model is free: it falls, slides and tips as a whole until the ground carries it.\nThe ground's forces are drawn by Display › diagram R (reactions) and listed in the Results.">i</button></div>
+        <div class="readout" id="ro-floor" hidden></div>
+        <div class="row" id="fix-dofs"><span class="hint">fix</span>
+          <label class="check"><input type="checkbox" data-dof="0" checked>X</label><label class="check"><input type="checkbox" data-dof="1" checked>Y</label><label class="check"><input type="checkbox" data-dof="2" checked>Z</label>
+          <label class="check"><input type="checkbox" data-dof="3">rX</label><label class="check"><input type="checkbox" data-dof="4">rY</label><label class="check"><input type="checkbox" data-dof="5">rZ</label>
+          <button class="btn sm" id="btn-pin">pin</button><button class="btn sm" id="btn-fixed">fixed</button></div>
+        <div class="row buttons">
+          <button id="btn-addanchor" class="btn">Add for selection</button>
+          <button class="btn sm" data-anchorsel="all_start">all_start</button><button class="btn sm" data-anchorsel="all_end">all_end</button><button class="btn sm" data-anchorsel="boundary">boundary</button>
+        </div>
+        <div id="list-anchors" class="list"></div>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-solve">
+      <summary><span class="chev"></span><h2>7 Solve</h2><span class="sum" id="sum-solve"></span></summary>
+      <div class="body">
+        <div class="row">
+          <label>backend</label>
+          <div class="chips inline" id="backend-chips"><button class="chip" data-backend="webgpu">WebGPU</button><button class="chip" data-backend="cpu">CPU f64</button></div>
+          <button id="btn-polish" class="btn sm" title="continue from the current state on the CPU in double precision until the residual is below the tolerance">f64 polish</button>
+          <span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="WebGPU: f32 arithmetic with exact fixed-point sums; CPU: double precision, the reference. f64 polish finishes a GPU solve on the CPU.\nConverged when the unbalanced force (and frame torque) falls below the tolerance.\nRun, Step, Reset and Zero are in the Monitor.">i</button>
+        </div>
+        <div class="readout" id="ro-backend">—</div>
+        <div class="grid2">
+          <label for="nb-tol">tolerance</label><input type="number" id="nb-tol" class="num" step="any" data-bind="solver.tol">
+          <label for="nb-every">refresh every</label><input type="number" id="nb-every" class="num" step="1" data-bind="solver.live_every" data-int>
+          <label for="nb-ms">mass scale</label><input type="number" id="nb-ms" class="num" step="any" data-bind="solver.mass_scale">
+          <label for="nb-warm">twist warm-up [it]</label><input type="number" id="nb-warm" class="num" step="1" data-bind="solver.warmup_iter" data-int>
+          <label for="nb-damp">viscous damping</label><input type="number" id="nb-damp" class="num" step="0.01" min="0.5" max="1" data-bind="solver.damping">
+        </div>
+        <div class="row"><label class="check"><input type="checkbox" id="ck-kd" data-bind="solver.kinetic_damping"> kinetic damping</label>
+          <label for="sel-prestress">prestress ref</label><select id="sel-prestress" data-bind="solver.prestress"><option value="flat">flat</option><option value="asbuilt">asbuilt</option></select></div>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-disc">
+      <summary><span class="chev"></span><h2>8 Discretisation</h2><span class="sum" id="sum-disc"></span></summary>
+      <div class="body">
+        <div class="row end"><button type="button" class="info" aria-label="About this" data-tip="Joint placement along the laths by simulated annealing — run it in the Monitor (Discretisation). The cuts sit on the current geometry; after a solve the structural objective keeps joints away from high moments.">i</button></div>
+        <div class="grid2">
+          <label for="nb-dmax">stock length <span class="unit u-len"></span></label><input type="number" id="nb-dmax" class="num" step="any" data-disc="max_length">
+          <label for="nb-djoint">joint length <span class="unit u-len"></span></label><input type="number" id="nb-djoint" class="num" step="any" data-disc="joint_length">
+          <label for="nb-dextra">extra joints / strand</label><input type="number" id="nb-dextra" class="num" step="1" min="0" data-disc="extra_joints" data-int>
+        </div>
+        <details class="sub">
+          <summary>annealing</summary>
+          <div class="grid2">
+            <label for="nb-diter">temperature steps</label><input type="number" id="nb-diter" class="num" step="10" min="1" data-disc="iterations" data-int>
+            <label for="nb-dmll">neighbours / step</label><input type="number" id="nb-dmll" class="num" step="10" min="1" data-disc="mll" data-int>
+            <label for="nb-dtemp">initial temperature</label><input type="number" id="nb-dtemp" class="num" step="any" data-disc="initial_temp">
+            <label for="nb-dcool">cooling</label><input type="number" id="nb-dcool" class="num" step="0.001" data-disc="cooling">
+            <label for="nb-dseed">seed</label><input type="number" id="nb-dseed" class="num" step="1" data-disc="seed" data-int>
+          </div>
+        </details>
+        <h3>objective weights (0 … 1)</h3>
+        <div id="disc-weights"></div>
+        <h3>joints</h3>
+        <div class="row buttons"><span class="readout inline" id="ro-joints">none</span><span class="spacer"></span><button id="btn-joints-csv" class="btn sm" disabled>export joints (csv)</button></div>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-utm">
+      <summary><span class="chev"></span><h2>9 UTM test</h2><span class="sum" id="sum-utm"></span></summary>
+      <div class="body">
+        <div class="row buttons"><button id="btn-probemode" class="btn toggle">Pick probe…</button><span class="readout inline" id="ro-probe">no probe</span>
+          <span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="Pick the probe crossing, open the UTM csv and Replay: the measured and the replayed force–travel curves are plotted in the Monitor (Probe · UTM).">i</button></div>
+        <div class="row"><label>axis</label><input type="number" id="nb-ax" class="num xs" step="any" value="0"><input type="number" id="nb-ay" class="num xs" step="any" value="0"><input type="number" id="nb-az" class="num xs" step="any" value="-1"></div>
+        <div class="row buttons"><label class="btn file"><input type="file" id="file-utm" accept=".csv,.txt" hidden>Open UTM csv…</label>
+          <span class="readout inline" id="ro-utmfile">no curve</span></div>
+        <div class="row"><label for="sel-utmforce">force col</label><select id="sel-utmforce"></select><label for="sel-utmdisp">travel col</label><select id="sel-utmdisp"></select></div>
+        <div class="row"><label for="sel-utmfu">file units</label><select id="sel-utmfu"><option>N</option><option>kN</option></select><select id="sel-utmlu"><option>mm</option><option>cm</option><option>m</option></select></div>
+        <h3>replay on the model</h3>
+        <div class="grid2" id="grid-replay"></div>
+        <div class="row buttons"><button id="btn-replay" class="btn primary">Replay test</button><button id="btn-replay-stop" class="btn" disabled>Stop</button></div>
+        <div class="readout" id="ro-utm">—</div>
+      </div>
+    </details>
+
+    <details class="sec" name="setup" id="sec-calib">
+      <summary><span class="chev"></span><h2>10 Calibration</h2><span class="sum" id="sum-calib"></span></summary>
+      <div class="body" id="calib-body"></div>
+    </details>
+
+    <!-- 11 Theory: the explanatory page (rod model, contact, friction, embedment, dynamic relaxation), in a new tab so a running solve keeps going -->
+    <a class="sec-link" id="sec-theory" href="simulate/theory.html" target="_blank" rel="noopener" title="How the solver works: the rod model, the crossing, contact, friction, embedment and dynamic relaxation, with every equation and where it is in the code (opens in a new tab)">
+      <svg class="ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M4 1.5H1.5v7h7V6M6 1.5h2.5V4M8.5 1.5 4.6 5.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>11 Theory</h2><span class="sum">how the solver works</span>
+    </a>
+
+    </div>
+    <div id="setup-resize" class="resizer" role="separator" aria-orientation="vertical" aria-label="resize the setup" tabindex="0" title="drag to resize the setup (double-click: default width)"></div>
+  </aside>
+
+  <main id="viewport">
+    <canvas id="gl"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="nav" aria-label="view navigation">
+      <button class="nb" id="nav-home" title="Home view (H)"><svg viewBox="0 0 16 16"><path d="M2.5 8.5 8 3.5l5.5 5M4 7.3V13h8V7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+      <button class="nb arrow" id="nav-up" title="Roll the model up 90°"><svg viewBox="0 0 16 16"><path d="M8 3.5 12.5 11.5h-9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+      <button class="nb" id="nav-turn" title="Turntable (T)"><svg viewBox="0 0 16 16"><path d="M12.3 8.6A4.4 4.4 0 1 1 11.1 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M11.4 5.2 8.3 4.6l1.7-2.3z" fill="currentColor"/></svg></button>
+      <button class="nb arrow" id="nav-left" title="Roll the model left 90°"><svg viewBox="0 0 16 16"><path d="M3.5 8 11.5 3.5v9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+      <canvas id="navcube" width="112" height="112"></canvas>
+      <button class="nb arrow" id="nav-right" title="Roll the model right 90°"><svg viewBox="0 0 16 16"><path d="M12.5 8 4.5 3.5v9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+      <button class="nb" id="nav-fit" title="Fit the model in the view (F)"><svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+      <button class="nb arrow" id="nav-down" title="Roll the model down 90°"><svg viewBox="0 0 16 16"><path d="M8 12.5 3.5 4.5h9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+      <button class="nb" id="nav-proj" title="Perspective — click for orthographic (P)"><svg viewBox="0 0 16 16" class="ic-persp"><path d="M3 13 5.6 3h4.8L13 13z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" class="ic-ortho" hidden><path d="M3.5 3.5h9v9h-9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div id="legend" hidden><div id="legend-title" class="mono"></div><div id="legend-bar"></div><div id="legend-ticks" class="mono"><span id="legend-lo"></span><span id="legend-mid"></span><span id="legend-hi"></span></div></div>
+    <div id="mode-banner" hidden></div>
+    <div id="marquee" hidden></div>
+    <div id="tooltip" hidden></div>
+    <div id="drop" hidden>drop scene.json + mesh, a mesh, a UTM csv or calibration files</div>
+  </main>
+
+  <!-- display tools: how the model is drawn (colour, diagram, view); a sidebar beside the view that folds to a narrow tab,
+       docks on either side of the view and widens by its inner edge -->
+  <aside id="display" aria-label="Display">
+    <div class="side-head" id="display-head">
+      <button id="display-toggle" class="side-toggle" title="show / hide the display tools"><span class="chev"></span><span class="t">Display</span></button>
+      <button id="display-dock" class="nbtn" title="move the sidebar to the other side of the view">⇄</button>
+    </div>
+    <div class="body side-body">
+      <h2>Colour</h2>
+      <div class="row"><label for="sel-colour" class="w">laths by</label>
+        <select id="sel-colour">
+          <optgroup label="laths"><option value="family">family</option><option value="plain">pure colour</option><option value="overunder">over / under</option><option value="pieces">pieces (joints)</option><option value="group">lath group</option><option value="strand">strand</option></optgroup>
+          <optgroup label="segments"><option value="Mx">Mx flatwise moment</option><option value="My">My edgewise moment</option><option value="T">T torsion</option><option value="N">N axial (+tension)</option></optgroup>
+          <optgroup label="crossings"><option value="Fn">Fn contact normal force</option><option value="Ft">Ft tangential force</option><option value="slip">slip</option><option value="state">stick / slip</option><option value="gap">gap</option><option value="pressure">pressure (nominal)</option><option value="util">embedment utilisation</option><option value="ctype">contact type FF/FE/EE</option><option value="dent">seat depth (dent)</option><option value="M_rot">scissor moment M_rot</option><option value="theta">crossing angle θ</option><option value="lambda">AL multiplier λ</option></optgroup>
+          <optgroup label="nodes"><option value="disp">displacement |u|</option></optgroup>
+        </select></div>
+      <div class="row" id="row-purecolour" hidden><label for="in-purecolour" class="w">colour</label><input type="color" id="in-purecolour" value="#cca875"></div>
+      <div id="layer-ctl">
+        <div class="row"><label for="sel-palette" class="w">palette</label><select id="sel-palette"><option value="default">default</option><option>viridis</option><option>magma</option><option>plasma</option><option>inferno</option><option>cividis</option><option>RdBu</option><option>PuOr</option><option>blues</option><option>turbo</option></select></div>
+        <div class="row"><label class="check" title="node values (segments averaged) interpolated along each lath; off: one colour per segment"><input type="checkbox" id="ck-smooth" checked> smooth</label>
+          <label class="check" title="ten colour bands instead of a smooth scale"><input type="checkbox" id="ck-bands"> bands</label>
+          <label class="check"><input type="checkbox" id="ck-delta"> delta</label></div>
+        <div class="row"><label class="check"><input type="checkbox" id="ck-autorange" checked> auto range</label>
+          <input type="number" id="nb-vmin" class="num sm" step="any" disabled><input type="number" id="nb-vmax" class="num sm" step="any" disabled></div>
+      </div>
+
+      <h2>Diagram</h2>
+      <div class="chips" id="diag-chips"></div>
+      <div id="diag-ctl" hidden>
+        <div class="row slider"><label for="sl-dscale">scale</label><input type="range" id="sl-dscale" min="0.1" max="5" step="0.05" value="1"><output id="out-dscale" class="mono">1.00</output></div>
+        <div class="row slider" id="row-dfill"><label for="sl-dfill">fill</label><input type="range" id="sl-dfill" min="0.05" max="1" step="0.05" value="0.35"><output id="out-dfill" class="mono">0.35</output></div>
+        <div class="row"><label for="sel-dlabels" class="w">labels</label><select id="sel-dlabels"><option value="0">no labels</option><option value="1" selected>extremes</option><option value="2">per strand</option></select></div>
+        <div class="readout" id="ro-diagram"></div>
+      </div>
+      <div id="joint-ctl" hidden>
+        <div class="row"><label class="check"><input type="checkbox" id="ck-zone"> diagram around joints only</label></div>
+        <div class="row slider" id="row-zone" hidden><label for="sl-zone">± crossings</label><input type="range" id="sl-zone" min="1" max="6" step="1" value="3"><output id="out-zone" class="mono">3</output></div>
+      </div>
+
+      <h2 class="with-info">View <button type="button" class="info" aria-label="About this" data-tip="Click a lath next to a crossing to select that frame (shift adds / removes); Esc clears. Hover a crossing for its forces.\nDrag: orbit · right-drag: pan · wheel: zoom. Keys H, F, T, P; Space runs.">i</button></h2>
+      <div class="chips" id="layer-chips">
+        <button class="chip on" data-layer="laths">laths</button><button class="chip" data-layer="lines">centrelines</button><button class="chip on" data-layer="knots">knots</button>
+        <button class="chip on" data-layer="mesh">mesh</button><button class="chip" data-layer="wire">wire</button><button class="chip on" data-layer="shadow">shadow</button>
+        <button class="chip on" data-layer="joints">joints</button><button class="chip on" data-layer="loads">loads</button><button class="chip on" data-layer="anchors">anchors</button>
+        <button class="chip on" data-layer="probes">probes</button><button class="chip" data-layer="frames">frames</button><button class="chip" data-layer="bbox" title="the axis-aligned bounding box of the laths as drawn (sections and deformation × included), dashed, with W (X), D (Y), H (Z) on its edges">bounding box</button>
+      </div>
+      <div class="row slider"><label for="sl-deform">deformation ×</label><input type="range" id="sl-deform" min="0" max="50" step="0.5" value="1"><output id="out-deform" class="mono">1</output></div>
+      <div class="row slider"><label for="sl-arrow">arrow scale</label><input type="range" id="sl-arrow" min="0.2" max="4" step="0.1" value="1"><output id="out-arrow" class="mono">1.0</output></div>
+      <div class="row slider"><label for="sl-jstroke" title="line weight of the joint cuts (discretisation)">joint stroke</label><input type="range" id="sl-jstroke" min="1" max="7" step="0.5" value="3.5"><output id="out-jstroke" class="mono">3.5</output></div>
+      <div class="row slider"><label for="sl-turn">turntable °/s</label><input type="range" id="sl-turn" min="1" max="60" step="1" value="12"><output id="out-turn" class="mono">12</output></div>
+      <div class="row"><label for="sel-knotpick" class="w">knot dot picks</label><select id="sel-knotpick"><option value="over">over strand</option><option value="under">under strand</option></select></div>
+    </div>
+    <div id="display-resize" class="resizer" role="separator" aria-orientation="vertical" aria-label="resize the display tools" tabindex="0" title="drag to resize the display tools (double-click: default width)"></div>
+  </aside>
+  <!-- monitor: run controls and everything that is plotted while the model solves; folds to a narrow tab, docks on
+       either side of the view, widens by its inner edge (two chart columns from ~580 px) -->
+  <aside id="monitor" aria-label="Monitor">
+    <div class="side-head" id="monitor-head">
+      <button id="monitor-toggle" class="side-toggle" aria-expanded="true" title="show / hide the monitor"><span class="chev"></span><span class="t">Monitor</span></button>
+      <!-- the folded Monitor's rail (or, on a phone, its header row) keeps the run controls: run / pause, step, reset -->
+      <div class="mini-ctl" role="group" aria-label="run controls">
+        <button id="monitor-mini" class="mini-run" title="Run (Space)" aria-label="Run"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="ic-run" d="M3 1.8v8.4L10 6z"/><path class="ic-pause" d="M2.6 2h2.3v8H2.6zM7.1 2h2.3v8H7.1z"/></svg></button>
+        <button id="monitor-mini-step" class="mini-run step" title="Step" aria-label="Step"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 2v8l5.6-4z"/><path d="M8.4 2h1.6v8H8.4z"/></svg></button>
+        <button id="monitor-mini-reset" class="mini-run reset" title="Reset: back to the woven geometry" aria-label="Reset"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="stroke" d="M9.5 6.6A3.6 3.6 0 1 1 8.2 3.3"/><path d="M9.9 1.4v3.7H6.2z"/></svg></button>
+      </div>
+      <button id="monitor-dock" class="nbtn" title="move the monitor to the other side of the view">⇄</button>
+    </div>
+    <div id="runbar">
+      <div class="row buttons">
+        <button id="btn-run" class="btn primary" title="run / pause (Space)">Run</button>
+        <button id="btn-step" class="btn" title="advance the given number of iterations">Step</button>
+        <input type="number" id="nb-step" class="num sm" min="1" step="100" value="500" title="iterations per Step" aria-label="iterations per Step">
+        <span class="spacer"></span>
+        <button id="btn-reset" class="btn reset" title="Reset: back to the woven geometry">Reset</button>
+      </div>
+      <div class="row buttons">
+        <label for="nb-maxit" class="lbl">max</label><input type="number" id="nb-maxit" class="num" step="100" data-bind="solver.max_iter" data-int title="iterations per Run">
+        <span class="spacer"></span>
+        <button id="btn-zero" class="btn proto" title="Zero: the current state becomes the reference, then the solver settles and pauses (click again while it settles to stop)">Zero</button>
+        <input type="number" id="nb-zero-steps" class="num sm" min="0" step="100" value="1000" title="settle iterations after Zero (0 = zero at once)" aria-label="settle iterations after Zero">
+        <button type="button" class="info" aria-label="About this" data-tip="Run / Pause (Space) solves up to max iterations; Step advances n.\nReset restarts from the woven geometry: the solve, its history, the followed values and the Zero reference are discarded (needed after Weave changes).\nZero takes the current state as the reference (displacement and slip restart from zero), lets the solver settle for n iterations and pauses: add the load, Run, and colour by delta for the load displacement. Fastened joints: lock all crossings in 4 Contact.">i</button>
+      </div>
+      <div id="conv-meter" class="meter idle" role="meter" aria-label="convergence: decades of residual still to go to the tolerance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track"><div class="fill"></div><div class="ticks"></div></div></div>
+      <div id="run-text" class="readout">no model</div>
+    </div>
+    <div class="side-body" id="monitor-body">
+      <details class="sec mon" id="mon-solver" open>
+        <summary><span class="chev"></span><h2>Solver</h2><span class="sum" id="sum-mon-solver"></span></summary>
+        <div class="body">
+          <div class="cards">
+            <figure class="card" id="card-conv">
+              <figcaption class="card-head"><span class="card-title">Convergence</span><span class="card-unit">log</span><span class="spacer"></span><button type="button" class="info" aria-label="About this" data-tip="Residual: the largest unbalanced force (and frame torque / l_min) relative to the reference force — the solve has converged below the tolerance (dashed).\nKinetic energy relative to its maximum: it drops to zero at every kinetic-damping restart.\nBands: relax, zero (settle) and locked phases.">i</button></figcaption>
+              <div class="lgd" id="lg-conv"></div>
+              <canvas id="chart-conv" class="cv" tabindex="0" aria-label="convergence chart: residual and kinetic energy over the iterations"></canvas>
+            </figure>
+            <figure class="card" id="card-energy">
+              <figcaption class="card-head"><span class="card-title">Energy</span><span class="card-unit" id="unit-energy"></span></figcaption>
+              <div class="lgd" id="lg-energy"></div>
+              <canvas id="chart-energy" class="cv" tabindex="0" aria-label="energy chart: total and parts over the iterations"></canvas>
+            </figure>
+          </div>
+          <div class="row mon-foot"><span class="lbl">history</span><div class="seg small" id="seg-hist" role="group" aria-label="history shown"><button data-h="win" aria-pressed="true">last 4000</button><button data-h="all" aria-pressed="false">all</button></div></div>
+        </div>
+      </details>
+      <details class="sec mon" id="mon-knots" open>
+        <summary><span class="chev"></span><h2>Knots</h2><span class="sum" id="sum-mon-knots"></span></summary>
+        <div class="body">
+          <div id="knot-bar">
+            <div class="row buttons">
+              <button id="btn-knotpick" class="btn sm toggle" title="click crossings in the view to follow them (up to 8); click again to remove">Pick knots</button>
+              <button id="btn-knotsel" class="btn sm" title="follow the crossings of the selected frames">+ selection</button>
+              <button id="btn-knotclear" class="btn sm" title="stop following all crossings">Clear</button>
+              <span class="spacer"></span>
+              <button type="button" class="info" aria-label="About this" data-tip="Follow up to 8 crossings: Pick knots, then click crossings in the view (+ selection takes the crossings of the selected frames).\nEvery chart plots one quantity for all followed crossings against the shared x; hover for the values. Against the iteration, the crosshair is shared with the solver charts.">i</button>
+            </div>
+            <div id="knot-chips"></div>
+          </div>
+          <div id="knot-cards" class="cards"></div>
+          <div class="row buttons mon-foot"><label for="sel-knotx" class="lbl">against</label><select id="sel-knotx" title="the shared x axis of the knot charts"></select>
+            <span class="spacer"></span><button id="btn-knotadd" class="btn sm" title="another chart for the followed crossings">+ chart</button><span class="readout inline" id="knot-count"></span></div>
+          <div id="knot-text" class="readout"></div>
+        </div>
+      </details>
+      <details class="sec mon" id="mon-stab">
+        <summary><span class="chev"></span><h2>Stability</h2><span class="sum" id="sum-mon-stab"></span></summary>
+        <div class="body">
+          <div class="row buttons">
+            <button id="btn-stab" class="btn sm" title="the softest mode of the tangent stiffness of the current state">Check now</button>
+            <label class="check" title="check the stability at the end of every Run / Step"><input type="checkbox" id="ck-stabauto"> after every run</label>
+            <span class="spacer"></span>
+            <button type="button" class="info" aria-label="About this" data-tip="The softest mode of the tangent stiffness at the current state, relative to the first check: it falls to 0 at a limit point or a bifurcation (buckling) and is negative when the state is unstable.\nEach check takes a few hundred force evaluations of the current state; the solve is not changed.">i</button>
+          </div>
+          <figure class="card" id="card-stab">
+            <figcaption class="card-head"><span class="card-title">Softest mode λ / |λ₀|</span></figcaption>
+            <canvas id="chart-stab" class="cv" tabindex="0" aria-label="stability chart: softest mode over the checks"></canvas>
+          </figure>
+          <div id="stab-text" class="readout"></div>
+        </div>
+      </details>
+      <details class="sec mon" id="mon-probe">
+        <summary><span class="chev"></span><h2>Probe · UTM</h2><span class="sum" id="sum-mon-probe"></span></summary>
+        <div class="body">
+          <figure class="card" id="card-probe">
+            <figcaption class="card-head"><span class="card-title">Force against crosshead travel</span><span class="card-unit" id="unit-probe"></span></figcaption>
+            <div class="lgd" id="lg-probe"></div>
+            <canvas id="chart-probe" class="cv tall" tabindex="0" aria-label="probe chart: force against crosshead travel"></canvas>
+          </figure>
+        </div>
+      </details>
+      <details class="sec mon" id="mon-extremes">
+        <summary><span class="chev"></span><h2>Extremes</h2><span class="sum" id="sum-results"></span></summary>
+        <div class="body">
+          <div class="readout" id="ro-extremes">no results yet</div>
+          <div class="row buttons"><button id="btn-refresh-results" class="btn sm">Refresh</button></div>
+        </div>
+      </details>
+      <details class="sec mon" id="mon-disc">
+        <summary><span class="chev"></span><h2>Discretisation</h2><span class="sum" id="sum-mon-disc"></span></summary>
+        <div class="body">
+          <div class="row buttons">
+            <button id="btn-disc-run" class="btn primary sm" title="run / pause the joint placement (simulated annealing)">Run</button>
+            <button id="btn-disc-step" class="btn sm" title="advance the given number of temperature steps">Step</button>
+            <input type="number" id="nb-disc-step" class="num sm" min="1" step="10" value="20" title="temperature steps per Step" aria-label="temperature steps per Step">
+            <span class="spacer"></span>
+            <button id="btn-disc-reset" class="btn sm" title="remove the joints; the next Run starts from equal pieces">Clear joints</button>
+            <button type="button" class="info" aria-label="About this" data-tip="Cuts the laths into stock-length pieces on the current geometry by simulated annealing; after a solve the structural objective keeps the joints away from high moments. Parameters and weights: 8 Discretisation.">i</button>
+          </div>
+          <div class="cards">
+            <figure class="card">
+              <figcaption class="card-head"><span class="card-title">Objective per temperature step</span></figcaption>
+              <div class="lgd" id="disc-legend"></div>
+              <canvas id="disc-chart" class="cv" aria-label="annealing chart"></canvas>
+            </figure>
+            <figure class="card">
+              <figcaption class="card-head"><span class="card-title">Objective components</span><span class="card-unit">initial = 1</span></figcaption>
+              <canvas id="disc-comp" class="cv" aria-label="objective components"></canvas>
+            </figure>
+            <figure class="card">
+              <figcaption class="card-head"><span class="card-title">Piece lengths</span></figcaption>
+              <canvas id="disc-pieces" class="cv" aria-label="piece length histogram"></canvas>
+            </figure>
+          </div>
+          <div id="disc-text" class="readout"></div>
+        </div>
+      </details>
+    </div>
+    <div id="monitor-resize" class="resizer" role="separator" aria-orientation="vertical" aria-label="resize the monitor" tabindex="0" title="drag to resize the monitor"></div>
+  </aside>
+</div>
+
+<div id="infotip" role="tooltip" hidden></div>
+<div id="mon-tip" class="charttip" role="tooltip" hidden></div>
+
+<div id="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><span id="modal-title">Export</span><button id="modal-close" class="btn">Close</button></div>
+    <p class="hint" id="modal-hint"></p>
+    <textarea id="modal-text" spellcheck="false"></textarea>
+    <div class="row buttons"><button id="modal-copy" class="btn primary">Copy</button><a id="modal-download" class="btn" download="export.json">Download</a></div>
+  </div>
+</div>

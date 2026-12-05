@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weave</title>
+<script src="coi-sw.js"></script>  <!-- GitHub Pages: a service worker isolates the page, so Model's solver threads can run (coi-sw.js) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#fbfbfa">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="icons/lattice.svg">
+<link rel="stylesheet" href="shell/ui.css">
+<!-- one copy of three.js for the three workspaces -->
+<script type="importmap">
+{ "imports": { "three": "./shared/vendor/three.module.min.js",
+               "three/addons/controls/OrbitControls.js": "./shared/vendor/OrbitControls.js",
+               "three/addons/lines/LineSegments2.js": "./shared/vendor/lines/LineSegments2.js",
+               "three/addons/lines/LineSegmentsGeometry.js": "./shared/vendor/lines/LineSegmentsGeometry.js",
+               "three/addons/lines/LineMaterial.js": "./shared/vendor/lines/LineMaterial.js" } }
+</script>
+</head>
+<body>
+<!--
+  Weave: TryTriWeave, WeaveTogether and WeaveSim as three workspaces on one lattice.
+
+    Model      grow the lattice on a surface, edit it            (TryTriWeave, in model/)
+    Assemble   the weaving plan, the History bar                 (WeaveTogether, in assemble/)
+    Simulate   the structural simulation, the Monitor            (WeaveSim, in simulate/)
+
+  This page is the shell: the top bar, the tool rail, the floating panels and the lattice the workspaces share
+  (shell/, shared/, workspaces/, icons/). Each workspace is the app as it is, brought in by tools/import_apps.py and
+  mounted in a box of its own. readme.html has the whole picture.
+-->
+<div id="wv" data-form="laptop">
+  <header id="wv-top">
+    <div class="wv-brand" title="Weave: model, assemble and simulate a tri-axial weave on one lattice">Weave</div>
+    <div class="wv-seg" id="wv-ws" role="tablist" aria-label="Workspace"></div>
+    <button class="wv-chip" id="wv-lat" type="button" title="File: open, examples, export, model option. Below: the lattice the three workspaces share"></button>
+    <div id="wv-slot"></div>
+    <button class="wv-tsw" id="wv-theme" type="button" role="switch" aria-checked="false" aria-label="dark theme" title="light / dark"></button>
+    <button class="wv-ib" id="wv-more" type="button" title="more" aria-label="more"></button>
+  </header>
+  <div id="wv-body">
+    <nav id="wv-rail" aria-label="Tools"></nav>
+    <div id="wv-stage"></div>
+    <div id="wv-load"><span class="wv-spin"></span><span id="wv-load-text">Loading…</span></div>
+  </div>
+  <div id="wv-pop"></div>
+  <input type="file" id="wv-file" accept=".obj,.stl" hidden>
+</div>
+<noscript>Weave needs JavaScript.</noscript>
+<script type="module" src="shell/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+/* Weave: how an app's own page sits inside the shell. Loaded in each workspace's shadow root, after the app's style.css.
+
+   The app keeps its markup and its style sheet. Here its page frame is taken apart: the status line goes up into the
+   shell's top bar, the sidebars become floating panels (ui.css, panels.js), the view fills what is left.
+   Nothing of the app's look changes: the same tokens, controls and charts. */
+
+:host{ background: var(--canvas); }
+.wv-body{ position: absolute; inset: 0; overflow: hidden; }
+
+/* the frame: no grid or flex row any more. The view keeps the whole window, the panels lie over it (Ji, 3 Dec);
+   what floats on the view keeps clear of them by the insets panels.js sets (--wv-vl / vr / vb) */
+#app{ display: block !important; position: absolute; inset: 0; height: auto !important; padding: 0 !important; }
+#viewport{ position: absolute !important; inset: 0; height: auto !important; min-width: 0 !important; overflow: hidden; }
+#history{ left: calc(var(--wv-vl, 0px) + 12px) !important; right: calc(var(--wv-vr, 0px) + 12px) !important; bottom: calc(var(--wv-vb, 0px) + 12px) !important; }
+#legend{ left: calc(var(--wv-vl, 0px) + 14px) !important; bottom: calc(var(--wv-vb, 0px) + 68px) !important; }   /* above the play bar */
+#pickhint, #mode-banner{ left: calc(var(--wv-vl, 0px) + (100% - var(--wv-vl, 0px) - var(--wv-vr, 0px)) / 2) !important; }
+#drop{ inset: 12px calc(var(--wv-vr, 0px) + 12px) calc(var(--wv-vb, 0px) + 12px) calc(var(--wv-vl, 0px) + 12px) !important; }
+.wv-pill{ left: calc(var(--wv-vl, 0px) + 8px) !important; right: calc(var(--wv-vr, 0px) + 8px) !important; bottom: calc(var(--wv-vb, 0px) + 12px) !important; max-width: calc(100% - var(--wv-vl, 0px) - var(--wv-vr, 0px) - 16px) !important; }
+.wv-banner{ left: calc(var(--wv-vl, 0px) + 10px) !important; max-width: calc(100% - var(--wv-vl, 0px) - 200px); }
+.wv-narrow .wv-banner{ max-width: calc(100% - var(--wv-vl, 0px) - var(--wv-vr, 0px) - 20px - 66px) !important; }   /* the panel buttons under the navigation cube stay free */
+:host([data-form^="phone"]) .wv-narrow .wv-banner{ max-width: calc(100% - var(--wv-vl, 0px) - var(--wv-vr, 0px) - 20px - 112px) !important; }
+
+/* the app's own sidebar heads, dock buttons and resizers: the shell's panel chrome replaces them */
+.side-head, .resizer{ display: none !important; }
+
+/* the app's status line: into the slot of the top bar (shell.js measures the slot) */
+#statusbar{ position: fixed !important; top: var(--wv-slot-t, 0px) !important; left: var(--wv-slot-l, 0px) !important; right: auto !important; width: var(--wv-slot-w, 50vw); height: var(--wv-top-h) !important;
+  background: none !important; border: 0 !important; padding: 0 6px !important; z-index: 6; min-width: 0; overflow: hidden; white-space: nowrap; gap: 10px !important; }
+#statusbar .brand, #theme-switch{ display: none !important; }
+#statusbar .st{ min-width: 0; flex-shrink: 1; }
+/* no room in the top bar (shell.js · measureSlot): the line lies on the top edge of the view */
+:host([data-status="strip"]) #statusbar{ position: absolute !important; top: 0 !important; left: var(--wv-vl, 0px) !important; right: var(--wv-vr, 0px) !important; width: auto; height: 22px !important; font-size: 11px; padding: 0 8px !important;
+  pointer-events: none; opacity: 0.9; z-index: 4; }
+:host([data-status="strip"]) #statusbar .pill, :host([data-status="strip"]) #statusbar .link{ pointer-events: auto; font-size: 10.5px; padding: 0 6px; }
+:host([data-status="strip"]) #nav{ top: 26px; }
+
+/* panels: the scrolling part */
+.wv-panel > .side-body, .wv-panel > .body, .wv-panel > .wv-scroll{ flex: 1 1 auto; overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+/* the navigation cube: clear of a collapsed panel's head; smaller where the view is small (the apps' own small size) */
+:host([data-form^="phone"]) #nav, :host([data-form="tablet-p"]) #nav{ grid-template-columns: 24px 84px 24px; grid-template-rows: 24px 84px 24px; }
+:host([data-form^="phone"]) #navcube, :host([data-form="tablet-p"]) #navcube{ width: 84px; height: 84px; }
+:host([data-form^="phone"]) #nav{ top: 22px; right: 4px; transform: scale(0.8); transform-origin: top right; }
+/* small screens: what the apps' own phone layouts did for the view (those layouts are left out by the import) */
+:host([data-form^="phone"]) #history{ left: calc(var(--wv-vl, 0px) + 6px) !important; right: calc(var(--wv-vr, 0px) + 6px) !important; bottom: calc(var(--wv-vb, 0px) + 6px) !important; padding: 6px 8px; }
+:host([data-form^="phone"]) #history .hlabel{ flex-basis: auto; }
+:host([data-form^="phone"]) #legend{ width: 200px; }
+:host([data-form^="phone"]) .plots, :host([data-form="tablet-p"]) .plots{ grid-template-columns: 1fr; }
+
+/* touch: the apps' small controls get a finger's height on tablets and phones */
+@media (pointer: coarse) {
+  .wv-panel .btn{ min-height: 32px; }
+  .wv-panel .chip{ min-height: 30px; padding-left: 11px; padding-right: 11px; }
+  .wv-panel select, .wv-panel input[type="number"], .wv-panel input[type="text"]{ min-height: 32px; font-size: 16px; }   /* 16 px: iOS does not zoom the page on focus */
+  .wv-panel details.sec > summary{ padding-top: 13px; padding-bottom: 12px; }
+  .wv-panel input[type="range"]{ min-height: 30px; }
+}
+
+/* a section that is a panel of its own (Assemble's Display): no head to fold it by */
+.wv-pad{ padding: 0 14px 20px; }
+details.wv-solo{ border: 0 !important; } details.wv-solo > summary{ display: none !important; }
+/* a field a tool pointed at */
+.wv-flash{ animation: wv-flash 1.1s ease-out 1; }
+@keyframes wv-flash{ 0%, 40%{ outline: 2px solid var(--fg); outline-offset: 2px; } 100%{ outline: 2px solid transparent; outline-offset: 2px; } }
+/* phones: the tools of a group in one row that scrolls */
+:host([data-form^="phone"]) .wv-tools{ display: flex; overflow-x: auto; scrollbar-width: none; padding: 4px 8px; }
+:host([data-form^="phone"]) .wv-tool{ flex: 0 0 66px; }
+
+/* the apps' dialogs cover the whole page, the shell's rail included */
+#modal{ z-index: 90 !important; }
+/* Simulate's legend: above the run pill where the view is narrow */
+/* (the legend is always above the play bar now) */
+
+/* ------------------------------------------------------------------ one UI across the workspaces (Ji, 3 Dec)
+   What the shell already offers is not repeated inside a panel. */
+/* the help pages are in the shell's More menu */
+.sec-link, #statusbar a.link{ display: none !important; }
+/* Model: the file name is on the lattice chip, the numbers are on the play bar */
+#statusbar #st-mesh, #statusbar #st-lat{ display: none !important; }
+/* Model · Growth: a section like the others (workspaces/model.js · prepare), its own fold and the run buttons left out:
+   run, more steps and re-seed are on the play bar; steps per frame stays at the script's value */
+#sec-growth #growth{ position: static; border: 0; padding: 2px 0 0; background: none; }
+#sec-growth #growth.folded #chart{ display: block; }
+#growth-toggle, #row-solve, label[for="nb-spf"], #nb-spf{ display: none !important; }
+/* the play bar: the app's steps slider and max steps beside the buttons */
+.wv-pc{ display: flex; align-items: center; gap: 6px; flex: 0 100000 auto; min-width: 164px; }   /* the slider gives way first, down to a stub; then the numbers are cut */ .wv-pc:empty{ display: none; }
+.wv-pc .row{ display: flex !important; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0; padding: 0; flex: none; }
+.wv-pc #row-steps{ flex: 0 100 auto; min-width: 90px; }
+.wv-pc #row-steps{ padding-left: 6px; }
+.wv-pc #row-steps label{ display: none; }
+.wv-pc #sl-steps{ width: 150px; min-width: 28px; flex: 0 10 150px; }
+.wv-pc #out-steps{ min-width: 44px; text-align: right; font-size: 11.5px; flex: none; }
+.wv-pc label[for="nb-max"]{ display: none; }
+.wv-pc #nb-max::-webkit-inner-spin-button{ display: none; }
+.wv-pc #nb-max{ width: 54px; padding-left: 5px; padding-right: 2px; -moz-appearance: textfield; appearance: textfield; height: 26px; font-size: 11.5px; flex: none; }
+.wv-pc:not(:empty) + .wv-rd{ border-left: 1px solid var(--border); margin-left: 6px; padding: 0 4px 0 9px; font-size: 11px; }
+#viewport.wv-narrow .wv-pill .wv-rd, :host([data-form^="phone"]) .wv-pill .wv-rd{ display: none; }
+:host([data-form="phone-p"]) .wv-pc #sl-steps{ width: 84px; flex-basis: 84px; }
+
+/* the top bar holds the workspace, the file and one message: the numbers are on the play bar (Ji, 3 Dec) */
+#statusbar #st-topo, #statusbar #st-run, #statusbar #st-model{ display: none !important; }
+#st-msg.wv-fade{ animation: wv-msg 10s forwards; } #statusbar:hover #st-msg{ animation: none; }
+@keyframes wv-msg{ 0%, 75%{ opacity: 1; } 100%{ opacity: 0; } }
+/* Assemble: the History bar is the play bar: the same shape, the same blue play button, the numbers at its end */
+#history{ border-radius: 22px !important; box-shadow: var(--wv-shadow); border: 1px solid var(--border) !important; background: var(--panel) !important; padding: 8px 16px 8px 14px !important; }
+#history .hb.play{ width: 38px !important; height: 38px !important; background: var(--wv-sel) !important; border-color: var(--wv-sel) !important; color: #fff !important; }
+#history .hb.play svg{ width: 18px; height: 18px; }
+#history .wv-hrd{ font-family: var(--font-mono); font-size: 11px; color: var(--dim); white-space: nowrap; padding: 0; }
+
+/* ------------------------------------------------------------------ Ji's panel drawings (5 Dec): rows the workspaces rearrange */
+/* a row with its label above the control ("edge length a:", "smooth") */
+.row.wv-stack{ flex-wrap: wrap !important; row-gap: 3px; }
+.row.wv-stack > label{ flex: 0 0 100% !important; width: auto !important; color: var(--dim); font-size: 11.5px; }
+/* a row that is a tick with its text */
+.row.wv-ck{ flex-wrap: nowrap; gap: 9px; } .row.wv-ck > input{ flex: none; accent-color: var(--accent); }
+.wv-panel .side-body, .wv-panel > .body{ scrollbar-width: thin; }
+/* Model · Density */
+.wv-des #sec-density .row{ margin: 9px 0; } .wv-des #sec-density #nb-a{ width: 84px; } .wv-des #sec-density #nb-sites{ width: 84px; }
+.wv-des #sec-density label[for="nb-sites"]{ color: var(--dim); }
+/* Model · Edit: before the freeze the heal options, after it the tools of the frozen lattice */
+.wv-des #app.frozen #heal-block, #app.frozen .wv-des #heal-block{ display: none; }
+.wv-des #smooth-block .row{ margin: 7px 0; }
+/* Model · Formation: Growth and Formation are two heads of one list */
+.wv-des #sec-growth > summary, .wv-des #sec-solve > summary{ cursor: default; }
+/* the slider of a stacked row keeps the line with its number */
+.row.wv-stack > input[type="range"]{ flex: 1 1 60px !important; min-width: 0 !important; }
+.wv-panel.wv-des > .side-body > #sections, .wv-panel.wv-des > .side-body{ padding-bottom: 4px !important; }
+.wv-des #sec-density .readout.wv-d{ font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+/* Model · Singular: the seed's critical radius speaks up only when the seed is too small */
+.wv-des #ro-seedr:not(:has(.warn)){ display: none; }
+/* Model · Display */
+#display .row select{ flex: 1 1 90px; min-width: 0; } #display .row.slider output{ white-space: nowrap; }
+#display .wv-sub{ margin-top: 12px; }
+/* Assemble · Pattern: a square card for every pattern, one picture and its short name; the one in use is blue */
+#pat-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#pat-grid .patcard{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 8px 4px 7px; border-radius: 8px; aspect-ratio: 1 / 1; text-align: center; }
+#pat-grid .patcard canvas[data-v="ring"], #pat-grid .pz{ display: none; }
+#pat-grid .patcard canvas{ width: 62%; flex: none; }
+#pat-grid .pn{ font-size: 12.5px; font-weight: 400; margin: 0; max-width: 100%; }
+#pat-grid .patcard[aria-checked="true"]{ background: var(--wv-sel); border-color: var(--wv-sel); box-shadow: none; }
+#pat-grid .patcard[aria-checked="true"] .pn{ color: #fff; }
+.wv-des #pat-opts{ border-top: 1px solid var(--border); margin-top: 10px; padding-top: 6px; }
+/* Assemble · Marker */
+.wv-des #sec-mark .mkadd .hint{ flex-basis: 100%; margin: 2px 0 0; }
+/* Simulate · the play bar: the iterations of the solve and their maximum, Zero and Step with their numbers (they were on top of the Monitor) */
+.wv-simrun{ display: flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0; padding-left: 6px; font-size: 12.5px; }
+.wv-simrun #wv-it{ width: 150px; min-width: 28px; flex: 0 10 150px; pointer-events: none; accent-color: var(--accent); }
+.wv-simrun #wv-it-out{ min-width: 44px; text-align: right; font-size: 11.5px; flex: none; }
+.wv-simrun .num{ width: 58px !important; height: 26px; font-size: 11.5px; padding-left: 5px; padding-right: 2px; flex: none; -moz-appearance: textfield; appearance: textfield; }
+.wv-simrun .num::-webkit-inner-spin-button{ display: none; }
+.wv-simrun .sep{ width: 1px; height: 18px; background: var(--border); flex: none; margin: 0 2px; }
+.wv-simrun label{ flex: none; }
+.wv-simrun .btn.wv-flat{ border-color: transparent; background: none; padding: 4px 4px; font-size: 12.5px; flex: none; }
+.wv-simrun .btn.wv-flat:hover{ border-color: var(--border); background: var(--panel-2); }
+#runbar .row.buttons{ display: none !important; }
+.wv-simrun .grp{ display: flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0; } .wv-simrun .grp + .sep + .grp, .wv-simrun .grp:last-child{ flex: none; }
+/* the numbers after the bar give way first; where the view is narrow the bar takes two lines: the iterations, then Zero and Step */
+.wv-pc:has(.wv-simrun){ flex: 0 1 auto; min-width: 0; } .wv-pc:has(.wv-simrun) + .wv-rd{ flex: 0 100000 auto; }
+#viewport.wv-narrow .wv-pill:has(.wv-simrun), :host([data-form^="phone"]) .wv-pill:has(.wv-simrun){ border-radius: 22px; }
+#viewport.wv-narrow .wv-simrun, :host([data-form^="phone"]) .wv-simrun{ flex-wrap: wrap; row-gap: 3px; padding: 2px 0 2px 6px; }
+#viewport.wv-narrow .wv-simrun .sep, :host([data-form^="phone"]) .wv-simrun .sep{ display: none; }
+#viewport.wv-narrow .wv-simrun #wv-it, :host([data-form^="phone"]) .wv-simrun #wv-it{ width: 90px; flex-basis: 90px; }
+#viewport.wv-narrow:has(.wv-simrun) #legend{ bottom: calc(var(--wv-vb, 0px) + 98px) !important; }

@@ -1,0 +1,799 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:c2pa="http://c2pa.org/manifest" version="1.1" viewBox="0 0 480 530">
+  <!-- Generator: Adobe Illustrator 30.1.0, SVG Export Plug-In . SVG Version: 2.1.1 Build 136)  -->
+  <defs>
+    <style>
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st11, .st12, .st13, .st14, .st15, .st16 {
+        fill: none;
+      }
+
+      .st1, .st10 {
+        stroke: #2f94d3;
+        stroke-width: .15px;
+      }
+
+      .st17 {
+        fill: #828282;
+      }
+
+      .st2 {
+        stroke-dasharray: .84 1.68;
+      }
+
+      .st2, .st3, .st4, .st5, .st6, .st18, .st19, .st20, .st21, .st7, .st8, .st22, .st9, .st23, .st24, .st12, .st13, .st14, .st15, .st25, .st16 {
+        stroke-miterlimit: 10;
+      }
+
+      .st2, .st3, .st4, .st8, .st12, .st13, .st14, .st16 {
+        stroke-linecap: round;
+      }
+
+      .st2, .st18, .st19, .st20, .st21, .st22, .st9, .st23, .st24, .st12, .st14, .st25, .st16 {
+        stroke: #fff;
+      }
+
+      .st3 {
+        stroke-dasharray: .86 1.73;
+      }
+
+      .st3, .st7, .st8, .st13 {
+        stroke: #606060;
+      }
+
+      .st4 {
+        stroke-width: 1.98px;
+      }
+
+      .st4, .st5, .st6, .st15 {
+        stroke: #000;
+      }
+
+      .st5, .st9 {
+        stroke-width: .99px;
+      }
+
+      .st6 {
+        stroke-width: 1.42px;
+      }
+
+      .st26, .st27, .st25 {
+        fill: #606060;
+      }
+
+      .st18, .st21 {
+        stroke-width: .28px;
+      }
+
+      .st28 {
+        fill: #666;
+        font-size: 3.4px;
+      }
+
+      .st28, .st29, .st30 {
+        isolation: isolate;
+      }
+
+      .st28, .st30 {
+        font-family: ArialMT, Arial;
+      }
+
+      .st19, .st23, .st25 {
+        stroke-width: .71px;
+      }
+
+      .st20, .st22 {
+        stroke-width: .57px;
+      }
+
+      .st29 {
+        fill: #111;
+        font-family: Arial-BoldMT, Arial;
+        font-size: 4.6px;
+        font-weight: 700;
+      }
+
+      .st31, .st21, .st22, .st23, .st27, .st15 {
+        fill-rule: evenodd;
+      }
+
+      .st32 {
+        fill: #fff;
+      }
+
+      .st7, .st14 {
+        stroke-width: 2.13px;
+      }
+
+      .st10 {
+        stroke-dasharray: .6 .6;
+      }
+
+      .st11 {
+        stroke: #ccc;
+        stroke-width: .2px;
+      }
+
+      .st13 {
+        stroke-dasharray: .74 1.48;
+      }
+
+      .st30 {
+        fill: #888;
+        font-size: 3.6px;
+      }
+
+      .st16 {
+        stroke-dasharray: .81 1.63;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1">
+    <polygon points="356.42 347.11 349.6 350.68 342.78 347.11 349.6 343.54 356.42 347.11"/>
+    <polygon class="st27" points="129.05 275.95 119.86 282.64 123.37 293.45 134.74 293.45 138.25 282.64 129.05 275.95"/>
+    <g id="notes">
+      <text class="st29" transform="translate(20 71)"><tspan x="0" y="0">Shell</tspan></text>
+      <text class="st30" transform="translate(456 71)"><tspan x="0" y="0">17</tspan></text>
+      <line class="st11" x1="20" y1="73.5" x2="460" y2="73.5"/>
+      <text class="st29" transform="translate(20 169)"><tspan x="0" y="0">Every workspace</tspan></text>
+      <text class="st30" transform="translate(458 169)"><tspan x="0" y="0">3</tspan></text>
+      <line class="st11" x1="20" y1="171.5" x2="460" y2="171.5"/>
+      <text class="st29" transform="translate(20 225)"><tspan x="0" y="0">Model</tspan></text>
+      <text class="st30" transform="translate(456 225)"><tspan x="0" y="0">19</tspan></text>
+      <line class="st11" x1="20" y1="227.5" x2="460" y2="227.5"/>
+      <text class="st29" transform="translate(20 323)"><tspan x="0" y="0">Assemble</tspan></text>
+      <text class="st30" transform="translate(456 323)"><tspan x="0" y="0">13</tspan></text>
+      <line class="st11" x1="20" y1="325.5" x2="460" y2="325.5"/>
+      <text class="st29" transform="translate(20 421)"><tspan x="0" y="0">Simulate</tspan></text>
+      <text class="st30" transform="translate(456 421)"><tspan x="0" y="0">15</tspan></text>
+      <line class="st11" x1="20" y1="423.5" x2="460" y2="423.5"/>
+    </g>
+    <rect class="st1" x="30" y="78" width="24" height="24"/>
+    <rect class="st10" x="32" y="80" width="20" height="20"/>
+    <rect class="st1" x="74" y="78" width="24" height="24"/>
+    <rect class="st10" x="76" y="80" width="20" height="20"/>
+    <rect class="st1" x="118" y="78" width="24" height="24"/>
+    <rect class="st10" x="120" y="80" width="20" height="20"/>
+    <rect class="st1" x="162" y="78" width="24" height="24"/>
+    <rect class="st10" x="164" y="80" width="20" height="20"/>
+    <rect class="st1" x="206" y="78" width="24" height="24"/>
+    <rect class="st10" x="208" y="80" width="20" height="20"/>
+    <rect class="st1" x="250" y="78" width="24" height="24"/>
+    <rect class="st10" x="252" y="80" width="20" height="20"/>
+    <rect class="st1" x="294" y="78" width="24" height="24"/>
+    <rect class="st10" x="296" y="80" width="20" height="20"/>
+    <rect class="st1" x="338" y="78" width="24" height="24"/>
+    <rect class="st10" x="340" y="80" width="20" height="20"/>
+    <rect class="st1" x="382" y="78" width="24" height="24"/>
+    <rect class="st10" x="384" y="80" width="20" height="20"/>
+    <rect class="st1" x="426" y="78" width="24" height="24"/>
+    <rect class="st10" x="428" y="80" width="20" height="20"/>
+    <rect class="st1" x="30" y="120" width="24" height="24"/>
+    <rect class="st10" x="32" y="122" width="20" height="20"/>
+    <rect class="st1" x="74" y="120" width="24" height="24"/>
+    <rect class="st10" x="76" y="122" width="20" height="20"/>
+    <rect class="st1" x="118" y="120" width="24" height="24"/>
+    <rect class="st10" x="120" y="122" width="20" height="20"/>
+    <rect class="st1" x="162" y="120" width="24" height="24"/>
+    <rect class="st10" x="164" y="122" width="20" height="20"/>
+    <rect class="st1" x="206" y="120" width="24" height="24"/>
+    <rect class="st10" x="208" y="122" width="20" height="20"/>
+    <rect class="st1" x="250" y="120" width="24" height="24"/>
+    <rect class="st10" x="252" y="122" width="20" height="20"/>
+    <rect class="st1" x="294" y="120" width="24" height="24"/>
+    <rect class="st10" x="296" y="122" width="20" height="20"/>
+    <rect class="st1" x="30" y="232" width="24" height="24"/>
+    <rect class="st10" x="32" y="234" width="20" height="20"/>
+    <rect class="st1" x="74" y="232" width="24" height="24"/>
+    <rect class="st10" x="76" y="234" width="20" height="20"/>
+    <rect class="st1" x="118" y="232" width="24" height="24"/>
+    <rect class="st10" x="120" y="234" width="20" height="20"/>
+    <rect class="st1" x="162" y="232" width="24" height="24"/>
+    <rect class="st10" x="164" y="234" width="20" height="20"/>
+    <rect class="st1" x="206" y="232" width="24" height="24"/>
+    <rect class="st10" x="208" y="234" width="20" height="20"/>
+    <rect class="st1" x="250" y="232" width="24" height="24"/>
+    <rect class="st10" x="252" y="234" width="20" height="20"/>
+    <rect class="st1" x="294" y="232" width="24" height="24"/>
+    <rect class="st10" x="296" y="234" width="20" height="20"/>
+    <rect class="st1" x="338" y="232" width="24" height="24"/>
+    <rect class="st10" x="340" y="234" width="20" height="20"/>
+    <rect class="st1" x="382" y="232" width="24" height="24"/>
+    <rect class="st10" x="384" y="234" width="20" height="20"/>
+    <rect class="st1" x="426" y="232" width="24" height="24"/>
+    <rect class="st10" x="428" y="234" width="20" height="20"/>
+    <rect class="st1" x="30" y="274" width="24" height="24"/>
+    <rect class="st10" x="32" y="276" width="20" height="20"/>
+    <rect class="st1" x="74" y="274" width="24" height="24"/>
+    <rect class="st10" x="76" y="276" width="20" height="20"/>
+    <rect class="st1" x="118" y="274" width="24" height="24"/>
+    <rect class="st10" x="120" y="276" width="20" height="20"/>
+    <rect class="st1" x="162" y="274" width="24" height="24"/>
+    <rect class="st10" x="164" y="276" width="20" height="20"/>
+    <rect class="st1" x="206" y="274" width="24" height="24"/>
+    <rect class="st10" x="208" y="276" width="20" height="20"/>
+    <rect class="st1" x="250" y="274" width="24" height="24"/>
+    <rect class="st10" x="252" y="276" width="20" height="20"/>
+    <rect class="st1" x="294" y="274" width="24" height="24"/>
+    <rect class="st10" x="296" y="276" width="20" height="20"/>
+    <rect class="st1" x="338" y="274" width="24" height="24"/>
+    <rect class="st10" x="340" y="276" width="20" height="20"/>
+    <rect class="st1" x="382" y="274" width="24" height="24"/>
+    <rect class="st10" x="384" y="276" width="20" height="20"/>
+    <rect class="st1" x="30" y="330" width="24" height="24"/>
+    <rect class="st10" x="32" y="332" width="20" height="20"/>
+    <rect class="st1" x="74" y="330" width="24" height="24"/>
+    <rect class="st10" x="76" y="332" width="20" height="20"/>
+    <rect class="st1" x="118" y="330" width="24" height="24"/>
+    <rect class="st10" x="120" y="332" width="20" height="20"/>
+    <rect class="st1" x="162" y="330" width="24" height="24"/>
+    <rect class="st10" x="164" y="332" width="20" height="20"/>
+    <rect class="st1" x="206" y="330" width="24" height="24"/>
+    <rect class="st10" x="208" y="332" width="20" height="20"/>
+    <rect class="st1" x="250" y="330" width="24" height="24"/>
+    <rect class="st10" x="252" y="332" width="20" height="20"/>
+    <rect class="st1" x="294" y="330" width="24" height="24"/>
+    <rect class="st10" x="296" y="332" width="20" height="20"/>
+    <rect class="st1" x="338" y="330" width="24" height="24"/>
+    <rect class="st10" x="340" y="332" width="20" height="20"/>
+    <rect class="st1" x="382" y="330" width="24" height="24"/>
+    <rect class="st10" x="384" y="332" width="20" height="20"/>
+    <rect class="st1" x="426" y="330" width="24" height="24"/>
+    <rect class="st10" x="428" y="332" width="20" height="20"/>
+    <rect class="st1" x="30" y="372" width="24" height="24"/>
+    <rect class="st10" x="32" y="374" width="20" height="20"/>
+    <rect class="st1" x="74" y="372" width="24" height="24"/>
+    <rect class="st10" x="76" y="374" width="20" height="20"/>
+    <rect class="st1" x="118" y="372" width="24" height="24"/>
+    <rect class="st10" x="120" y="374" width="20" height="20"/>
+    <rect class="st1" x="30" y="428" width="24" height="24"/>
+    <rect class="st10" x="32" y="430" width="20" height="20"/>
+    <rect class="st1" x="74" y="428" width="24" height="24"/>
+    <rect class="st10" x="76" y="430" width="20" height="20"/>
+    <rect class="st1" x="118" y="428" width="24" height="24"/>
+    <rect class="st10" x="120" y="430" width="20" height="20"/>
+    <rect class="st1" x="162" y="428" width="24" height="24"/>
+    <rect class="st10" x="164" y="430" width="20" height="20"/>
+    <rect class="st1" x="206" y="428" width="24" height="24"/>
+    <rect class="st10" x="208" y="430" width="20" height="20"/>
+    <rect class="st1" x="250" y="428" width="24" height="24"/>
+    <rect class="st10" x="252" y="430" width="20" height="20"/>
+    <rect class="st1" x="294" y="428" width="24" height="24"/>
+    <rect class="st10" x="296" y="430" width="20" height="20"/>
+    <rect class="st1" x="338" y="428" width="24" height="24"/>
+    <rect class="st10" x="340" y="430" width="20" height="20"/>
+    <rect class="st1" x="382" y="428" width="24" height="24"/>
+    <rect class="st10" x="384" y="430" width="20" height="20"/>
+    <rect class="st1" x="426" y="428" width="24" height="24"/>
+    <rect class="st10" x="428" y="430" width="20" height="20"/>
+    <rect class="st1" x="30" y="470" width="24" height="24"/>
+    <rect class="st10" x="32" y="472" width="20" height="20"/>
+    <rect class="st1" x="74" y="470" width="24" height="24"/>
+    <rect class="st10" x="76" y="472" width="20" height="20"/>
+    <rect class="st1" x="118" y="470" width="24" height="24"/>
+    <rect class="st10" x="120" y="472" width="20" height="20"/>
+    <rect class="st1" x="162" y="470" width="24" height="24"/>
+    <rect class="st10" x="164" y="472" width="20" height="20"/>
+    <rect class="st1" x="206" y="470" width="24" height="24"/>
+    <rect class="st10" x="208" y="472" width="20" height="20"/>
+    <text class="st28" transform="translate(37.37 107.5)"><tspan x="0" y="0">model</tspan></text>
+    <text class="st28" transform="translate(78.72 107.5)"><tspan x="0" y="0">assemble</tspan></text>
+    <text class="st28" transform="translate(123.67 107.5)"><tspan x="0" y="0">simulate</tspan></text>
+    <text class="st28" transform="translate(169.56 107.5)"><tspan x="0" y="0">lattice</tspan></text>
+    <text class="st28" transform="translate(212.71 107.5)"><tspan x="0" y="0">display</tspan></text>
+    <text class="st28" transform="translate(257.84 107.5)"><tspan x="0" y="0">setup</tspan></text>
+    <text class="st28" transform="translate(300.33 107.5)"><tspan x="0" y="0">monitor</tspan></text>
+    <text class="st28" transform="translate(345.28 107.5)"><tspan x="0" y="0">theme</tspan></text>
+    <text class="st28" transform="translate(391.26 107.5)"><tspan x="0" y="0">info</tspan></text>
+    <text class="st28" transform="translate(434.13 107.5)"><tspan x="0" y="0">more</tspan></text>
+    <text class="st28" transform="translate(38.03 149.5)"><tspan x="0" y="0">close</tspan></text>
+    <text class="st28" transform="translate(79.95 149.5)"><tspan x="0" y="0">chevron</tspan></text>
+    <text class="st28" transform="translate(127.17 149.5)"><tspan x="0" y="0">grip</tspan></text>
+    <text class="st28" transform="translate(167.58 149.5)"><tspan x="0" y="0">dock-left</tspan></text>
+    <text class="st28" transform="translate(210.54 149.5)"><tspan x="0" y="0">dock-right</tspan></text>
+    <text class="st28" transform="translate(258.79 149.5)"><tspan x="0" y="0">float</tspan></text>
+    <text class="st28" transform="translate(301.37 149.5)"><tspan x="0" y="0">height</tspan></text>
+    <text class="st28" transform="translate(38.22 205.5)"><tspan x="0" y="0">open</tspan></text>
+    <text class="st28" transform="translate(78.72 205.5)"><tspan x="0" y="0">examples</tspan></text>
+    <text class="st28" transform="translate(125.28 205.5)"><tspan x="0" y="0">export</tspan></text>
+    <text class="st28" transform="translate(38.22 261.5)"><tspan x="0" y="0">undo</tspan></text>
+    <text class="st28" transform="translate(80.43 261.5)"><tspan x="0" y="0">surface</tspan></text>
+    <text class="st28" transform="translate(124.71 261.5)"><tspan x="0" y="0">edge-a</tspan></text>
+    <text class="st28" transform="translate(170.5 261.5)"><tspan x="0" y="0">sites</tspan></text>
+    <text class="st28" transform="translate(208.65 261.5)"><tspan x="0" y="0">uniform-field</tspan></text>
+    <text class="st28" transform="translate(250.95 261.5)"><tspan x="0" y="0">from-curvature</tspan></text>
+    <text class="st28" transform="translate(295.13 261.5)"><tspan x="0" y="0">manual-centre</tspan></text>
+    <text class="st28" transform="translate(347.54 261.5)"><tspan x="0" y="0">run</tspan></text>
+    <text class="st28" transform="translate(389.37 261.5)"><tspan x="0" y="0">pause</tspan></text>
+    <text class="st28" transform="translate(432.24 261.5)"><tspan x="0" y="0">re-seed</tspan></text>
+    <text class="st28" transform="translate(34.91 303.5)"><tspan x="0" y="0">formation</tspan></text>
+    <text class="st28" transform="translate(82.79 303.5)"><tspan x="0" y="0">heal</tspan></text>
+    <text class="st28" transform="translate(125.28 303.5)"><tspan x="0" y="0">freeze</tspan></text>
+    <text class="st28" transform="translate(168.43 303.5)"><tspan x="0" y="0">smooth</tspan></text>
+    <text class="st28" transform="translate(215.83 303.5)"><tspan x="0" y="0">flip</tspan></text>
+    <text class="st28" transform="translate(255.76 303.5)"><tspan x="0" y="0">collapse</tspan></text>
+    <text class="st28" transform="translate(302.98 303.5)"><tspan x="0" y="0">split</tspan></text>
+    <text class="st28" transform="translate(345.66 303.5)"><tspan x="0" y="0">to-rim</tspan></text>
+    <text class="st28" transform="translate(389.84 303.5)"><tspan x="0" y="0">patch</tspan></text>
+    <text class="st28" transform="translate(36.71 359.5)"><tspan x="0" y="0">pattern</tspan></text>
+    <text class="st28" transform="translate(76.83 359.5)"><tspan x="0" y="0">stock-length</tspan></text>
+    <text class="st28" transform="translate(126.03 359.5)"><tspan x="0" y="0">joints</tspan></text>
+    <text class="st28" transform="translate(168.05 359.5)"><tspan x="0" y="0">suggest</tspan></text>
+    <text class="st28" transform="translate(168.05 401.5)"><tspan x="0" y="0">discretise</tspan></text>
+    <text class="st28" transform="translate(212.33 359.5)"><tspan x="0" y="0">method</tspan></text>
+    <text class="st28" transform="translate(255.67 359.5)"><tspan x="0" y="0">weavers</tspan></text>
+    <text class="st28" transform="translate(301.84 359.5)"><tspan x="0" y="0">starts</tspan></text>
+    <text class="st28" transform="translate(345.37 359.5)"><tspan x="0" y="0">profile</tspan></text>
+    <text class="st28" transform="translate(390.69 359.5)"><tspan x="0" y="0">tune</tspan></text>
+    <text class="st28" transform="translate(431.86 359.5)"><tspan x="0" y="0">markers</tspan></text>
+    <text class="st28" transform="translate(36.52 401.5)"><tspan x="0" y="0">lengths</tspan></text>
+    <text class="st28" transform="translate(79.57 401.5)"><tspan x="0" y="0">previous</tspan></text>
+    <text class="st28" transform="translate(126.79 401.5)"><tspan x="0" y="0">next</tspan></text>
+    <text class="st28" transform="translate(38.79 457.5)"><tspan x="0" y="0">step</tspan></text>
+    <text class="st28" transform="translate(79.95 457.5)"><tspan x="0" y="0">material</tspan></text>
+    <text class="st28" transform="translate(124.61 457.5)"><tspan x="0" y="0">section</tspan></text>
+    <text class="st28" transform="translate(169.94 457.5)"><tspan x="0" y="0">knots</tspan></text>
+    <text class="st28" transform="translate(212.99 457.5)"><tspan x="0" y="0">friction</tspan></text>
+    <text class="st28" transform="translate(256.99 457.5)"><tspan x="0" y="0">gravity</tspan></text>
+    <text class="st28" transform="translate(298.53 457.5)"><tspan x="0" y="0">point-load</tspan></text>
+    <text class="st28" transform="translate(344.33 457.5)"><tspan x="0" y="0">support</tspan></text>
+    <text class="st28" transform="translate(388.71 457.5)"><tspan x="0" y="0">ground</tspan></text>
+    <text class="st28" transform="translate(433.47 457.5)"><tspan x="0" y="0">solver</tspan></text>
+    <text class="st28" transform="translate(38.69 499.5)"><tspan x="0" y="0">zero</tspan></text>
+    <text class="st28" transform="translate(78.35 499.5)"><tspan x="0" y="0">pick-knots</tspan></text>
+    <text class="st28" transform="translate(123.86 499.5)"><tspan x="0" y="0">diagram</tspan></text>
+    <text class="st28" transform="translate(167.01 499.5)"><tspan x="0" y="0">colour-by</tspan></text>
+    <text class="st28" transform="translate(213.65 499.5)"><tspan x="0" y="0">probe</tspan></text>
+    <g id="model">
+      <rect id="model-cell" class="st0" x="30" y="78" width="24" height="24"/>
+    </g>
+    <rect id="assemble-cell" class="st0" x="74" y="78" width="24" height="24"/>
+    <rect id="simulate-cell" class="st0" x="118" y="78" width="24" height="24"/>
+    <polyline class="st31" points="122.7 93.07 125.11 97.2 120.29 97.2 122.7 93.07"/>
+    <polyline class="st31" points="137.35 93.07 139.76 97.2 134.94 97.2 137.35 93.07"/>
+    <polygon class="st31" points="127.49 80 127.49 86.8 128.93 86.8 126.74 89.93 124.55 86.8 125.99 86.8 125.99 80 127.49 80"/>
+    <polygon class="st31" points="134.01 80 134.01 86.8 135.45 86.8 133.26 89.93 131.07 86.8 132.51 86.8 132.51 80 134.01 80"/>
+    <g id="lattice">
+      <rect id="lattice-cell" class="st0" x="162.97" y="78.97" width="22.05" height="22.05"/>
+      <path class="st31" d="M174,80.36l-8.34,4.82v9.64s8.35,4.82,8.35,4.82l8.34-4.82v-9.64s-8.35-4.82-8.35-4.82ZM179.9,85.63l-5.08,2.93v-5.88s5.08,2.95,5.08,2.95ZM173.16,82.68v5.88s-5.08-2.95-5.08-2.95l5.08-2.93ZM167.25,87.04l5.09,2.95-5.08,2.93v-5.88ZM168.09,94.36l5.08-2.93v5.88s-5.08-2.95-5.08-2.95ZM174.83,97.31v-5.88s5.08,2.95,5.08,2.95l-5.08,2.93ZM180.74,92.94l-5.09-2.95,5.08-2.93v5.88Z"/>
+    </g>
+    <g id="lattice1" data-name="lattice">
+      <path class="st31" d="M42,79.62l-8.99,5.19v10.38s8.99,5.19,8.99,5.19l8.99-5.19v-10.38s-8.99-5.19-8.99-5.19ZM48.36,85.29l-5.48,3.16v-6.34s5.48,3.17,5.48,3.17ZM41.1,82.11v6.33s-5.47-3.17-5.47-3.17l5.47-3.16ZM34.73,86.82l5.48,3.17-5.47,3.16v-6.33ZM35.63,94.69l5.48-3.16v6.34s-5.48-3.17-5.48-3.17ZM42.9,97.87v-6.33s5.47,3.17,5.47,3.17l-5.47,3.16ZM49.26,93.17l-5.48-3.17,5.47-3.16v6.33Z"/>
+    </g>
+    <g id="lattice2" data-name="lattice">
+      <path class="st27" d="M174,373.62l-8.99,5.19v10.38s8.99,5.19,8.99,5.19l8.99-5.19v-10.38s-8.99-5.19-8.99-5.19ZM180.36,379.29l-5.48,3.16v-6.34s5.48,3.17,5.48,3.17ZM173.1,376.11v6.33s-5.47-3.17-5.47-3.17l5.47-3.16ZM166.73,380.82l5.48,3.17-5.47,3.16v-6.33ZM167.63,388.69l5.48-3.16v6.34s-5.48-3.17-5.48-3.17ZM174.9,391.87v-6.33s5.47,3.17,5.47,3.17l-5.47,3.16ZM181.26,387.17l-5.48-3.17,5.47-3.16v6.33Z"/>
+    </g>
+    <g id="display">
+      <rect id="display-cell" class="st0" x="206" y="78" width="24" height="24"/>
+      <path class="st31" d="M207,90c4-7.5,18-7.5,22,0-4,7.5-18,7.5-22,0ZM214.5,90c0,1.93,1.57,3.5,3.5,3.5s3.5-1.57,3.5-3.5-1.57-3.5-3.5-3.5-3.5,1.57-3.5,3.5Z"/>
+    </g>
+    <g id="monitor">
+      <rect id="monitor-cell" class="st0" x="294" y="78" width="24" height="24"/>
+      <path class="st31" d="M298.2,81v16.8h16.8v2.4h-19.2v-19.2h2.4ZM299.56,93.25l4.73-5.91,3.93,2.95,4.79-6.97,1.98,1.36-6.21,9.03-4.07-3.05-3.27,4.09-1.87-1.5Z"/>
+    </g>
+    <g id="theme">
+      <rect id="theme-cell" class="st0" x="338" y="78" width="24" height="24"/>
+    </g>
+    <g id="info">
+      <rect id="info-cell" class="st0" x="382" y="78" width="24" height="24"/>
+      <path class="st31" d="M384,90c0-5.52,4.48-10,10-10s10,4.48,10,10-4.48,10-10,10-10-4.48-10-10ZM392.7,88.4v7.6h2.6v-7.6h-2.6ZM392.4,85.2c0,.88.72,1.6,1.6,1.6s1.6-.72,1.6-1.6-.72-1.6-1.6-1.6-1.6.72-1.6,1.6Z"/>
+    </g>
+    <g id="more">
+      <rect id="more-cell" class="st0" x="426" y="78" width="24" height="24"/>
+      <path class="st31" d="M428.9,90c0-1.16.94-2.1,2.1-2.1s2.1.94,2.1,2.1-.94,2.1-2.1,2.1-2.1-.94-2.1-2.1ZM435.9,90c0-1.16.94-2.1,2.1-2.1s2.1.94,2.1,2.1-.94,2.1-2.1,2.1-2.1-.94-2.1-2.1ZM442.9,90c0-1.16.94-2.1,2.1-2.1s2.1.94,2.1,2.1-.94,2.1-2.1,2.1-2.1-.94-2.1-2.1Z"/>
+    </g>
+    <g id="close">
+      <rect id="close-cell" class="st0" x="30" y="120" width="24" height="24"/>
+      <path class="st31" d="M35.85,124.15l6.15,6.15,6.15-6.15,1.7,1.7-6.15,6.15,6.15,6.15-1.7,1.7-6.15-6.15-6.15,6.15-1.7-1.7,6.15-6.15-6.15-6.15,1.7-1.7Z"/>
+    </g>
+    <g id="chevron">
+      <rect id="chevron-cell" class="st0" x="74" y="120" width="24" height="24"/>
+      <path class="st31" d="M78.15,134.65l7.85-7.85,7.85,7.85-1.7,1.7-6.15-6.15-6.15,6.15-1.7-1.7Z"/>
+    </g>
+    <g id="grip">
+      <rect id="grip-cell" class="st0" x="118" y="120" width="24" height="24"/>
+      <path class="st31" d="M131.4,132c0-.88.72-1.6,1.6-1.6s1.6.72,1.6,1.6-.72,1.6-1.6,1.6-1.6-.72-1.6-1.6ZM125.4,132c0-.88.72-1.6,1.6-1.6s1.6.72,1.6,1.6-.72,1.6-1.6,1.6-1.6-.72-1.6-1.6ZM131.4,126c0-.88.72-1.6,1.6-1.6s1.6.72,1.6,1.6-.72,1.6-1.6,1.6-1.6-.72-1.6-1.6ZM125.4,126c0-.88.72-1.6,1.6-1.6s1.6.72,1.6,1.6-.72,1.6-1.6,1.6-1.6-.72-1.6-1.6ZM131.4,138c0-.88.72-1.6,1.6-1.6s1.6.72,1.6,1.6-.72,1.6-1.6,1.6-1.6-.72-1.6-1.6ZM125.4,138c0-.88.72-1.6,1.6-1.6s1.6.72,1.6,1.6-.72,1.6-1.6,1.6-1.6-.72-1.6-1.6Z"/>
+    </g>
+    <g id="dock-left">
+      <rect id="dock-left-cell" class="st0" x="162" y="120" width="24" height="24"/>
+      <path class="st31" d="M164,123.5h20v17h-20v-17ZM172,138.5h10v-13h-10v13Z"/>
+    </g>
+    <g id="dock-right">
+      <rect id="dock-right-cell" class="st0" x="206" y="120" width="24" height="24"/>
+      <path class="st31" d="M208,123.5h20v17h-20v-17ZM210,125.5v13h10v-13h-10Z"/>
+    </g>
+    <g id="float">
+      <rect id="float-cell" class="st0" x="250" y="120" width="24" height="24"/>
+      <path class="st31" d="M252,122.5h14v7h5v11h-12v-6h-7v-12ZM254,124.5v8h5v-3h5v-5h-10Z"/>
+    </g>
+    <g id="height">
+      <rect id="height-cell" class="st0" x="294" y="120" width="24" height="24"/>
+      <path class="st31" d="M301.5,129.5l4.5-5,4.5,5h-3.5v5h3.5l-4.5,5-4.5-5h3.5v-5h-3.5ZM298,121.5h16v2h-16v-2ZM298,140.5h16v2h-16v-2Z"/>
+    </g>
+    <g id="undo">
+      <rect id="undo-cell" class="st0" x="30" y="232" width="24" height="24"/>
+      <path class="st31" d="M39,235.5v4.3h6.5c1.71,0,3.17.61,4.38,1.82s1.82,2.67,1.82,4.38c0,1.71-.61,3.17-1.82,4.38s-2.67,1.82-4.38,1.82h-6.5v-2.4h6.5c2.53,0,3.8-1.27,3.8-3.8s-1.27-3.8-3.8-3.8h-6.5v4.3l-6-5.5,6-5.5Z"/>
+    </g>
+    <g id="edge-a">
+      <rect id="edge-a-cell" class="st0" x="118" y="232" width="24" height="24"/>
+      <line class="st6" x1="126.9" y1="234.41" x2="120.41" y2="245.57"/>
+      <line class="st5" x1="124.19" y1="235.29" x2="127.4" y2="237.22"/>
+      <line class="st5" x1="119.86" y1="242.7" x2="123.07" y2="244.63"/>
+      <polygon class="st27" points="136.63 237.88 128.27 237.88 124.09 245.12 128.27 252.35 136.63 252.35 140.81 245.12 136.63 237.88"/>
+    </g>
+    <g id="sites">
+      <rect id="sites-cell" class="st0" x="162" y="232" width="24" height="24"/>
+      <path class="st31" d="M171.8,252c0-1.22.98-2.2,2.2-2.2s2.2.99,2.2,2.2-.98,2.2-2.2,2.2-2.2-.99-2.2-2.2ZM164.87,248c0-1.22.99-2.2,2.2-2.2s2.2.98,2.2,2.2-.99,2.2-2.2,2.2-2.2-.99-2.2-2.2ZM178.73,240c0-1.22.99-2.2,2.2-2.2s2.2.98,2.2,2.2-.98,2.2-2.2,2.2-2.2-.98-2.2-2.2ZM178.73,248c0-1.22.99-2.2,2.2-2.2s2.2.98,2.2,2.2-.98,2.2-2.2,2.2-2.2-.99-2.2-2.2ZM164.87,240c0-1.22.99-2.2,2.2-2.2s2.2.98,2.2,2.2-.99,2.2-2.2,2.2-2.2-.98-2.2-2.2ZM171.8,244c0-1.22.98-2.2,2.2-2.2s2.2.98,2.2,2.2-.98,2.2-2.2,2.2-2.2-.98-2.2-2.2ZM171.8,236c0-1.21.98-2.2,2.2-2.2s2.2.99,2.2,2.2-.98,2.2-2.2,2.2-2.2-.98-2.2-2.2Z"/>
+    </g>
+    <g id="uniform-field">
+      <rect id="uniform-field-cell" class="st0" x="206" y="232" width="24" height="24"/>
+    </g>
+    <g id="from-curvature">
+      <rect id="from-curvature-cell" class="st0" x="250" y="232" width="24" height="24"/>
+      <path class="st31" d="M250.84,250.71c1.73-6.93,4.48-11.07,8.25-12.42.32-1.32,1.5-2.29,2.92-2.29s2.6.98,2.92,2.29c3.77,1.35,6.52,5.49,8.25,12.42l-2.33.58c-1.45-5.8-3.58-9.33-6.38-10.58-.54.78-1.44,1.28-2.46,1.28s-1.92-.51-2.46-1.28c-2.8,1.25-4.92,4.78-6.37,10.58l-2.33-.58Z"/>
+    </g>
+    <g id="manual-centre">
+      <rect id="manual-centre-cell" class="st0" x="294" y="232" width="24" height="24"/>
+    </g>
+    <g id="run">
+      <rect id="run-cell" class="st0" x="338" y="232" width="24" height="24"/>
+      <path class="st31" d="M344,235l15,9-15,9v-18Z"/>
+    </g>
+    <g id="pause">
+      <rect id="pause-cell" class="st0" x="382" y="232" width="24" height="24"/>
+      <path class="st31" d="M387,235h5v18h-5v-18ZM396,235h5v18h-5v-18Z"/>
+    </g>
+    <g id="re-seed">
+      <rect id="re-seed-cell" class="st0" x="426" y="232" width="24" height="24"/>
+      <path class="st31" d="M446.7,244c0,2.02-.63,3.82-1.88,5.4-1.25,1.58-2.86,2.6-4.82,3.07-1.96.46-3.86.27-5.69-.59-1.83-.86-3.19-2.18-4.09-3.99-.9-1.8-1.15-3.69-.73-5.67.41-1.97,1.39-3.61,2.94-4.9,1.55-1.29,3.33-1.97,5.35-2.02,2.02-.05,3.83.53,5.45,1.74l-.72.96,4.5-4.5v8.5h-8.5l3.14-3.14c-2.61-1.89-5.17-1.79-7.68.31-2.55,2.13-3.08,4.68-1.6,7.65,1.49,2.97,3.85,4.08,7.08,3.31,3.24-.76,4.85-2.81,4.85-6.13h2.4Z"/>
+    </g>
+    <g id="formation">
+      <rect id="formation-cell" class="st0" x="30" y="274" width="24" height="24"/>
+      <path class="st31" d="M36.4,286l3.64,2.1v4.2l-3.64,2.1-3.64-2.1v-4.2l3.64-2.1ZM42,276.3l3.64,2.1v4.2l-3.64,2.1-3.64-2.1v-4.2l3.64-2.1ZM47.6,286l3.64,2.1v4.2l-3.64,2.1-3.64-2.1v-4.2l3.64-2.1Z"/>
+    </g>
+    <g id="heal">
+      <rect id="heal-cell" class="st0" x="74" y="274" width="24" height="24"/>
+      <path class="st31" d="M83,277h6v6h6v6h-6v6h-6v-6h-6v-6h6v-6Z"/>
+    </g>
+    <g id="smooth">
+      <rect id="smooth-cell" class="st0" x="162" y="274" width="24" height="24"/>
+      <path class="st31" d="M163,282.34l4.29-6.49,3.4,5,3.31-5.02,3.31,5.02,3.4-5,4.29,6.49-2,1.32-2.31-3.51-3.4,5-3.28-4.98-3.28,4.98-3.4-5-2.31,3.51-2-1.32ZM162.96,292.41c1.98-3.46,4.47-4.43,7.48-2.93,1.31.65,2.31.8,3.02.45,1.31-.66,2.93-.76,4.86-.3.99.23,1.7.28,2.12.15.78-.24,1.63-1.06,2.56-2.45l2,1.33c-1.92,2.88-4.33,3.98-7.23,3.3-1.36-.32-2.44-.29-3.23.11-1.42.71-3.15.56-5.17-.45-.94-.47-1.59-.67-1.95-.59-.69.15-1.48,1-2.37,2.56l-2.08-1.19Z"/>
+    </g>
+    <g id="flip">
+      <rect id="flip-cell" class="st0" x="206" y="274" width="24" height="24"/>
+    </g>
+    <rect id="collapse-cell" class="st0" x="250" y="274" width="24" height="24"/>
+    <g id="to-rim">
+      <rect id="to-rim-cell" class="st0" x="338" y="274" width="24" height="24"/>
+      <polygon class="st31" points="338.74 284.09 344.75 284.09 344.75 282.12 349.35 285.71 344.75 289.31 344.75 287.34 338.74 287.34 338.74 284.09"/>
+      <circle cx="352.23" cy="285.71" r="2.65"/>
+    </g>
+    <rect id="pattern-cell" class="st0" x="30" y="330" width="24" height="24"/>
+    <rect id="stock-length-cell" class="st0" x="74" y="330" width="24" height="24"/>
+    <path class="st31" d="M75,337.5h3.2v4.5h1.6v-4.5h2.4v4.5h1.6v-4.5h2.4v4.5h1.6v-4.5h2.4v4.5h1.6v-4.5h5.2v9h-22v-9Z"/>
+    <path class="st31" d="M171.66,348.03l1.26-1.28,1.8,1.77.63-.64-1.8-1.77.94-.96,1.8,1.77.63-.64-1.8-1.77.94-.96,1.8,1.77.63-.64-1.8-1.77.94-.96,1.8,1.77.63-.64-1.8-1.77,2.05-2.08,3.6,3.54-8.66,8.79-3.6-3.54Z"/>
+    <g id="joints">
+      <rect id="joints-cell" class="st0" x="118" y="330" width="24" height="24"/>
+      <path class="st27" d="M119,336.5h9.21l7.43,1.23v3.27h-16.64v-4.5ZM125,343h16v4.5h-8.45l-7.55-1.16v-3.34Z"/>
+    </g>
+    <rect id="suggest-cell" class="st0" x="162" y="330" width="24" height="24"/>
+    <rect class="st1" x="162" y="372" width="24" height="24"/>
+    <rect class="st10" x="164" y="374" width="20" height="20"/>
+    <rect id="suggest-cell1" data-name="suggest-cell" class="st0" x="162" y="372" width="24" height="24"/>
+    <rect id="method-cell" class="st0" x="206" y="330" width="24" height="24"/>
+    <g id="weavers">
+      <rect id="weavers-cell" class="st0" x="250" y="330" width="24" height="24"/>
+      <path class="st31" d="M251,351.5c0-5,3-8,7-8s7,3,7,8h-14Z"/>
+      <path class="st27" d="M267,343.5c3.5,0,6,2.5,6,8h-6.2c0-3-.8-5.5-2.3-7.3.7-.5,1.5-.7,2.5-.7Z"/>
+      <circle cx="258" cy="337" r="3.8"/>
+      <circle class="st26" cx="267" cy="338" r="3.2"/>
+    </g>
+    <g id="starts">
+      <rect id="starts-cell" class="st0" x="294" y="330" width="24" height="24"/>
+      <g>
+        <polygon points="300.5 333 300.5 332.62 300.5 332 297.5 332 297.5 352 300.5 352 300.5 344.13 300.5 343 300.5 333"/>
+        <polygon class="st26" points="314 343 310 338 314 333 300.5 333 300.5 343 314 343"/>
+      </g>
+    </g>
+    <rect id="profile-cell" class="st0" x="338" y="330" width="24" height="24"/>
+    <g id="tune">
+      <rect id="tune-cell" class="st0" x="382" y="330" width="24" height="24"/>
+      <path class="st31" d="M383.8,342c0-2.82,1-5.22,2.99-7.21,1.99-1.99,4.4-2.99,7.21-2.99,2.82,0,5.22,1,7.21,2.99,1.99,1.99,2.99,4.4,2.99,7.21,0,2.82-1,5.22-2.99,7.21-1.99,1.99-4.4,2.99-7.21,2.99-2.82,0-5.22-1-7.21-2.99-1.99-1.99-2.99-4.4-2.99-7.21ZM386.2,342c0,2.15.76,3.99,2.29,5.51,1.52,1.52,3.36,2.28,5.51,2.28s3.99-.76,5.51-2.28c1.52-1.52,2.28-3.36,2.28-5.51s-.76-3.99-2.28-5.51c-1.52-1.52-3.36-2.29-5.51-2.29s-3.99.76-5.51,2.29c-1.52,1.52-2.29,3.36-2.29,5.51ZM391.8,342c0-1.22.98-2.2,2.2-2.2.16,0,.31.02.46.05l3.69-3.7,1.7,1.7-3.7,3.69c.03.15.05.3.05.46,0,1.22-.98,2.2-2.2,2.2s-2.2-.98-2.2-2.2Z"/>
+    </g>
+    <g id="markers">
+      <rect id="markers-cell" class="st0" x="426" y="330" width="24" height="24"/>
+      <path class="st31" d="M428,342v-10h10l10,10-10,10-10-10ZM431.3,337.5c0,1.22.98,2.2,2.2,2.2s2.2-.98,2.2-2.2-.98-2.2-2.2-2.2-2.2.98-2.2,2.2Z"/>
+    </g>
+    <g id="lengths">
+      <rect id="lengths-cell" class="st0" x="30" y="372" width="24" height="24"/>
+      <path class="st31" d="M39.75,375h4.5v18h-4.5v-18ZM33,382h4.5v11h-4.5v-11ZM46.5,385h4.5v8h-4.5v-8Z"/>
+    </g>
+    <g id="previous">
+      <rect id="previous-cell" class="st0" x="74" y="372" width="24" height="24"/>
+      <path class="st31" d="M91,375.5v17l-12-8.5,12-8.5Z"/>
+    </g>
+    <g id="next">
+      <rect id="next-cell" class="st0" x="118" y="372" width="24" height="24"/>
+      <path class="st31" d="M125,375.5l12,8.5-12,8.5v-17Z"/>
+    </g>
+    <g id="step">
+      <rect id="step-cell" class="st0" x="30" y="428" width="24" height="24"/>
+      <path class="st31" d="M34,431.5l11,8.5-11,8.5v-17ZM47,431.5h3.5v17h-3.5v-17Z"/>
+    </g>
+    <g id="material">
+      <rect id="material-cell" class="st0" x="74" y="428" width="24" height="24"/>
+      <path class="st31" d="M76,433h20v5l-.4-.69c-1.81,1.06-4.95,1.03-9.4-.09-4.59-1.15-7.99-1.19-10.19-.13v-4.1ZM96,438.9v4.1l-.4-.69c-1.81,1.06-4.95,1.03-9.4-.09-4.59-1.15-7.99-1.19-10.19-.13v-4.1l.4.69c1.81-1.06,4.95-1.03,9.4.09,4.59,1.15,7.99,1.19,10.19.13ZM96,443.9v3.1h-20v-4l.4.69c1.81-1.06,4.95-1.03,9.4.09,4.59,1.15,7.99,1.19,10.19.13Z"/>
+    </g>
+    <rect id="section-cell" class="st0" x="118" y="428" width="24" height="24"/>
+    <rect class="st26" x="127" y="431" width="8" height="18"/>
+    <polygon class="st31" points="120 430.05 124 430.05 124 431.95 122.95 431.95 122.95 448.05 124 448.05 124 449.95 120 449.95 120 448.05 121.05 448.05 121.05 431.95 120 431.95 120 430.05"/>
+    <g id="friction">
+      <rect id="friction-cell" class="st0" x="206" y="428" width="24" height="24"/>
+      <path class="st31" d="M209,434h11v9h-11v-9ZM207,444.8h22v2.4h-22v-2.4ZM222,437.3h2.5v-2.3l4.5,3.5-4.5,3.5v-2.3h-2.5v-2.4Z"/>
+    </g>
+    <g id="gravity">
+      <rect id="gravity-cell" class="st0" x="250" y="428" width="24" height="24"/>
+    </g>
+    <rect id="point-load-cell" class="st0" x="294" y="428" width="24" height="24"/>
+    <rect class="st26" x="295" y="444.54" width="22" height="3.5"/>
+    <polygon class="st31" points="307.4 429.27 307.4 435.27 311 435.27 306 442.27 301 435.27 304.6 435.27 304.6 429.27 307.4 429.27"/>
+    <g id="support">
+      <rect id="support-cell" class="st0" x="338" y="423.77" width="24" height="24"/>
+      <path class="st31" d="M358,443.27h-16l8-12.5,8,12.5ZM340,444.57h20v4.63h-20v-4.63Z"/>
+    </g>
+    <g id="ground">
+      <rect id="ground-cell" class="st0" x="382.43" y="428" width="24" height="24"/>
+      <polygon class="st31" points="404.43 439.07 401.84 439.07 398.1 439.07 383.43 439.07 383.43 441.08 385.44 441.08 383.4 444.59 385.13 445.61 387.77 441.08 390.47 441.08 388.42 444.59 390.15 445.61 392.79 441.08 395.49 441.08 393.44 444.59 395.17 445.61 397.81 441.08 398.1 441.08 400.57 441.08 398.47 444.58 400.19 445.62 401.64 443.2 401.64 443.2 402.91 441.08 404.43 441.08 404.43 439.07"/>
+    </g>
+    <g id="solver">
+      <rect id="solver-cell" class="st0" x="426" y="428" width="24" height="24"/>
+      <path class="st31" d="M432,434h2.3v-4h2.4v4h2.6v-4h2.4v4h2.3v2.3h4v2.4h-4v2.6h4v2.4h-4v2.3h-2.3v4h-2.4v-4h-2.6v4h-2.4v-4h-2.3v-2.3h-4v-2.4h4v-2.6h-4v-2.4h4v-2.3ZM436,438v4h4v-4h-4Z"/>
+    </g>
+    <g id="zero">
+      <rect id="zero-cell" class="st0" x="30" y="470" width="24" height="24"/>
+      <path class="st31" d="M31.8,482c0-2.82,1-5.22,2.99-7.21,1.99-1.99,4.4-2.99,7.21-2.99,2.82,0,5.22,1,7.21,2.99,1.99,1.99,2.99,4.4,2.99,7.21,0,2.82-1,5.22-2.99,7.21-1.99,1.99-4.4,2.99-7.21,2.99-2.82,0-5.22-1-7.21-2.99-1.99-1.99-2.99-4.4-2.99-7.21ZM34.2,482c0,1.74.5,3.28,1.5,4.61l10.91-10.91c-1.33-1-2.87-1.5-4.61-1.5-2.15,0-3.99.76-5.51,2.29-1.52,1.52-2.29,3.36-2.29,5.51ZM37.39,488.31c1.33,1,2.87,1.49,4.61,1.49,2.15,0,3.99-.76,5.51-2.28,1.52-1.52,2.28-3.36,2.28-5.51,0-1.74-.5-3.28-1.49-4.61l-10.91,10.91Z"/>
+    </g>
+    <g id="pick-knots">
+      <rect id="pick-knots-cell" class="st0" x="74" y="467.95" width="24" height="24"/>
+      <rect class="st26" x="84.8" y="468.77" width="2.4" height="22.36" transform="translate(-381.74 342.23) rotate(-63.43)"/>
+      <rect class="st26" x="74.82" y="478.75" width="22.36" height="2.4" transform="translate(-205.56 89.13) rotate(-26.57)"/>
+      <circle class="st20" cx="86" cy="479.95" r="4.22"/>
+    </g>
+    <g id="pick-knots1" data-name="pick-knots">
+      <rect id="pick-knots-cell1" data-name="pick-knots-cell" class="st0" x="162" y="428" width="24" height="24"/>
+      <rect class="st26" x="172.8" y="428.82" width="2.4" height="22.36" transform="translate(-297.36 398.86) rotate(-63.43)"/>
+      <rect class="st26" x="162.82" y="438.8" width="22.36" height="2.4" transform="translate(-178.4 124.27) rotate(-26.57)"/>
+      <circle class="st20" cx="174" cy="440" r="4.22"/>
+    </g>
+    <rect id="diagram-cell" class="st0" x="118" y="470" width="24" height="24"/>
+    <g id="colour-by">
+      <rect id="colour-by-cell" class="st0" x="162" y="470" width="24" height="24"/>
+      <path class="st31" d="M174,472c5,6,7.5,9.5,7.5,13,0,4.14-3.36,7.5-7.5,7.5s-7.5-3.36-7.5-7.5c0-3.5,2.5-7,7.5-13ZM171.3,485h-1.6c0,1.19.42,2.2,1.26,3.04.84.84,1.85,1.26,3.04,1.26v-1.6c-1.8,0-2.7-.9-2.7-2.7Z"/>
+    </g>
+    <g id="probe">
+      <rect id="probe-cell" class="st0" x="206" y="470" width="24" height="24"/>
+      <path class="st31" d="M212,479h4.6v-7.5h2.8v7.5h4.6v4h-12v-4ZM206.86,490.69c2.78-3.89,6.49-5.84,11.14-5.84,4.65,0,8.36,1.95,11.14,5.84l-2.28,1.63c-2.22-3.11-5.17-4.66-8.86-4.66s-6.64,1.55-8.86,4.66l-2.28-1.63Z"/>
+    </g>
+    <rect class="st17" x="78.12" y="92.49" width="18.8" height="2" transform="translate(-35.02 56.28) rotate(-30)"/>
+    <rect class="st17" x="71.86" y="89" width="18.8" height="2" transform="translate(-8.74 171.26) rotate(-90)"/>
+    <rect class="st17" x="80.66" y="89" width="18.8" height="2" transform="translate(.05 180.05) rotate(-90)"/>
+    <rect class="st17" x="78.26" y="85.17" width="18.8" height="2" transform="translate(120.48 204.61) rotate(-150)"/>
+    <rect class="st17" x="74.32" y="92.66" width="18.8" height="2" transform="translate(109.39 216.63) rotate(-150)"/>
+    <rect x="74.62" y="86.08" width="14.31" height="2" transform="translate(-32.58 52.55) rotate(-30)"/>
+    <polygon points="86.91 81.79 88.93 85.29 90.95 81.79 86.91 81.79"/>
+    <circle class="st19" cx="174" cy="81.7" r="2.19"/>
+    <circle class="st19" cx="174" cy="98.37" r="2.19"/>
+    <circle class="st19" cx="181.62" cy="94.36" r="2.19"/>
+    <circle class="st19" cx="181.62" cy="86.08" r="2.19"/>
+    <circle class="st19" cx="174" cy="90.03" r="2.19"/>
+    <circle class="st19" cx="166.38" cy="94.36" r="2.19"/>
+    <circle class="st19" cx="166.38" cy="86.08" r="2.19"/>
+    <rect class="st26" x="120" y="89.94" width="20" height="3.13"/>
+    <circle class="st25" cx="49.91" cy="85.5" r="1.89"/>
+    <circle class="st19" cx="81.43" cy="87.08" r="1.89"/>
+    <circle class="st25" cx="42" cy="80.81" r="1.89"/>
+    <circle class="st25" cx="42" cy="89.98" r="1.89"/>
+    <circle class="st25" cx="49.91" cy="94.7" r="1.89"/>
+    <path class="st31" d="M96.47,250.2h-20.94v-5.34l5.48-2.95c3.33-1.79,7.35-1.73,10.63.16l4.83,2.79v5.34Z"/>
+    <g id="freeze">
+      <rect id="freeze-cell" class="st0" x="117.05" y="273.11" width="24" height="24"/>
+      <path class="st21" d="M129.79,280.64l2.45,3.27-1.62,1.22-2.45-3.27c-1.2,1.47-1.3,3.61-.11,5.19,1.02,1.37,2.72,1.92,4.28,1.58l5.37,7.16,2.79-2.09-5.37-7.16c.77-1.41.71-3.19-.32-4.55-1.19-1.58-3.27-2.08-5.02-1.34Z"/>
+    </g>
+    <g>
+      <line class="st6" x1="218.07" y1="237.9" x2="213.4" y2="235.57"/>
+      <polygon points="218.33 236.45 219.9 238.8 217.07 238.98 218.33 236.45"/>
+      <polygon points="214.4 234.49 211.58 234.66 213.14 237.02 214.4 234.49"/>
+    </g>
+    <g>
+      <line class="st6" x1="227.14" y1="242.38" x2="222.46" y2="240.06"/>
+      <polygon points="227.39 240.93 228.96 243.29 226.14 243.46 227.39 240.93"/>
+      <polygon points="223.46 238.97 220.64 239.15 222.2 241.51 223.46 238.97"/>
+    </g>
+    <g>
+      <line class="st6" x1="215.81" y1="242.48" x2="211.13" y2="240.15"/>
+      <polygon points="216.07 241.03 217.63 243.38 214.81 243.56 216.07 241.03"/>
+      <polygon points="212.13 239.07 209.31 239.24 210.87 241.6 212.13 239.07"/>
+    </g>
+    <g>
+      <line class="st6" x1="224.87" y1="246.96" x2="220.19" y2="244.64"/>
+      <polygon points="225.13 245.51 226.69 247.87 223.87 248.04 225.13 245.51"/>
+      <polygon points="221.19 243.55 218.37 243.73 219.93 246.08 221.19 243.55"/>
+    </g>
+    <g>
+      <line class="st6" x1="213.54" y1="247.06" x2="208.86" y2="244.73"/>
+      <polygon points="213.8 245.61 215.36 247.96 212.54 248.14 213.8 245.61"/>
+      <polygon points="209.86 243.65 207.04 243.82 208.61 246.18 209.86 243.65"/>
+    </g>
+    <g>
+      <line class="st6" x1="222.6" y1="251.54" x2="217.93" y2="249.21"/>
+      <polygon points="222.86 250.09 224.42 252.45 221.6 252.62 222.86 250.09"/>
+      <polygon points="218.93 248.13 216.1 248.31 217.67 250.66 218.93 248.13"/>
+    </g>
+    <g>
+      <rect x="32.36" y="332.36" width="19.29" height="19.29"/>
+      <line class="st9" x1="37.54" y1="343.32" x2="37.54" y2="339.45"/>
+      <line class="st9" x1="40.89" y1="337.52" x2="37.54" y2="339.45"/>
+      <line class="st9" x1="34.2" y1="337.52" x2="37.54" y2="339.45"/>
+      <line class="st9" x1="41.95" y1="340.62" x2="41.95" y2="336.76"/>
+      <line class="st9" x1="45.29" y1="334.99" x2="41.95" y2="336.92"/>
+      <line class="st9" x1="38.6" y1="334.99" x2="41.95" y2="336.92"/>
+      <line class="st9" x1="37.54" y1="348.4" x2="37.54" y2="344.54"/>
+      <line class="st9" x1="40.89" y1="342.61" x2="37.54" y2="344.54"/>
+      <line class="st9" x1="34.2" y1="342.61" x2="37.54" y2="344.54"/>
+      <line class="st9" x1="41.95" y1="333.06" x2="41.95" y2="336.92"/>
+      <line class="st9" x1="38.6" y1="338.85" x2="41.95" y2="336.92"/>
+      <line class="st9" x1="45.29" y1="338.85" x2="41.95" y2="336.92"/>
+      <line class="st9" x1="37.54" y1="340.67" x2="37.54" y2="344.54"/>
+      <line class="st9" x1="34.2" y1="346.47" x2="37.54" y2="344.54"/>
+      <line class="st9" x1="40.89" y1="346.47" x2="37.54" y2="344.54"/>
+      <line class="st9" x1="46.35" y1="348.46" x2="46.35" y2="344.6"/>
+      <line class="st9" x1="49.8" y1="342.67" x2="46.46" y2="344.6"/>
+      <line class="st9" x1="43.11" y1="342.67" x2="46.46" y2="344.6"/>
+      <line class="st9" x1="46.35" y1="340.74" x2="46.35" y2="344.6"/>
+      <line class="st9" x1="43.11" y1="346.53" x2="46.46" y2="344.6"/>
+      <line class="st9" x1="49.8" y1="346.53" x2="46.46" y2="344.6"/>
+      <line class="st9" x1="41.95" y1="350.94" x2="41.95" y2="347.08"/>
+      <line class="st9" x1="45.4" y1="345.21" x2="42.05" y2="347.14"/>
+      <line class="st9" x1="38.71" y1="345.21" x2="42.05" y2="347.14"/>
+      <line class="st9" x1="41.95" y1="343.22" x2="41.95" y2="347.08"/>
+      <line class="st9" x1="38.6" y1="349.01" x2="41.95" y2="347.08"/>
+      <line class="st9" x1="45.29" y1="349.01" x2="41.95" y2="347.08"/>
+      <line class="st9" x1="46.35" y1="343.32" x2="46.35" y2="339.45"/>
+      <line class="st9" x1="49.69" y1="337.52" x2="46.35" y2="339.45"/>
+      <line class="st9" x1="43" y1="337.52" x2="46.35" y2="339.45"/>
+      <line class="st9" x1="46.35" y1="335.59" x2="46.35" y2="339.45"/>
+      <line class="st9" x1="43" y1="341.38" x2="46.35" y2="339.45"/>
+      <line class="st9" x1="49.69" y1="341.38" x2="46.35" y2="339.45"/>
+      <line class="st9" x1="37.54" y1="335.59" x2="37.54" y2="339.45"/>
+      <line class="st9" x1="34.2" y1="341.38" x2="37.54" y2="339.45"/>
+      <line class="st9" x1="40.89" y1="341.38" x2="37.54" y2="339.45"/>
+      <line class="st9" x1="41.95" y1="345.86" x2="41.95" y2="342"/>
+      <line class="st9" x1="45.29" y1="340.06" x2="41.95" y2="342"/>
+      <line class="st9" x1="38.6" y1="340.06" x2="41.95" y2="342"/>
+      <line class="st9" x1="41.95" y1="338.13" x2="41.95" y2="342"/>
+      <line class="st9" x1="38.6" y1="343.93" x2="41.95" y2="342"/>
+      <line class="st9" x1="45.29" y1="343.93" x2="41.95" y2="342"/>
+    </g>
+    <polygon class="st23" points="85.31 479.58 86.13 488.6 87.9 487.45 91.08 492.37 94.4 490.22 91.22 485.3 92.69 484.19 85.31 479.58"/>
+    <polygon class="st21" points="134.43 341.84 132.58 341.84 132.58 339.99 130.27 339.99 130.27 341.84 128.41 341.84 128.41 344.16 130.27 344.16 130.27 346.01 132.58 346.01 132.58 344.16 134.43 344.16 134.43 341.84"/>
+    <rect class="st26" x="119" y="486.01" width="22" height="1.9"/>
+    <g>
+      <path class="st6" d="M121.26,480.73v-3.54s2.24-2.45,6.5-2.3c4.26.15,10.86,3.76,10.86,3.76l.05,2.08"/>
+      <polygon points="122.49 479.89 121.26 484.5 120.02 479.89 122.49 479.89"/>
+      <polygon points="137.4 479.92 138.74 484.5 139.87 479.86 137.4 479.92"/>
+    </g>
+    <g>
+      <line class="st6" x1="132.08" y1="475.46" x2="132.08" y2="480.73"/>
+      <polygon points="130.85 479.89 132.08 484.5 133.32 479.89 130.85 479.89"/>
+    </g>
+    <g>
+      <line class="st6" x1="126.37" y1="474.72" x2="126.37" y2="480.68"/>
+      <polygon points="125.13 479.84 126.37 484.45 127.61 479.84 125.13 479.84"/>
+    </g>
+    <circle class="st18" cx="126.37" cy="487.06" r="2.09"/>
+    <circle class="st24" cx="306" cy="446.52" r="3.88"/>
+    <path class="st23" d="M174.09,378.13l2.45,3.27-1.62,1.22-2.45-3.27c-1.2,1.47-1.3,3.61-.11,5.19,1.02,1.37,2.72,1.92,4.28,1.58l5.37,7.16,2.79-2.09-5.37-7.16c.77-1.41.71-3.19-.32-4.55-1.19-1.58-3.27-2.08-5.02-1.34Z"/>
+    <rect x="252" y="90.92" width="20" height="2.4" transform="translate(524 184.24) rotate(180)"/>
+    <circle class="st19" cx="267.09" cy="92.12" r="3.09"/>
+    <rect x="252" y="84.78" width="20" height="2.4" transform="translate(524 171.95) rotate(180)"/>
+    <circle class="st19" cx="259.57" cy="85.98" r="3.09"/>
+    <g>
+      <path class="st27" d="M260.52,431.26c-1.27-.07-2.47.7-2.88,1.9-.12.34-.26.68-.44,1.01-.59,1.11-1.44,1.98-2.43,2.6-1.11.69-1.61,2.05-1.24,3.3.5,1.71,1.67,3.22,3.36,4.12,2.62,1.4,5.74.92,7.83-.95.26-.24.5-1.17.5-1.17,0,0,.76-.32.98-.72,1.78-3.35.51-7.52-2.84-9.3-.91-.48-1.87-.74-2.83-.79Z"/>
+      <path class="st27" d="M255.44,435.03c.86-.61,1.5-1.52,1.75-2.63s.05-2.21-.46-3.13c-.86.61-1.5,1.52-1.75,2.63s-.05,2.21.46,3.13Z"/>
+    </g>
+    <polygon class="st22" points="268.88 445.18 268.88 438.31 268.87 438.31 265.13 438.31 265.11 438.31 265.11 445.18 262.43 445.18 267.01 451.29 271.58 445.18 268.88 445.18"/>
+    <circle cx="303.5" cy="240.79" r="5.5"/>
+    <polygon class="st23" points="315.07 246.19 306 239.55 307.22 250.73 309.54 249.39 312.66 254.79 315.87 252.94 312.75 247.53 315.07 246.19"/>
+    <polygon class="st31" points="299.42 279.71 313.57 290.92 313.44 276.45 299.42 279.71"/>
+    <polygon class="st31" points="312.58 291.86 298.43 280.65 298.56 295.12 312.58 291.86"/>
+    <polygon class="st31" points="211.18 278.37 226.02 292.23 227.2 276 211.18 278.37"/>
+    <polygon class="st31" points="224.82 293.2 209.98 279.34 208.8 295.57 224.82 293.2"/>
+    <g>
+      <line class="st12" x1="312.01" y1="277.98" x2="311.74" y2="278.32"/>
+      <line class="st16" x1="310.75" y1="279.6" x2="306.76" y2="284.74"/>
+      <line class="st12" x1="306.26" y1="285.38" x2="306" y2="285.71"/>
+    </g>
+    <g>
+      <line class="st8" x1="267.85" y1="278.61" x2="267.57" y2="278.93"/>
+      <line class="st13" x1="266.6" y1="280.04" x2="265.62" y2="281.15"/>
+      <line class="st8" x1="265.13" y1="281.71" x2="264.85" y2="282.03"/>
+    </g>
+    <g>
+      <line class="st8" x1="258.32" y1="289.54" x2="258.07" y2="289.89"/>
+      <line class="st3" x1="257.06" y1="291.29" x2="256.04" y2="292.69"/>
+      <line class="st8" x1="255.54" y1="293.39" x2="255.29" y2="293.74"/>
+    </g>
+    <g>
+      <line class="st8" x1="264.85" y1="289.04" x2="265.14" y2="289.35"/>
+      <line class="st8" x1="266.07" y1="290.32" x2="266.36" y2="290.62"/>
+    </g>
+    <g>
+      <line class="st12" x1="305.87" y1="285.9" x2="305.61" y2="286.24"/>
+      <line class="st2" x1="304.55" y1="287.55" x2="300.33" y2="292.79"/>
+      <line class="st12" x1="299.8" y1="293.44" x2="299.53" y2="293.77"/>
+    </g>
+    <polygon class="st31" points="265.12 287.86 263.05 285.78 265.12 283.71 263.44 282.03 261.36 284.1 259.29 282.03 257.61 283.71 259.68 285.78 257.61 287.86 259.29 289.54 261.36 287.47 263.44 289.54 265.12 287.86"/>
+    <polygon class="st15" points="267.39 291.73 253.92 295.49 256.21 280.27 269.68 276.51 267.39 291.73"/>
+    <g>
+      <path class="st14" d="M224.1,280.5c.72,2.04.63,4.37-.44,6.44-1.69,3.28-5.31,4.93-8.76,4.27"/>
+      <polygon class="st32" points="217.15 288.51 210.82 289.12 214.51 294.3 217.15 288.51"/>
+    </g>
+    <polygon class="st31" points="403.82 279.26 400.57 279.26 400.57 276 398.21 276 398.21 279.26 394.95 279.26 394.95 281.61 398.21 281.61 398.21 284.87 400.57 284.87 400.57 281.61 403.82 281.61 403.82 279.26"/>
+    <path class="st27" d="M357.95,285.9c0,4-1.73,7.59-4.46,10.1h2.84c2.29-2.73,3.67-6.25,3.67-10.1s-1.32-7.2-3.51-9.9h-2.79c2.61,2.49,4.25,6,4.25,9.9Z"/>
+    <line class="st7" x1="228.07" y1="336.82" x2="214.55" y2="352.12"/>
+    <line class="st7" x1="207.32" y1="340.16" x2="228" y2="343.55"/>
+    <line class="st7" x1="220.87" y1="352" x2="213.57" y2="331.87"/>
+    <g>
+      <path class="st4" d="M220.47,335.13c-1.81.26-3.74.65-4.79,1.18-1.35.69-2.12,1.62-2.75,2.34s-1.84,3.84-2.77,4.77c-.93.93-1.81,1.19-1.81,1.19"/>
+      <polygon points="219.26 332.33 224.72 334.66 219.97 338.23 219.26 332.33"/>
+    </g>
+    <path d="M402.13,296h-12.65c-3.03,0-5.48-2.46-5.48-5.48v-12.5c0-1.08,1-1.89,2.06-1.65l5.17,1.16c.65.14,1.15.65,1.29,1.3l1.3,6.07c.14.65.64,1.16,1.29,1.3l6.64,1.47c.69.15,1.21.71,1.31,1.4l.75,5c.15,1.02-.64,1.94-1.68,1.94Z"/>
+    <circle class="st26" cx="169.47" cy="337.38" r="5.89"/>
+    <path class="st26" d="M166.43,339.65h6.09v4.2c0,.63-.51,1.14-1.14,1.14h-3.8c-.63,0-1.14-.51-1.14-1.14v-4.2h0Z"/>
+    <path d="M167.11,345.33h4.72v.95c0,.39-.32.71-.71.71h-3.3c-.39,0-.71-.32-.71-.71v-.95h0Z"/>
+    <path class="st31" d="M52,186.8v9.2h-20v-9.2h20ZM32,180h7l2,3h11v2.2h-20v-5.2Z"/>
+    <path class="st31" d="M77,179h8v8h-8v-8ZM87,179h8v8h-8v-8ZM77,189h8v8h-8v-8ZM87,189h8v8h-8v-8Z"/>
+    <path class="st31" d="M121,190h4v4h10v-4h4v8h-18v-8ZM128.8,191v-7h-3.8l5-6,5,6h-3.8v7h-2.4Z"/>
+    <text class="st28" transform="translate(169.28 205.5)"><tspan x="0" y="0">size</tspan></text>
+    <polygon class="st26" points="174.97 184.9 170.46 182.3 165.96 184.9 165.96 194.19 170.46 196.79 170.46 187.5 174.97 184.9"/>
+    <path class="st26" d="M174.26,186.13v7.65s-3.09,1.78-3.09,1.78v-7.65s3.09-1.78,3.09-1.78M174.97,184.9l-4.51,2.6v9.28s4.51-2.6,4.51-2.6v-9.28h0Z"/>
+    <g>
+      <circle class="st0" cx="347.45" cy="89.15" r="5.19"/>
+      <rect x="343.33" y="91.36" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(521.24 401.54) rotate(-135)"/>
+      <rect x="347" y="92.88" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(694.9 188.67) rotate(-180)"/>
+      <rect class="st0" x="350.67" y="91.36" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(665.02 -89.83) rotate(135)"/>
+      <rect class="st0" x="352.19" y="87.69" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(441.78 -263.49) rotate(90)"/>
+      <rect class="st0" x="350.67" y="84.02" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(163.28 -223.24) rotate(45)"/>
+      <rect x="347" y="82.5" width=".89" height="2.92" rx=".43" ry=".43"/>
+      <rect x="343.33" y="84.02" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(40.25 268.13) rotate(-45)"/>
+      <rect x="341.81" y="87.69" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(253.11 431.41) rotate(-90)"/>
+    </g>
+    <path class="st31" d="M352.55,82.5c-.85,0-1.66.17-2.41.46,2.48.97,4.23,3.37,4.23,6.19s-1.76,5.22-4.23,6.19c.75.29,1.56.46,2.41.46,3.67,0,6.65-2.98,6.65-6.65s-2.98-6.65-6.65-6.65Z"/>
+    <circle cx="347.45" cy="89.15" r="3.1"/>
+    <path d="M183.55,190.87h-.26c-.35,0-.66-.21-.8-.54,0,0,0,0,0-.01-.13-.32-.06-.69.19-.94l.18-.18c.34-.34.34-.89,0-1.22l-.73-.73c-.34-.34-.89-.34-1.22,0l-.18.18c-.25.25-.62.32-.94.19,0,0,0,0-.01,0-.32-.13-.54-.45-.54-.8v-.26c0-.48-.39-.87-.87-.87h-1.03c-.48,0-.87.39-.87.87v.26c0,.35-.21.66-.54.8,0,0,0,0-.01,0-.32.13-.69.06-.94-.19l-.18-.18c-.34-.34-.89-.34-1.22,0l-.73.73c-.34.34-.34.89,0,1.22l.18.18c.25.25.32.62.19.94,0,0,0,0,0,.01-.13.32-.45.54-.8.54h-.26c-.48,0-.87.39-.87.87v1.03c0,.48.39.87.87.87h.26c.35,0,.66.21.8.54,0,0,0,0,0,.01.13.32.06.69-.19.94l-.18.18c-.34.34-.34.89,0,1.22l.73.73c.34.34.89.34,1.22,0l.18-.18c.25-.25.62-.32.94-.18,0,0,0,0,.01,0,.32.13.54.45.54.8v.26c0,.48.39.87.87.87h1.03c.48,0,.87-.39.87-.87v-.26c0-.35.21-.66.54-.8,0,0,0,0,.01,0,.32-.13.69-.06.94.18l.18.18c.34.34.89.34,1.22,0l.73-.73c.34-.34.34-.89,0-1.22l-.18-.18c-.25-.25-.32-.62-.18-.94,0,0,0,0,0-.01.13-.32.45-.54.8-.54h.26c.48,0,.87-.39.87-.87v-1.03c0-.48-.39-.87-.87-.87ZM177.85,194.89c-1.46,0-2.64-1.18-2.64-2.64s1.18-2.64,2.64-2.64,2.64,1.18,2.64,2.64-1.18,2.64-2.64,2.64Z"/>
+    <polygon class="st31" points="172.49 180.62 170.46 177.67 168.43 180.62 169.7 180.62 169.7 183.56 171.22 183.56 171.22 180.62 172.49 180.62"/>
+    <polygon class="st31" points="165.17 195.72 164 198.82 168.33 197.56 167.34 196.98 170.09 194.81 168.91 194.12 166.16 196.29 165.17 195.72"/>
+    <g>
+      <polygon points="342.01 344.41 349.6 340.44 357.19 344.41 349.6 348.38 342.01 344.41"/>
+      <path class="st32" d="M349.6,340.84l6.82,3.57-6.82,3.57-6.82-3.57,6.82-3.57M349.6,340.04l-.33.17-6.82,3.57-1.2.63,1.2.63,6.82,3.57.33.17.33-.17,6.82-3.57,1.2-.63-1.2-.63-6.82-3.57-.33-.17h0Z"/>
+    </g>
+    <g>
+      <polygon points="342.01 341.74 349.6 337.76 357.19 341.74 349.6 345.71 342.01 341.74"/>
+      <path class="st32" d="M349.6,338.16l6.82,3.57-6.82,3.57-6.82-3.57,6.82-3.57M349.6,337.36l-.33.17-6.82,3.57-1.2.63,1.2.63,6.82,3.57.33.17.33-.17,6.82-3.57,1.2-.63-1.2-.63-6.82-3.57-.33-.17h0Z"/>
+    </g>
+    <g id="profile-arc"><path d="M341.63,343.48A8.5,8.5,0,0,1,354.88,335.04" fill="none" stroke="#606060" stroke-width="2.6"/><path d="M354.88,335.04A8.5,8.5,0,0,1,358.37,343.48" fill="none" stroke="#000" stroke-width="2.6"/></g>
+  </g>
+  <g id="Layer_2">
+    <rect class="st10" x="32" y="178" width="20" height="20"/>
+    <rect class="st10" x="76" y="178" width="20" height="20"/>
+    <rect class="st10" x="120" y="178" width="20" height="20"/>
+    <rect id="open-cell" class="st0" x="30" y="176" width="24" height="24"/>
+    <rect id="examples-cell" class="st0" x="74" y="176" width="24" height="24"/>
+    <rect id="export-cell" class="st0" x="118" y="176" width="24" height="24"/>
+    <rect class="st1" x="30" y="176" width="24" height="24"/>
+    <rect class="st1" x="74" y="176" width="24" height="24"/>
+    <rect class="st1" x="118" y="176" width="24" height="24"/>
+    <rect class="st10" x="164" y="178" width="20" height="20"/>
+    <rect id="export-cell1" data-name="export-cell" class="st0" x="162" y="176" width="24" height="24"/>
+    <rect class="st1" x="162" y="176" width="24" height="24"/>
+  </g>
+</svg>

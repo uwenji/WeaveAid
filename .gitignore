@@ -1,0 +1,6 @@
+# macOS / editors
+.DS_Store
+# local runs and tooling
+__pycache__/
+node_modules/
+*.pem
