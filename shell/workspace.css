@@ -11,11 +11,12 @@
    what floats on the view keeps clear of them by the insets panels.js sets (--wv-vl / vr / vb) */
 #app{ display: block !important; position: absolute; inset: 0; height: auto !important; padding: 0 !important; }
 #viewport{ position: absolute !important; inset: 0; height: auto !important; min-width: 0 !important; overflow: hidden; }
-#history{ left: calc(var(--wv-vl, 0px) + 12px) !important; right: calc(var(--wv-vr, 0px) + 12px) !important; bottom: calc(var(--wv-vb, 0px) + 12px) !important; }
+#history{ left: calc(var(--wv-rail-zone, 0px) + 12px) !important; right: 12px !important; bottom: calc(var(--wv-vb, 0px) + 12px) !important; }   /* never pushed sideways by a panel (Ji, 5 Dec): a docked panel ends above it (panels.js) */
 #legend{ left: calc(var(--wv-vl, 0px) + 14px) !important; bottom: calc(var(--wv-vb, 0px) + 68px) !important; }   /* above the play bar */
+#viewport.wv-sheet #legend{ display: none !important; }   /* upright phone, a sheet is up: the model keeps its place under it (Ji, 5 Dec), so the little that shows stays free */
 #pickhint, #mode-banner{ left: calc(var(--wv-vl, 0px) + (100% - var(--wv-vl, 0px) - var(--wv-vr, 0px)) / 2) !important; }
 #drop{ inset: 12px calc(var(--wv-vr, 0px) + 12px) calc(var(--wv-vb, 0px) + 12px) calc(var(--wv-vl, 0px) + 12px) !important; }
-.wv-pill{ left: calc(var(--wv-vl, 0px) + 8px) !important; right: calc(var(--wv-vr, 0px) + 8px) !important; bottom: calc(var(--wv-vb, 0px) + 12px) !important; max-width: calc(100% - var(--wv-vl, 0px) - var(--wv-vr, 0px) - 16px) !important; }
+.wv-pill{ left: calc(var(--wv-rail-zone, 0px) + 8px) !important; right: 8px !important; bottom: calc(var(--wv-vb, 0px) + 12px) !important; max-width: calc(100% - var(--wv-rail-zone, 0px) - 16px) !important; }   /* the play bar: in the middle of the view whatever is docked; a docked panel ends above it */
 .wv-banner{ left: calc(var(--wv-vl, 0px) + 10px) !important; max-width: calc(100% - var(--wv-vl, 0px) - 200px); }
 .wv-narrow .wv-banner{ max-width: calc(100% - var(--wv-vl, 0px) - var(--wv-vr, 0px) - 20px - 66px) !important; }   /* the panel buttons under the navigation cube stay free */
 :host([data-form^="phone"]) .wv-narrow .wv-banner{ max-width: calc(100% - var(--wv-vl, 0px) - var(--wv-vr, 0px) - 20px - 112px) !important; }
@@ -42,7 +43,7 @@
 :host([data-form^="phone"]) #navcube, :host([data-form="tablet-p"]) #navcube{ width: 84px; height: 84px; }
 :host([data-form^="phone"]) #nav{ top: 22px; right: 4px; transform: scale(0.8); transform-origin: top right; }
 /* small screens: what the apps' own phone layouts did for the view (those layouts are left out by the import) */
-:host([data-form^="phone"]) #history{ left: calc(var(--wv-vl, 0px) + 6px) !important; right: calc(var(--wv-vr, 0px) + 6px) !important; bottom: calc(var(--wv-vb, 0px) + 6px) !important; padding: 6px 8px; }
+:host([data-form^="phone"]) #history{ left: calc(var(--wv-rail-zone, 0px) + 6px) !important; right: 6px !important; bottom: calc(var(--wv-vb, 0px) + 6px) !important; padding: 6px 8px; }
 :host([data-form^="phone"]) #history .hlabel{ flex-basis: auto; }
 :host([data-form^="phone"]) #legend{ width: 200px; }
 :host([data-form^="phone"]) .plots, :host([data-form="tablet-p"]) .plots{ grid-template-columns: 1fr; }
@@ -94,7 +95,7 @@ details.wv-solo{ border: 0 !important; } details.wv-solo > summary{ display: non
 .wv-pc #nb-max::-webkit-inner-spin-button{ display: none; }
 .wv-pc #nb-max{ width: 54px; padding-left: 5px; padding-right: 2px; -moz-appearance: textfield; appearance: textfield; height: 26px; font-size: 11.5px; flex: none; }
 .wv-pc:not(:empty) + .wv-rd{ border-left: 1px solid var(--border); margin-left: 6px; padding: 0 4px 0 9px; font-size: 11px; }
-#viewport.wv-narrow .wv-pill .wv-rd, :host([data-form^="phone"]) .wv-pill .wv-rd{ display: none; }
+#viewport.wv-slim .wv-pill .wv-rd, :host([data-form^="phone"]) .wv-pill .wv-rd{ display: none; }
 :host([data-form="phone-p"]) .wv-pc #sl-steps{ width: 84px; flex-basis: 84px; }
 
 /* the top bar holds the workspace, the file and one message: the numbers are on the play bar (Ji, 3 Dec) */
@@ -156,8 +157,17 @@ details.wv-solo{ border: 0 !important; } details.wv-solo > summary{ display: non
 .wv-simrun .grp{ display: flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0; } .wv-simrun .grp + .sep + .grp, .wv-simrun .grp:last-child{ flex: none; }
 /* the numbers after the bar give way first; where the view is narrow the bar takes two lines: the iterations, then Zero and Step */
 .wv-pc:has(.wv-simrun){ flex: 0 1 auto; min-width: 0; } .wv-pc:has(.wv-simrun) + .wv-rd{ flex: 0 100000 auto; }
-#viewport.wv-narrow .wv-pill:has(.wv-simrun), :host([data-form^="phone"]) .wv-pill:has(.wv-simrun){ border-radius: 22px; }
-#viewport.wv-narrow .wv-simrun, :host([data-form^="phone"]) .wv-simrun{ flex-wrap: wrap; row-gap: 3px; padding: 2px 0 2px 6px; }
-#viewport.wv-narrow .wv-simrun .sep, :host([data-form^="phone"]) .wv-simrun .sep{ display: none; }
-#viewport.wv-narrow .wv-simrun #wv-it, :host([data-form^="phone"]) .wv-simrun #wv-it{ width: 90px; flex-basis: 90px; }
-#viewport.wv-narrow:has(.wv-simrun) #legend{ bottom: calc(var(--wv-vb, 0px) + 98px) !important; }
+#viewport.wv-slim .wv-pill:has(.wv-simrun), :host([data-form^="phone"]) .wv-pill:has(.wv-simrun){ border-radius: 22px; }
+#viewport.wv-slim .wv-simrun, :host([data-form^="phone"]) .wv-simrun{ flex-wrap: wrap; row-gap: 3px; padding: 2px 0 2px 6px; }
+#viewport.wv-slim .wv-simrun .sep, :host([data-form^="phone"]) .wv-simrun .sep{ display: none; }
+#viewport.wv-slim .wv-simrun #wv-it, :host([data-form^="phone"]) .wv-simrun #wv-it{ width: 90px; flex-basis: 90px; }
+#viewport.wv-slim:has(.wv-simrun) #legend{ bottom: calc(var(--wv-vb, 0px) + 98px) !important; }
+
+/* Model option: the same rows in the three workspaces (Ji, 6 Dec). Simulate's are made by the shell (workspaces/simulate.js) */
+.wv-mo .subhead{ font-size: 12px; color: var(--dim); margin: 10px 0 2px; }
+.wv-mo .subhead:first-child{ margin-top: 8px; }
+.wv-mo .row.dims{ flex-wrap: nowrap; gap: 3px; } .wv-mo .row.dims label{ margin-right: 4px; font-size: 12.5px; }
+.wv-mo .row.wv-mo-s label{ font-size: 12.5px; }
+.wv-mo .num.sm{ width: 64px; } .wv-mo .num.xs{ width: 56px; padding-left: 4px; padding-right: 2px; }
+.wv-mo .unit{ color: var(--dim); font-family: var(--font-ui); font-size: 11.5px; }
+.wv-mo + .readout{ margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }

@@ -125,6 +125,8 @@ PATCHES = {
         ('app.js', "'../examples/", "'examples/", '+'),
         ('calib_ui.js', "'../examples/", "'examples/", '+'),
         ('app.js', 'initSidebarFit({', 'WS.noop({', 1),             # the shell lays the panels out
+        # the key "lath families (strands)" on the view is left out when the shell says so (Ji, 6 Dec)
+        ('display_ui.js', "if (sel === 'family' && topo) {", "if (sel === 'family' && topo && !WS.noFamilyKey) {", 1),
         # selecting in the view (shell/select.js): with the Material group in front (A.ctx, set by the shell) a click
         # takes a lath without "Select laths…" first; Cmd / Ctrl adds like Shift
         ('app.js', "  if (knots?.picking()) { knots.onPick(p, frameAtPick); return; }", SIM_DIRECT, 1),
@@ -135,8 +137,8 @@ PATCHES = {
 # the last line of each app.js: what the shell (weave/workspaces/*.js) calls
 HOOKS = {
     'model': "WS.app = { S, view, api: S.api, openFile, exportLattice, setCarrier, setStatus, loadCarrierByName, setTheme, syncRun, unfreeze, freezeNow, setCentre, nearestCarrierVertex, selectLath, selectVertex, clearSelection, lockedHint };",
-    'assemble': "WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS };",
-    'simulate': "WS.app = { A, get view() { return view; }, Scene, setScene, readFileList, loadExample, status, startRun, stopRun, export3dm, EXAMPLES, select, boxSelect, mergeSelection, setLathSelection, setPieceSelection, setMode, refreshOverlays, updateUtmReadout, rebuildTopology, updateWeaveReadout, fsplit };",
+    'assemble': "WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, planBase, runPlan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS };",
+    'simulate': "WS.app = { A, get view() { return view; }, Scene, setScene, readFileList, loadExample, status, startRun, stopRun, export3dm, EXAMPLES, select, boxSelect, mergeSelection, setLathSelection, setPieceSelection, setMode, refreshOverlays, updateUtmReadout, rebuildTopology, updateWeaveReadout, fsplit, updateSummaries, get disc() { return disc; }, get display() { return display; } };",
 }
 
 
@@ -299,6 +301,9 @@ def import_app(ws, src, copy_big=False):
         big = os.path.relpath(src, out).replace(os.sep, '/') + '/'
     if not (src / 'index.html').is_file() or not (src / 'js' / 'app.js').is_file():
         fail(f'{ws}: {src} does not look like {spec["name"]} (index.html and js/app.js expected)')
+    if ws == 'assemble' and 'export function givenStrands' not in (src / 'js' / 'planner.js').read_text(encoding='utf-8'):
+        # the shared joints (shared/discretisation.js, workspaces/disc-adapters.js) need a planner that takes pieces from outside
+        fail(f'assemble: the planner in {src} does not take joints from outside yet. Run there:  git am {(WEAVE / "tools" / "patches" / "weavetogether-given-joints.patch")}')
     if out.exists():
         shutil.rmtree(out)
     (out / 'js').mkdir(parents=True)

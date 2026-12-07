@@ -1,7 +1,9 @@
 // Simulate: WeaveSim as a workspace. The lattice as a woven structure of laths: loads, anchors, the solver, the Monitor.
 // See workspaces/model.js for what a definition holds.
 import { safeName } from '../shared/lattice.js';
-import { optionPanel, rowOf, OPTION } from './common.js';
+import { optionPanel, rowOf, OPTION, drop } from './common.js';
+import { mount as mountDisc, mountStrands, mountJointMoments } from '../shell/disc-panel.js';
+import { simulateAdapter } from './disc-adapters.js';
 
 const A = (m) => m.WS.app.A;
 const ids = new WeakMap(); let nId = 0;
@@ -11,6 +13,50 @@ const cmPerUnit = (a) => a.scene.mesh.scale * (UNIT_CM[a.scene.units.length] || 
 /** model units → the scene's length unit: the lattice's scale (cm per model unit), or 1 when its file gives none */
 const meshScale = (lat, unit) => (lat.scale > 0 ? lat.scale / (UNIT_CM[unit] || 1) : 1.0);
 const stem = (s) => String(s || 'lattice').replace(/\.\w+$/, '');
+/** the lattice edge a of the mesh the scene shows, in the scene's length unit: the median edge (as Assemble and Model give it) */
+const edgeCache = new WeakMap();
+function edgeA(mesh) {
+  if (!mesh || !mesh.nE) return 0;
+  if (!edgeCache.has(mesh)) { const V = mesh.V, E = mesh.E, L = new Float64Array(mesh.nE); for (let e = 0; e < mesh.nE; e++) { const i = 3 * E[2 * e], j = 3 * E[2 * e + 1]; L[e] = Math.hypot(V[i] - V[j], V[i + 1] - V[j + 1], V[i + 2] - V[j + 2]); } L.sort(); edgeCache.set(mesh, L[L.length >> 1]); }
+  return edgeCache.get(mesh);
+}
+const n4 = (v) => +(+v).toPrecision(4);
+/** Model option as in Model and Assemble (Ji, 6 Dec): the units of the scene, then scale, size and the lattice edge a.
+ *  The app has no fields for these (its File section held Open, Save and the Rhino export), so they are made here;
+ *  a new scale loads the same mesh again at that scale, what is a length in the scene's weave follows it. */
+function modelOption(m) {
+  const body = m.root.querySelector('#sec-file > .body'), units = rowOf(m, 'sel-len'); if (!body) return;
+  const box = document.createElement('div'); box.className = 'wv-mo';
+  box.innerHTML = `<div class="subhead">units</div><div data-k="units"></div>
+    <div class="subhead" title="The size of the object: × scales the file's units to the length unit above (× 1 reads them as that unit); or type one size of the bounding box and the object is scaled to it. A lattice from Model or Assemble brings the scale set there.">scale</div>
+    <div class="row wv-mo-s"><label for="wv-mo-scale">× model units</label><input type="number" id="wv-mo-scale" class="num sm" min="0.0001" step="0.1" autocomplete="off"><span class="unit">→ <span data-u></span></span></div>
+    <div class="row dims"><label>size</label><input type="number" data-ax="0" class="num xs" min="0" step="1" title="width (x)" autocomplete="off"><span class="unit">×</span><input type="number" data-ax="1" class="num xs" min="0" step="1" title="depth (y)" autocomplete="off"><span class="unit">×</span><input type="number" data-ax="2" class="num xs" min="0" step="1" title="height (z)" autocomplete="off"><span class="unit" data-u></span></div>
+    <div class="readout" data-k="ro">—</div>`;
+  body.prepend(box); if (units) box.querySelector('[data-k="units"]').append(units);
+  const h2 = m.root.querySelector('#sec-material > summary h2'); if (h2) h2.textContent = h2.textContent.replace(/Units\s*&\s*/i, '').replace(/^(\d+\s+)?m/, (s) => s.slice(0, -1) + 'M');
+  const sIn = box.querySelector('#wv-mo-scale'), dims = [...box.querySelectorAll('[data-ax]')], ro = box.querySelector('[data-k="ro"]');
+  const setScale = (s) => {
+    const app = m.WS.app, a = app.A; if (!a.scene || !(s > 0) || !Number.isFinite(s)) return;
+    const k = s / a.scene.mesh.scale; if (Math.abs(k - 1) < 1e-9) return;
+    const sc = app.Scene.fromJSON(a.scene.toJSON(), a.sceneName);
+    sc.mesh.scale = +s.toPrecision(8); sc.weave.overhang = +(sc.weave.overhang * k).toPrecision(6);
+    if (sc.floor && sc.floor.z != null) sc.floor.z *= k;
+    sc.joints = {}; sc.hybrid.pieces = {};                            // joints sit at lengths along the laths: set again (the Joints panel does it)
+    app.setScene(sc, a.meshBytes, a.meshName);
+    app.status(`scale × ${n4(s)}: the model is ${k > 1 ? 'larger' : 'smaller'} by ${n4(k)}, the overhang follows`);
+  };
+  sIn.addEventListener('change', () => setScale(+sIn.value));
+  for (const d of dims) d.addEventListener('change', () => { const a = A(m), bb = a.mesh?.bbox(), i = +d.dataset.ax, cur = bb ? bb.hi[i] - bb.lo[i] : 0; if (cur > 0 && +d.value > 0) setScale(a.scene.mesh.scale * +d.value / cur); });
+  let key = '';
+  m.syncs.push(() => {
+    const a = A(m); if (!a.scene || !a.mesh) return;
+    const u = a.scene.units.length, s = a.scene.mesh.scale, k = `${ident(a.meshBytes)}:${s}:${u}:${a.mesh.nV}`; if (k === key) return; key = k;
+    const bb = a.mesh.bbox(), e = edgeA(a.mesh);
+    sIn.value = n4(s); dims.forEach((d, i) => { const v = bb.hi[i] - bb.lo[i]; d.value = v >= 100 ? Math.round(v) : +v.toFixed(v >= 10 ? 1 : 2); });
+    for (const x of box.querySelectorAll('[data-u]')) x.textContent = u;
+    ro.textContent = `lattice edge a = ${n4(e)} ${u} (${n4(e / s)} model units × ${n4(s)})`;
+  });
+}
 const checked = (id) => (m) => !!m.$(id)?.checked;
 
 export default {
@@ -26,6 +72,26 @@ export default {
    *  Rhino export); the example list, Open, Save and the exports are in the File menu */
   prepare(m) {
     optionPanel(m, 'sec-file', 'monitor', [rowOf(m, 'sel-example'), rowOf(m, 'file-scene')]); const b = m.$('btn-boxmode'); if (b) b.hidden = true;   // a drag is the window now (select below)
+    modelOption(m);
+    m.WS.noFamilyKey = true;                                          // no key "lath families (strands)" on the view (Ji, 6 Dec); the keys of the other colourings stay
+    // ---- Discretisation, shared with Assemble (Ji, 5 Dec): the unified panel stands in place of the section's own fields,
+    // and of the Discretisation group of the Monitor (its charts are given up; Run, Step and Clear joints are in the
+    // panel under "advanced"). The app's fields and buttons stay in the page, hidden: the panel's adapter uses them.
+    const ad = m.disc = simulateAdapter(m), dbody = m.root.querySelector('#sec-disc > .body');
+    if (dbody) {
+      drop(...dbody.children, m.$('mon-disc'));
+      const host = document.createElement('div'); dbody.prepend(host);
+      const panel = mountDisc(host, ad); m.syncs.push(() => panel.update());
+    }
+    // Results: the static result (Ji, 5 Dec): every strand with its pieces, and the joints with the moment at them
+    const secs = m.$('sections');
+    if (secs) {
+      const sec = document.createElement('details'); sec.className = 'sec'; sec.id = 'sec-results'; sec.open = true;
+      sec.innerHTML = '<summary><span class="chev"></span><h2>Results</h2><span class="sum"></span></summary><div class="body"><div></div><div></div></div>';
+      secs.append(sec);
+      const [h1, h2] = sec.querySelectorAll('.body > div'), map = mountStrands(h1, ad), list = mountJointMoments(h2, ad);
+      m.syncs.push(() => { map.update(); list.update(); });
+    }
     // the play bar as Ji drew it (5 Dec): run, step, reset, how far the solve is of its iterations, then Zero and Step
     // with their numbers. These were the two rows on top of the Monitor: the controls are the app's own, moved here.
     const mx = m.$('nb-maxit'), zb = m.$('btn-zero'), zn = m.$('nb-zero-steps'), sn = m.$('nb-step'); if (!mx || !zb || !zn || !sn) return;
@@ -51,7 +117,7 @@ export default {
       { icon: 're-seed', label: 'Regenerate', click: 'btn-regen' },
       { icon: 'flip', label: 'Flip knots', click: 'btn-flipmode', arm: true, title: 'click knots on the model to swap over and under' },
     ] },
-    { id: 'material', name: 'Material', icon: 'material', title: 'Units, material and the section of a lath', sections: ['sec-material'], tools: [
+    { id: 'material', name: 'Material', icon: 'material', title: 'Material and the section of a lath', sections: ['sec-material'], tools: [
       { icon: 'material', label: 'Material', focus: 'nb-E' },
       { icon: 'section', label: 'Section', focus: 'nb-w', title: 'width and thickness of a lath' },
     ] },
@@ -71,16 +137,10 @@ export default {
       { icon: 'solver', label: 'Solver', focus: 'nb-tol' },
       { icon: 'zero', label: 'Zero', click: 'btn-zero', title: 'the current state becomes the reference' },
     ] },
-    { id: 'joints', name: 'Joints', icon: 'joints', title: 'Discretisation: the stock length, where the joints go', sections: ['sec-disc'], tools: [
-      { icon: 'stock-length', label: 'Stock length', focus: 'nb-dmax' },
-      { icon: 'joints', label: 'Joint length', focus: 'nb-djoint' },
-      { icon: 'suggest', label: 'Suggest', click: 'btn-disc-run', panel: 'monitor', title: 'place the joints (shown in the Monitor)' },
-    ] },
+    { id: 'joints', name: 'Joints', icon: 'joints', title: 'Discretisation: the lath length, the overlap, where the joints go', sections: ['sec-disc'], bare: true, w: 330, tools: [] },
     { id: 'test', name: 'Test', icon: 'probe', title: 'Test: a UTM test on a probe, calibration against measured tests', sections: ['sec-utm', 'sec-calib'], tools: [] },   // no tool row (Ji, 5 Dec): Pick probe is in the section
-    { id: 'results', name: 'Results', icon: 'diagram', title: 'Results: colours, diagrams, knots', sections: [], tools: [
-      { icon: 'colour-by', label: 'Colour by', panel: 'display', focus: 'sel-colour' },
+    { id: 'results', name: 'Results', icon: 'diagram', title: 'Results: the strands with their pieces, the joints with their moment', sections: ['sec-results'], bare: true, w: 340, tools: [
       { icon: 'diagram', label: 'Diagram', panel: 'display', focus: 'diag-chips' },
-      { icon: 'pick-knots', label: 'Pick knots', panel: 'monitor', click: 'btn-knotpick', arm: true },
     ] },
   ],
   /** selecting in the view (shell/select.js). A click takes the frame of a lath at a crossing, as before; a drag is the
@@ -166,6 +226,10 @@ export default {
       const app = m.WS.app, a = app.A, name = safeName(lat.name);
       const sc = a.scene ? app.Scene.fromJSON(a.scene.toJSON(), name) : new app.Scene();
       sc.mesh = { path: lat.fileName, scale: opts.fit && lat.a > 0 ? 5 * sc.section.width / lat.a : meshScale(lat, sc.units.length) };
+      // the ends of the laths: the overhang is a length of the scene (5 cm in the example dome, a sixth of its edge a). On a
+      // lattice of another size it keeps that proportion to the edge a, or the laths stick out far past a small model (Ji, 6 Dec)
+      const a0 = edgeA(a.mesh), a1 = lat.a > 0 ? lat.a * sc.mesh.scale : 0;
+      if (sc.weave.overhang > 0 && a1 > 0) sc.weave.overhang = +(a0 > 0 ? sc.weave.overhang * a1 / a0 : Math.min(sc.weave.overhang, a1 / 6)).toPrecision(3);
       sc.weave.flip_knots = []; sc.joints = {}; sc.hybrid.pieces = {}; sc.hybrid.assign = {};
       sc.loads.point = []; sc.utm.probe = null;
       sc.floor = { enabled: false, z: null, mu: sc.floor.mu };

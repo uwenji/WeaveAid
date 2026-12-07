@@ -9,7 +9,8 @@
 // State per panel: { mode: 'left' | 'right' | 'float', w, h, x, y, collapsed, closed }, kept in the browser per
 // workspace. layout() is the one place that turns the state into positions. Panels lie over the view, which keeps the
 // whole window (Ji, 3 Dec): layout() only says how much of it they cover (--wv-vl / --wv-vr / --wv-vb on the host, and
-// this.inset), so that what floats on the view keeps clear of them and the shell centres the model in the free part.
+// this.inset), so that what floats on the view (play bar, legend, hints) keeps clear of them. The model itself never
+// moves or scales for a panel (Ji, 5 Dec).
 import { icon } from './icons.js';
 
 const G = 8;                                   // gap between panels and to the edges
@@ -68,11 +69,18 @@ export class Panels {
   raise(id) { for (const k of this.ids) this.defs[k].el.classList.toggle('top', k === id); }
   save() { if (this.phone()) return; try { localStorage.setItem('weave:panels3:' + this.id, JSON.stringify(this.P)); } catch (e) { /* private mode */ } }
   changed() { this.layout(); this.save(); this.onChange?.(); }
+  /** the play bar got another size (its readout, a wrap): the panels that end above it follow */
+  barCheck() { const b = this.bar ? this.bar() : null, k = b ? `${Math.round(b.l)}:${Math.round(b.r)}:${Math.round(b.t)}` : ''; if (k !== this.barKey) this.layout(); }
 
   layout() {
     const form = this.form(), hs = this.host.style, BW = this.app.clientWidth, BH = this.app.clientHeight, Z = this.railZone();
     if (!BW || !BH) return;
     const vp = this.viewport.classList;
+    hs.setProperty('--wv-rail-zone', Z + 'px');                      // the play bar hangs on this alone (workspace.css): it never moves sideways for a panel (Ji, 5 Dec)
+    vp.toggle('wv-slim', BW - Z < 640);                              // a narrow window: the play bar drops its readout and may wrap
+    const bar = this.bar ? this.bar() : null;                        // { l, r, t } of the play bar in the box of the app, or null
+    this.barKey = bar ? `${Math.round(bar.l)}:${Math.round(bar.r)}:${Math.round(bar.t)}` : '';
+    const floor = (x0, x1) => (bar && x1 > bar.l - G && x0 < bar.r + G ? Math.max(120, bar.t - G) : BH - G);   // where a docked panel ends: above the bar if it would lie on it
     if (form.startsWith('phone')) {
       let vb = 0, vr = 0;
       for (const id of this.ids) {
@@ -85,8 +93,9 @@ export class Panels {
         else vr = Math.round(Math.min(340, BW * 0.56));
       }
       this.inset = { l: Z, r: vr, b: vb };
-      hs.setProperty('--wv-vl', Z + 'px'); hs.setProperty('--wv-vr', vr + 'px'); hs.setProperty('--wv-vb', vb + 'px'); hs.setProperty('--wv-rail-zone', Z + 'px');
-      vp.remove('wv-cr', 'wv-cl'); vp.toggle('wv-narrow', BW - Z - vr < 560);
+      hs.setProperty('--wv-vl', Z + 'px'); hs.setProperty('--wv-vr', vr + 'px'); hs.setProperty('--wv-vb', vb + 'px');
+      hs.setProperty('--wv-sheet-b', (vr ? BH - floor(BW - vr, BW) - G : 0) + 'px');   // a phone on its side: the sheet at the right ends above the play bar
+      vp.remove('wv-cr', 'wv-cl'); vp.toggle('wv-narrow', BW - Z - vr < 560); vp.toggle('wv-sheet', vb > 0);   // an upright phone with a sheet up: the legend steps aside, the model stays where it is
       return;
     }
     const P = this.P, ids = this.ids, open = (id) => !P[id].closed;
@@ -113,15 +122,16 @@ export class Panels {
         s.left = x + 'px'; s.top = y + 'px'; s.right = 'auto'; s.bottom = 'auto'; s.height = p.collapsed || own ? 'auto' : Math.min(p.h || Math.min(560, BH - 2 * G), BH - y - 4) + 'px'; s.maxHeight = (BH - y - 4) + 'px';
       } else {
         s.maxHeight = ''; s.top = G + 'px'; s.left = (Z + L + (p.collapsed ? cL : 0)) + 'px'; s.right = 'auto';
-        s.bottom = 'auto'; s.maxHeight = (BH - 2 * G) + 'px';                                             // as tall as what it holds (Ji's drawings, 5 Dec), up to the whole height
-        s.height = p.h && !p.collapsed ? Math.min(p.h, BH - 2 * G) + 'px' : 'auto';
+        const x0 = Z + L + (p.collapsed ? cL : 0), room = floor(x0, x0 + (p.collapsed ? cw : w)) - G;
+        s.bottom = 'auto'; s.maxHeight = room + 'px';                                                     // as tall as what it holds (Ji's drawings, 5 Dec), up to the whole height, or to the play bar
+        s.height = p.h && !p.collapsed ? Math.min(p.h, room) + 'px' : 'auto';
         if (!p.collapsed) L += w + G; else cL += cw + G;
       }
     }
     // right: one column under the navigation cube (Ji, 3 Dec): Display first, as a head that unfolds; what follows takes the rest
     const R = rightIds(), RT = Math.max(G, Math.round(this.rightTop ? this.rightTop() : G)), HEAD = 42;
     const exp = R.filter(id => !P[id].collapsed), W = colW();
-    let y = RT, left = exp.length;
+    let y = RT, left = exp.length; const RB = floor(BW - G - (W || 230), BW - G);
     R.forEach((id, i) => {
       const p = P[id], el = this.defs[id].el, s = el.style, w = W || Math.min(wOf(id), 230);
       el.classList.toggle('collapsed', p.collapsed); el.classList.remove('float'); el.classList.add('right');
@@ -129,16 +139,16 @@ export class Panels {
       if (p.collapsed) { s.height = 'auto'; y += HEAD + G; return; }
       left--;
       const after = R.slice(i + 1), tail = after.filter(k => P[k].collapsed).length * (HEAD + G) + after.filter(k => !P[k].collapsed).length * (120 + G);
-      const room = Math.max(96, BH - G - y - tail);
+      const room = Math.max(96, RB - y - tail);
       if (!left && !p.h) { s.height = 'auto'; s.maxHeight = room + 'px'; return; }                               // the last open one: as tall as what it holds, up to the rest of the column
       const h = left ? clamp(p.h || Math.round(room * 0.45), 96, room) : Math.min(p.h, room);
       s.height = h + 'px'; y += h + G;
     });
     const vr = W ? W + G : 0;
     this.inset = { l: Z + L, r: vr, b: 0 };
-    hs.setProperty('--wv-vl', (Z + L) + 'px'); hs.setProperty('--wv-vr', vr + 'px'); hs.setProperty('--wv-vb', '0px'); hs.setProperty('--wv-rail-zone', Z + 'px');
+    hs.setProperty('--wv-vl', (Z + L) + 'px'); hs.setProperty('--wv-vr', vr + 'px'); hs.setProperty('--wv-vb', '0px'); hs.setProperty('--wv-sheet-b', '0px');
     const viewW = BW - Z - L - vr;
-    vp.remove('wv-cr'); vp.toggle('wv-cl', cL > 0 && viewW < cL + 200); vp.toggle('wv-narrow', viewW < 560);
+    vp.remove('wv-cr', 'wv-sheet'); vp.toggle('wv-cl', cL > 0 && viewW < cL + 200); vp.toggle('wv-narrow', viewW < 560);
   }
 
   onClick(e) {

@@ -119,13 +119,42 @@ td, th, li, p{ overflow-wrap:anywhere; }
   </div>
   <p class="dim">In the code: <code>shell/select.js</code> (selection), a <code>select</code> block and an arranging step in each <code>workspaces/*.js</code>, the pieces they share in <code>workspaces/common.js</code>, the looks in <code>shell/ui.css</code> and <code>shell/workspace.css</code>. The apps' own controls are moved and relabelled, never replaced, so each app still finds them by id.</p>
 
+  <h3>One Discretisation panel for Assemble and Simulate</h3>
+  <p>Assemble's <b>Discretise</b> group and Simulate's <b>Joints</b> group show the same panel (Ji, 5 Dec): lath length, overlap by knots or by length, Suggest length, the cut rule, and the result in one line; the settings for the annealing are under <i>advanced</i>. The settings are shared like the lattice: a change in one workspace shows in the other as "Needs update", with Update and Keep current.</p>
+  <p><b>The joints themselves are shared too, both ways (Ji, 6 Dec).</b> Joints set in Assemble are the joints Simulate cuts its laths at, and joints Simulate sets (by a rule, by annealing, or from a scene) are the pieces Assemble weaves. The cut rule "by the weaving order" is the default in both. A joint is kept as a place on its strand counted in knots, and a strand is named by where its first two knots lie, so the record holds whatever the numbering, direction or scale of a workspace. Limits: Assemble's "ring to ring" keeps its own joints; on closed shapes with long laths some given pieces are woven from two places (Assemble says so in the panel); workspaces that show the lattice at different sizes each set their own joints; annealed joints are shared when the annealing stops.</p>
+  <ul>
+    <li><b>Assemble · Check</b> has the diagram "strands and their pieces" after "strips, after the cut".</li>
+    <li><b>Simulate · Results</b> shows the static result: the strands with their pieces, and every joint with the moment at it. "Colour by" and "Pick knots" left this group; colours are in Display, the followed knots in the Monitor. The Monitor no longer has a Discretisation section.</li>
+    <li>Code: <code>shared/discretisation.js</code> (the cutting rules, no DOM), <code>shared/disc-store.js</code> (the shared record), <code>shell/disc-panel.js</code> and <code>.css</code> (the panel and the two diagrams), <code>workspaces/disc-adapters.js</code> (what the panel knows of each app: it sets the app's own hidden fields and gives and takes the joints; Simulate's adapter loads Assemble's planner from <code>assemble/js/</code> when Assemble was not opened, so that folder has to stay beside <code>workspaces/</code>). Assemble's planner takes pieces from outside: that change is a commit for WeaveTogether, kept as <code>tools/patches/weavetogether-given-joints.patch</code>; the importer refuses an Assemble source without it and says what to run. Test: <code>node tools/test_disc_panel.cjs</code> with the app running, 60 checks in seven parts, about five minutes.</li>
+  </ul>
+
+  <h3>Model option, the same in the three workspaces</h3>
+  <p>Ji, 6 Dec: Model option should be the same everywhere, and Simulate's units belong in it. The panel (File menu on the lattice chip) now has the same three lines in the same order in each workspace:</p>
+  <table>
+    <tr><th></th><th>Model</th><th>Assemble</th><th>Simulate</th></tr>
+    <tr><td>first line</td><td>top of the model</td><td>top of the model</td><td>units: length (mm, cm, m) and force (N, kN)</td></tr>
+    <tr><td>scale</td><td colspan="3">× model units, to the length unit</td></tr>
+    <tr><td>size</td><td colspan="3">width × depth × height; typing a size sets the scale</td></tr>
+    <tr><td>readout</td><td colspan="3">lattice edge a, in the length unit and in model units</td></tr>
+    <tr><td>below</td><td>import options (weld, repair, remesh)</td><td></td><td>the scene line, Rhino export</td></tr>
+  </table>
+  <ul>
+    <li><b>Simulate had no model settings</b> in this panel, only the export. Scale and size are new there: a new scale keeps the scene (material, loads, anchors), moves the overhang and the floor with it, and clears the joints, which were cut for the old size. The units row came from the Material group, which keeps the lath's material and section.</li>
+    <li><b>Model</b> had its scale inside "import options"; it is out in the open now.</li>
+    <li><b>Still different:</b> Simulate has no "top of the model" (a scene has no such setting), and Model and Assemble work in cm with no unit choice.</li>
+    <li><b>Lath ends in Simulate.</b> The overhang (how far a lath runs past its last knot) is a length of the scene. A small lattice from Model kept the 5 cm of the example dome, so the ends stuck out far. When a lattice comes in, the overhang now keeps its proportion to edge a (5 cm on a = 29.4 cm is 0.17 a). The field in Weave still sets it by hand.</li>
+    <li><b>The key "lath families (strands)"</b> is gone from Simulate's view. The colouring stays; the keys of the other colourings stay.</li>
+    <li><b>Icons that fail to load.</b> An icon file is asked for twice; if it still does not come, the drawing is taken from <code>icons/all.json</code>, one file with all icons, written by <code>node tools/bundle_icons.js</code> (the sheet cutter runs it at its end). After changing an icon file by hand, run it once.</li>
+    <li>Code: <code>workspaces/simulate.js</code> (<code>modelOption</code>, the overhang in <code>lattice.load</code>), <code>workspaces/model.js</code>, <code>shell/icons.js</code>, one patch in <code>tools/import_apps.py</code>.</li>
+  </ul>
+
   <h2>New in the second round</h2>
   <p>Built on Ji's notes of 3 December (<code>UI design.md</code>). The first version carried each app's panels over as they were; this round makes the frame around them one UI.</p>
   <table>
     <tr><th>what</th><th>now</th></tr>
     <tr><td>Panels</td><td>lie over the 3D view instead of splitting the screen; the model is centred in the part that stays free. Display is a head under the navigation cube that unfolds, the Monitor of Simulate sits below it</td></tr>
     <tr><td>Selection</td><td>blue (<code>#2973c7</code>) with white, as a selected chip inside the panels</td></tr>
-    <tr><td>Icons</td><td>Ji's own drawings in two tones: black is the ink, grey shows as blue, a white line is a cut. A selected button is blue with an all-white icon. The profile icon's placed picture is redrawn as an arc</td></tr>
+    <tr><td>Icons</td><td>Ji's own drawings in two tones: black is the ink, grey stays a grey (it showed as blue until 5 Dec, when Ji took the blue out of every icon), a white line is a cut. A selected button is blue with a white icon. The profile icon's placed picture is redrawn as an arc</td></tr>
     <tr><td>File menu</td><td>on the lattice chip: Open, Examples, Export, Model option. The rail has no Surface, Lattice or Export group any more</td></tr>
     <tr><td>Examples</td><td>a window with a picture of every example, in three tabs: surfaces, lattices, scenes. All example files are in one folder, <code>weave/examples/</code></td></tr>
     <tr><td>Play bar</td><td>one bar for the three workspaces. Model: run, more steps, re-seed, the steps slider, max steps and the numbers (step, sites, singular, edge). Assemble: its History bar. Simulate: run, step, reset, iteration, residual, strands, knots</td></tr>
@@ -172,7 +201,7 @@ td, th, li, p{ overflow-wrap:anywhere; }
   </figure>
 
   <h3>Panels</h3>
-  <p>Setup, Display and Monitor are floating panels, as Solidcraft's Browser panel: drag the head to float one, drop it at the left or right edge to dock it, drag an edge to resize, double-click the head or use the chevron to collapse, close it from the ⋯ menu. Panels lie over the view, which keeps the whole window; the model is drawn in the middle of the part that is free. A docked panel is as tall as what it holds. Display and Monitor open from their buttons under the navigation cube. The panel positions are remembered per workspace. If the view would get narrower than 300 px, a panel folds to its head by itself.</p>
+  <p>Setup, Display and Monitor are floating panels, as Solidcraft's Browser panel: drag the head to float one, drop it at the left or right edge to dock it, drag an edge to resize, double-click the head or use the chevron to collapse, close it from the ⋯ menu. Panels lie over the view, which keeps the whole window. The model never moves or scales for a panel, whether the panel is docked, floating, folded or closed (Ji, 5 Dec); The play bar and Assemble's History bar stay in the middle of the view and are never pushed sideways; a docked panel that would lie on the bar ends above it. The legend and the hints keep clear of the panels. A docked panel is as tall as what it holds. Display and Monitor open from their buttons under the navigation cube. The panel positions are remembered per workspace. If the view would get narrower than 300 px, a panel folds to its head by itself.</p>
 
   <h3>Screens</h3>
   <table>
@@ -187,14 +216,14 @@ td, th, li, p{ overflow-wrap:anywhere; }
   <div class="note"><b>All icons are in one folder: <code>weave/icons/</code></b>, one SVG file per icon, 75 files. The app loads them by file name. To change one, save your drawing under the same name, or redraw it on the sheet and cut the sheet again. No code changes.</div>
   <ul>
     <li><b>Format:</b> SVG, <code>viewBox="0 0 24 24"</code>, drawing inside the middle 20 × 20.</li>
-    <li><b>Three tones, by the colour you draw in:</b> black is the ink (the text colour of the theme), grey or any colour is the second tone (blue in the app, white on a selected button), white is a cut (it takes the colour behind the icon). So one file serves light, dark and selected.</li>
+    <li><b>Three tones, by the colour you draw in:</b> black is the ink (the text colour of the theme), grey or any colour is the second tone (a grey in the app, a lighter white on a selected button; no blue, since 5 Dec), white is a cut (it takes the colour behind the icon). So one file serves light, dark and selected.</li>
     <li><b>Nothing has to be flattened:</b> strokes stay strokes, shapes may overlap, a white line on top separates two shapes. Bitmaps and text are left out.</li>
     <li><b>Sizes on screen:</b> 22 px on the rail and the tool buttons, 18 px in the top bar, menus and panel heads. A line thinner than 1 unit is thinner than a screen pixel.</li>
     <li><b>Every icon has an index number</b>, kept as <code>no</code> in <code>icons/icons.json</code>. A number is given once and never changes; a new icon gets the next free number (70 to 75 came with Ji's sheet of 5 December). <code>icons/source/weave-icons-numbered.svg</code> shows all icons with number and name, on a light and on a dark background. Since 5 December this sheet is Ji's drawing: <code>node weave/tools/split_icon_sheet.js --numbered</code> cuts its light half into the icon files, by number.</li>
     <li><b>The panels as a drawing:</b> <code>node weave/tools/export_panels.js [folder] [light|dark]</code> writes the panels of the running app as one editable SVG per workspace: every box a rectangle, every line live text, every icon a group named <code>icon-&lt;number&gt;-&lt;name&gt;</code>.</li>
     <li><b>The sheet is the source:</b> <code>icons/source/weave-icons.svg</code> is Ji's drawing of all icons, one per 24 × 24 cell with its name under it. <code>node weave/tools/split_icon_sheet.js</code> cuts it into the files (it needs Playwright). A cell with a placed picture is reported and its file is kept.</li>
   </ul>
-  <p>The <a href="icons/">icon sheet page</a> shows every file as the app draws it, in three sizes and selected, with its name and where it is used. It marks a missing file and what an export can get wrong (a viewBox that is not square, text, a placed picture, a line too thin to show). Below, the files as they are drawn: grey is what the app shows in blue.</p>
+  <p>The <a href="icons/">icon sheet page</a> shows every file as the app draws it, in three sizes and selected, with its name and where it is used. It marks a missing file and what an export can get wrong (a viewBox that is not square, text, a placed picture, a line too thin to show). Below, the files as they are drawn.</p>
   <h3>Shell <span class="tag">17</span></h3>
   <div class="igrid">
     <div class="icell"><span class="ic" style="background-image:url(icons/model.svg)"></span><b>1</b> model</div>

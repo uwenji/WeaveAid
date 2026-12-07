@@ -31,7 +31,7 @@ How it works: "The lattice equations", in the app's More menu.
 The lattice becomes a weave that a person, or several people, can make by hand.
 
 - **Pattern.** Five weave patterns on the same lattice: Hexagonal, Star, Star in rounds, Hemp leaf and Mad.
-- **Discretise.** The length limit of a strip and the overlap at a joint decide where every strand is cut into strips.
+- **Discretise.** The lath length and the overlap at a joint, by knots or by length, decide where every strand is cut into strips. These settings and the joints themselves are shared with Simulate, both ways.
 - **Plan.** Where the weaving starts, the order of the crossings (cell tour or ring to ring) and the number of weavers.
 - **Profile.** What the plan is scored on, and tuning it.
 - **Marker.** Reference marks on a strip or on the opening of a cell.
@@ -47,9 +47,9 @@ The laths are woven on the lattice and relaxed under load.
 
 - **Simulation method.** Each lath is a discrete Cosserat rod (stretch, shear, bending in two directions and twist). The crossings are sliding contacts with Coulomb friction. Equilibrium is found by dynamic relaxation with kinetic damping, on the GPU with WebGPU or on the CPU in double precision.
 - **Setup.** Weave (over and under at the knots), material and lath section, contact, loads (self-weight and point loads), anchors and ground, solver.
-- **Joints.** A stock length and a joint length, with joints placed by simulated annealing.
+- **Joints.** The same panel, lath length, overlap and joints as in Assemble. Joints placed here by a rule or by simulated annealing become the pieces Assemble weaves.
 - **Test.** A press test on a probe, and calibration of the model against measured load tests.
-- **Results.** Colours and member diagrams in the view, convergence and knot charts in the Monitor.
+- **Results.** The strands with their pieces and the moment at every joint, member diagrams and colours in the view, convergence and knot charts in the Monitor.
 - **Export.** Scene and results as JSON, a screenshot, and a Rhino .3dm file.
 
 How it works: "Theory", in the app's More menu.

@@ -104,7 +104,7 @@ export function runPlan(w, method, base, x = {}, weights = null, view = false) {
   // the cell tour: from the picked cell(s), else from the start rule x.start — or, with none given, the best of the rules
   const maxLength = Lmax > 0 ? Lmax * Math.min(1, X.cut ?? 1) : 0, nbr = K > 1 ? neighbours(w) : null;
   const one = (rule, start, starts, levels) => {
-    const plan = planWeave(w, { start, starts, rule, levels, strategy: 'spiral', maxLength, overlap: base.k, distribution: 'start', hold: base.hold, flip: base.flip, follow: X.follow, strips: base.strips, finish: Math.floor(X.finish ?? 1) >= 1, rimRing: base.rimRing });
+    const plan = planWeave(w, { start, starts, rule, levels, strategy: 'spiral', maxLength, overlap: base.k, distribution: 'start', hold: base.hold, flip: base.flip, follow: X.follow, strips: base.strips, pieces: base.pieces, finish: Math.floor(X.finish ?? 1) >= 1, rimRing: base.rimRing });
     const q = planToSequence(w, plan);
     const m = replay(w, q.pieces, q.order, { G: 1, k: base.k, Lmax, lengths: q.lengths, ends: q.ends, weaverOf: q.weaverOf, weavers: q.weavers, lath: base.lath });
     delete m.seq; delete m.collideSeq; m.complete = true; plan.metrics = m; plan.ruleUsed = rule;

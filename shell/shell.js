@@ -217,6 +217,10 @@ function syncPill(m) {
   if (!m.pill) return;
   run.buttons.forEach((b, i) => { const btn = m.pill.children[i], src = b.click ? m.$(b.click) : null; if (typeof b.icon === 'function') setIcon(btn.firstElementChild, safe(() => b.icon(m), 'run')); btn.disabled = !!src && src.disabled === true; });
   const t = safe(() => run.text(m), ''); const rd = m.pill.lastElementChild; if (rd.textContent !== t) rd.textContent = t;
+  // the readout is shown whole or not at all: a bar that ends in "resid…" reads as a bar that is cut off (Ji, 5 Dec)
+  const room = m.viewport.clientWidth - (parseFloat(m.host.style.getPropertyValue('--wv-rail-zone')) || 0) - 16, cl = m.pill.classList;
+  if (!cl.contains('wv-nord')) { if (rd.clientWidth && rd.scrollWidth > rd.clientWidth + 1) { m.rdNeed = m.pill.offsetWidth - rd.clientWidth + rd.scrollWidth; m.rdLen = t.length; cl.add('wv-nord'); } }
+  else if (room >= m.rdNeed + (t.length - m.rdLen) * 7 + 12) cl.remove('wv-nord');
 }
 
 // ------------------------------------------------------------------ a workspace: mount once, then bring to front
@@ -226,7 +230,7 @@ async function mount(id) {
   el.stage.append(host);
   const root = host.attachShadow({ mode: 'open' });
   const res = await fetch(WS.url('workspace.html')); if (!res.ok) throw new Error(`${id}/workspace.html: HTTP ${res.status}`);
-  const css = [WS.url('style.css'), new URL('./ui.css', import.meta.url).href, new URL('./workspace.css', import.meta.url).href];
+  const css = [WS.url('style.css'), new URL('./ui.css', import.meta.url).href, new URL('./workspace.css', import.meta.url).href, new URL('./disc-panel.css', import.meta.url).href];
   root.innerHTML = css.map(h => `<link rel="stylesheet" href="${h}">`).join('') + `<div class="wv-body">${await res.text()}</div>`;
   await Promise.all([...root.querySelectorAll('link[rel="stylesheet"]')].map(l => l.sheet ? null : new Promise(done => { l.onload = l.onerror = done; })));
   const m = { id, def, WS, host, root, $: (i) => root.getElementById(i), appEl: root.getElementById('app'), viewport: root.getElementById('viewport'), toolsets: [], syncs: [], ready: false, busy: false, latKey: undefined, cur: null, dirty: false, share: false, seen: 0 };
@@ -242,8 +246,12 @@ async function mount(id) {
   for (const h of root.querySelectorAll('details.sec > summary h2')) h.textContent = h.textContent.replace(/^\d+\s+/, '');   // "2 Density" → "Density": the rail gives the order
   try { await def.prepare?.(m); } catch (e) { console.error(e); }
   const pdefs = {}; for (const [pid, p] of Object.entries(def.panels)) { const pel = m.$(p.el); if (pel) pdefs[pid] = { ...p, el: pel }; }
-  m.panels = new Panels({ id, root, host, app: m.appEl, viewport: m.viewport, defs: pdefs, form: () => state.form, railZone, onChange: () => { syncRail(); centreView(m); },
+  m.panels = new Panels({ id, root, host, app: m.appEl, viewport: m.viewport, defs: pdefs, form: () => state.form, railZone, onChange: () => { syncRail(); },
     rightTop: () => vbTop(m) + 8,
+    bar: () => {                                                     // the play bar (and Assemble's History bar): where it is in the box of the app, or null
+      const A = m.appEl.getBoundingClientRect(); let o = null;
+      for (const e of [m.pill, m.$('history')]) { if (!e || !e.offsetWidth) continue; const r = e.getBoundingClientRect(); o = o ? { l: Math.min(o.l, r.left - A.left), r: Math.max(o.r, r.right - A.left), t: Math.min(o.t, r.top - A.top) } : { l: r.left - A.left, r: r.right - A.left, t: r.top - A.top }; }
+      return o; },
     menu: (anchor, items) => openMenu(anchor, items) });
   m.sectionIds = [...new Set(def.groups.flatMap(g => g.sections || []))];
   m.tools = document.createElement('div'); m.tools.className = 'wv-tools wv-top'; m.tools.tools = []; pdefs.setup.head.after(m.tools);
@@ -330,25 +338,13 @@ async function take(m, opts = null) {
   catch (e) { console.error(e); toast(`${m.def.name} could not open the lattice ${lat.name}: ${e.message}`, 7000); m.seen = lat.version; }
   m.busy = false; renderLattice();
 }
+// The panels lie over the view and the view keeps the whole window, with the model where the app put it: opening, folding,
+// docking or dragging a panel never moves or scales the model (Ji, 5 Dec: the earlier shift into the free part read as a
+// view that is split and zooms). Only what floats on the view (play bar, legend, hints) keeps clear of the panels, in CSS.
 /** four times a second, for the workspace in front: tool states, the run pill, and whether its lattice changed */
-/** the panels lie over the view: the cameras look a little to the side, so that the model sits in the middle of the free
- *  part, and a little smaller when the free part is narrower than what the app framed the model for (an iPad with Setup open) */
-function centreView(m) {
-  const v = safe(() => m.WS.app.view), I = m.panels.inset; if (!v || !I) return;
-  const W = m.viewport.clientWidth, H = m.viewport.clientHeight; if (!W || !H) return;
-  const fw = Math.max(80, W - I.l - I.r), fh = Math.max(80, H - I.b), k = Math.min(1, Math.max(0.5, Math.min(fw, fh) / Math.min(W, H)));
-  const FW = W / k, FH = H / k, x = Math.round(FW / 2 - (I.l + fw / 2)), y = Math.round(FH / 2 - fh / 2), key = `${W}:${H}:${x}:${y}:${k.toFixed(3)}`;
-  let did = false;
-  for (const c of [v.persp, v.ortho]) {
-    if (!c || !c.setViewOffset || c.wvKey === key) continue;
-    c.wvKey = key; did = true;
-    if (x || y || k < 1) c.setViewOffset(FW, FH, x, y, W, H); else { c.clearViewOffset(); c.updateProjectionMatrix(); }
-  }
-  if (did) { v.needsRender = true; safe(() => (v.markDirty || v.requestRender || v.render)?.call(v)); }
-}
 function tick() {
   const m = M[state.ws]; if (!m || !m.ready || m.busy || !m.WS.app) return;
-  syncTools(m); syncPill(m); centreView(m); vbTop(m);
+  syncTools(m); syncPill(m); vbTop(m); m.panels.barCheck();
   const ad = m.def.lattice, cur = safe(() => ad.current(m)); if (!cur) return;
   const first = m.latKey === undefined, changed = cur.key !== m.latKey, was = m.cur; m.cur = cur;
   if (first) {                                                       // the first lattice this workspace shows: the app's own example

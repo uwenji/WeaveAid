@@ -3,6 +3,8 @@
 import { writeOBJ, safeName } from '../shared/lattice.js';
 import { examplesBase } from '../shared/examples.js';
 import { optionPanel, rowOf, OPTION, windowTest, sub, leaveOut, drop, tipOf, switchRow } from './common.js';
+import { mount as mountDisc, mountStrands } from '../shell/disc-panel.js';
+import { assembleAdapter } from './disc-adapters.js';
 
 const enc = new TextEncoder();
 const S = (m) => m.WS.app.S;
@@ -34,6 +36,15 @@ export default {
     optionPanel(m, 'sec-file', 'wv-display', [rowOf(m, 'sel-case'), rowOf(m, 'file-obj')]);
     m.WS.remap = (rel) => (rel.startsWith('models/') ? new URL('lattices/' + rel.slice(7), examplesBase).href : null);   // the example lattices: weave/examples/lattices/
     for (const c of m.root.querySelectorAll('#sec-disc > .body > *')) { if (c.classList.contains('subhead')) part = c.textContent.trim().split(/\s+/)[0]; if (part) c.dataset.wvPart = part; }
+    // ---- Discretisation, shared with Simulate (Ji, 5 Dec): the unified panel stands in place of the app's "material" part.
+    // The app's own fields stay in the page, hidden: the panel's adapter sets them. The diagram goes into Check.
+    const ad = m.disc = assembleAdapter(m), dbody = m.root.querySelector('#sec-disc > .body');
+    if (dbody) {
+      for (const c of [...dbody.children]) if (c.dataset.wvPart === 'material') { delete c.dataset.wvPart; drop(c); }   // (no part any more: a group's parts are shown and hidden by setGroup)
+      const host = document.createElement('div'); host.dataset.wvPart = 'material'; dbody.prepend(host);
+      const panel = mountDisc(host, ad); m.syncs.push(() => panel.update());
+    }
+    const rl = m.$('ro-len'); if (rl) { const host = document.createElement('div'); rl.after(host); const map = mountStrands(host, ad); m.syncs.push(() => map.update()); }
     // ---- the panels as Ji drew them (5 Dec, WeaveAid/workspace-plan/panels/weave-panels-assemble.svg)
     // Pattern: a card for every pattern, one picture and its short name, the one in use blue; its options below
     m.WS.cardStyle = CARD;                                                                              // how the app paints the cards (tools/import_apps.py · PATCHES)

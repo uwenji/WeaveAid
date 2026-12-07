@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" version="1.1" viewBox="0 0 1004 482.33">
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" version="1.1" viewBox="0 0 1004 482.33">
   <!-- Generator: Adobe Illustrator 30.1.0, SVG Export Plug-In . SVG Version: 2.1.1 Build 136)  -->
   <defs>
     <style>
@@ -15,19 +15,19 @@
         stroke-width: .57px;
       }
 
-      .st19, .st20, .st12, .st21, .st22, .st23, .st24, .st25, .st26, .st27, .st13, .st28, .st29, .st30, .st31, .st32, .st33, .st34, .st35, .st14, .st36, .st37, .st15, .st38, .st39, .st40, .st16, .st41, .st42, .st43 {
+      .st19, .st20, .st12, .st21, .st22, .st23, .st24, .st25, .st26, .st27, .st28, .st13, .st29, .st30, .st31, .st32, .st33, .st34, .st35, .st14, .st15, .st36, .st37, .st38, .st16, .st39, .st40, .st41, .st42, .st43 {
         fill: none;
       }
 
-      .st19, .st20, .st12, .st21, .st13, .st28, .st33, .st35, .st14, .st36, .st37, .st15, .st38, .st39, .st40, .st42 {
+      .st19, .st20, .st12, .st21, .st28, .st13, .st33, .st35, .st14, .st15, .st36, .st37, .st38, .st40, .st41, .st43 {
         stroke-linecap: round;
       }
 
-      .st19, .st33, .st39 {
+      .st19, .st33, .st37 {
         stroke: #6aa6e8;
       }
 
-      .st19, .st37 {
+      .st19, .st43 {
         stroke-dasharray: .74 1.48;
       }
 
@@ -71,7 +71,7 @@
         stroke-width: 2.13px;
       }
 
-      .st20, .st21, .st52, .st53, .st17, .st30, .st18, .st54, .st55, .st56, .st58, .st38, .st40 {
+      .st20, .st21, .st52, .st53, .st17, .st30, .st18, .st54, .st55, .st56, .st58, .st36, .st38 {
         stroke: #fbfbfa;
       }
 
@@ -91,7 +91,7 @@
         stroke: #939393;
       }
 
-      .st23, .st29, .st34, .st43 {
+      .st23, .st29, .st34, .st42 {
         stroke-width: 2.6px;
       }
 
@@ -100,7 +100,7 @@
         stroke-width: .15px;
       }
 
-      .st25, .st26, .st27, .st29, .st62, .st42 {
+      .st25, .st26, .st27, .st28, .st29, .st62, .st40, .st41, .st43 {
         stroke: #212324;
       }
 
@@ -116,11 +116,7 @@
         fill: #828282;
       }
 
-      .st28, .st36, .st37 {
-        stroke: #2973c7;
-      }
-
-      .st28, .st39 {
+      .st28, .st37 {
         stroke-dasharray: .86 1.73;
       }
 
@@ -128,7 +124,7 @@
         fill: #fbfbfa;
       }
 
-      .st31, .st32, .st35, .st41, .st43 {
+      .st31, .st32, .st35, .st39, .st42 {
         stroke: #e4e5e3;
       }
 
@@ -141,11 +137,11 @@
         font-weight: 700;
       }
 
-      .st35, .st42 {
+      .st35, .st40 {
         stroke-width: 1.98px;
       }
 
-      .st14, .st40 {
+      .st14, .st38 {
         stroke-dasharray: .84 1.68;
       }
 
@@ -153,7 +149,7 @@
         fill: #fff;
       }
 
-      .st15, .st38 {
+      .st15, .st36 {
         stroke-dasharray: .81 1.63;
       }
 
@@ -171,17 +167,21 @@
     </style>
   </defs>
   <g id="Layer_2">
-    <g id="Layer_21" data-name="Layer_2">
-      <rect id="light-background" class="st64" x="12" y="12" width="484" height="394" rx="6" ry="6"/>
+    <g id="Layer_21">
+      <rect id="light-background" class="st64" x="12" y="12" width="484" height="427.63" rx="6" ry="6"/>
     </g>
   </g>
-  <g id="Layer_1">
-    <g id="Layer_11" data-name="Layer_1">
+  <g id="Layer_11" data-name="Layer_1">
+    <g id="uuid-218d39f2-cd2d-43e5-912d-78aa75fe5194" data-name="Layer_11">
       <g class="st46">
-        <text class="st49" transform="translate(24 32)"><tspan x="0" y="0">LIGHT</tspan></text>
+        <g class="st46">
+          <text class="st49" transform="translate(24 32)"><tspan x="0" y="0">LIGHT</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st44" transform="translate(24 41)"><tspan x="0" y="0">on the light panel colour #fbfbfa: ink #212324, blue #2973c7. The number is the icon&apos;s index; the name is its file in weave/icons/.</tspan></text>
+        <g class="st46">
+          <text class="st44" transform="translate(24 41)"><tspan x="0" y="0">on the light panel colour #fbfbfa: ink #212324, blue #2973c7. The number is the icon&apos;s index; the name is its file in weave/icons/.</tspan></text>
+        </g>
       </g>
       <rect class="st24" x="35" y="68" width="24" height="24"/>
       <rect class="st24" x="81" y="68" width="24" height="24"/>
@@ -254,438 +254,726 @@
       <rect class="st24" x="357" y="356" width="24" height="24"/>
       <rect class="st24" x="403" y="356" width="24" height="24"/>
       <g class="st46">
-        <text class="st47" transform="translate(35 65.8)"><tspan x="0" y="0">01</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(35 65.8)"><tspan x="0" y="0">01</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(42.51 97.5)"><tspan x="0" y="0">model</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(42.51 97.5)"><tspan x="0" y="0">model</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(81 65.8)"><tspan x="0" y="0">02</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(81 65.8)"><tspan x="0" y="0">02</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(85.94 97.5)"><tspan x="0" y="0">assemble</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(85.94 97.5)"><tspan x="0" y="0">assemble</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(127 65.8)"><tspan x="0" y="0">03</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(127 65.8)"><tspan x="0" y="0">03</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(132.86 97.5)"><tspan x="0" y="0">simulate</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(132.86 97.5)"><tspan x="0" y="0">simulate</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(173 65.8)"><tspan x="0" y="0">04</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(173 65.8)"><tspan x="0" y="0">04</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(180.69 97.5)"><tspan x="0" y="0">lattice</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(180.69 97.5)"><tspan x="0" y="0">lattice</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(219 65.8)"><tspan x="0" y="0">05</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(219 65.8)"><tspan x="0" y="0">05</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(225.86 97.5)"><tspan x="0" y="0">display</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(225.86 97.5)"><tspan x="0" y="0">display</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(265 65.8)"><tspan x="0" y="0">06</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(265 65.8)"><tspan x="0" y="0">06</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(272.96 97.5)"><tspan x="0" y="0">setup</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(272.96 97.5)"><tspan x="0" y="0">setup</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(311 65.8)"><tspan x="0" y="0">07</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(311 65.8)"><tspan x="0" y="0">07</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(317.5 97.5)"><tspan x="0" y="0">monitor</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(317.5 97.5)"><tspan x="0" y="0">monitor</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(357 65.8)"><tspan x="0" y="0">08</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(357 65.8)"><tspan x="0" y="0">08</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(364.41 97.5)"><tspan x="0" y="0">theme</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(364.41 97.5)"><tspan x="0" y="0">theme</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(403 65.8)"><tspan x="0" y="0">09</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(403 65.8)"><tspan x="0" y="0">09</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(412.34 97.5)"><tspan x="0" y="0">info</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(412.34 97.5)"><tspan x="0" y="0">info</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(449 65.8)"><tspan x="0" y="0">10</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(449 65.8)"><tspan x="0" y="0">10</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(457.24 97.5)"><tspan x="0" y="0">more</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(457.24 97.5)"><tspan x="0" y="0">more</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(35 113.8)"><tspan x="0" y="0">11</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(35 113.8)"><tspan x="0" y="0">11</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(43.15 145.5)"><tspan x="0" y="0">close</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(43.15 145.5)"><tspan x="0" y="0">close</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(81 113.8)"><tspan x="0" y="0">12</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(81 113.8)"><tspan x="0" y="0">12</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(87.13 145.5)"><tspan x="0" y="0">chevron</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(87.13 145.5)"><tspan x="0" y="0">chevron</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(127 113.8)"><tspan x="0" y="0">13</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(127 113.8)"><tspan x="0" y="0">13</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(136.25 145.5)"><tspan x="0" y="0">grip</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(136.25 145.5)"><tspan x="0" y="0">grip</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(173 113.8)"><tspan x="0" y="0">14</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(173 113.8)"><tspan x="0" y="0">14</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(178.76 145.5)"><tspan x="0" y="0">dock-left</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(178.76 145.5)"><tspan x="0" y="0">dock-left</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(219 113.8)"><tspan x="0" y="0">15</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(219 113.8)"><tspan x="0" y="0">15</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(223.76 145.5)"><tspan x="0" y="0">dock-right</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(223.76 145.5)"><tspan x="0" y="0">dock-right</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(265 113.8)"><tspan x="0" y="0">16</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(265 113.8)"><tspan x="0" y="0">16</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(273.88 145.5)"><tspan x="0" y="0">float</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(273.88 145.5)"><tspan x="0" y="0">float</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(311 113.8)"><tspan x="0" y="0">17</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(311 113.8)"><tspan x="0" y="0">17</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(318.5 145.5)"><tspan x="0" y="0">height</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(318.5 145.5)"><tspan x="0" y="0">height</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(357 113.8)"><tspan x="0" y="0">18</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(357 113.8)"><tspan x="0" y="0">18</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(365.33 145.5)"><tspan x="0" y="0">open</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(365.33 145.5)"><tspan x="0" y="0">open</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(403 113.8)"><tspan x="0" y="0">19</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(403 113.8)"><tspan x="0" y="0">19</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(407.94 145.5)"><tspan x="0" y="0">examples</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(407.94 145.5)"><tspan x="0" y="0">examples</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(449 113.8)"><tspan x="0" y="0">20</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(449 113.8)"><tspan x="0" y="0">20</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(456.41 145.5)"><tspan x="0" y="0">export</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(456.41 145.5)"><tspan x="0" y="0">export</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(35 161.8)"><tspan x="0" y="0">21</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(35 161.8)"><tspan x="0" y="0">21</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(37.46 193.5)"><tspan x="0" y="0">model-option</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(37.46 193.5)"><tspan x="0" y="0">model-option</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(81 161.8)"><tspan x="0" y="0">22</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(81 161.8)"><tspan x="0" y="0">22</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(89.33 193.5)"><tspan x="0" y="0">undo</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(89.33 193.5)"><tspan x="0" y="0">undo</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(127 161.8)"><tspan x="0" y="0">23</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(127 161.8)"><tspan x="0" y="0">23</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(133.59 193.5)"><tspan x="0" y="0">surface</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(133.59 193.5)"><tspan x="0" y="0">surface</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(173 161.8)"><tspan x="0" y="0">24</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(173 161.8)"><tspan x="0" y="0">24</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(179.86 193.5)"><tspan x="0" y="0">edge-a</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(179.86 193.5)"><tspan x="0" y="0">edge-a</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(219 161.8)"><tspan x="0" y="0">25</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(219 161.8)"><tspan x="0" y="0">25</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(227.61 193.5)"><tspan x="0" y="0">sites</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(227.61 193.5)"><tspan x="0" y="0">sites</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(265 161.8)"><tspan x="0" y="0">26</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(265 161.8)"><tspan x="0" y="0">26</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(267.92 193.5)"><tspan x="0" y="0">uniform-field</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(267.92 193.5)"><tspan x="0" y="0">uniform-field</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(311 161.8)"><tspan x="0" y="0">27</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(311 161.8)"><tspan x="0" y="0">27</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(312.27 193.5)"><tspan x="0" y="0">from-curvature</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(312.27 193.5)"><tspan x="0" y="0">from-curvature</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(357 161.8)"><tspan x="0" y="0">28</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(357 161.8)"><tspan x="0" y="0">28</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(358.45 193.5)"><tspan x="0" y="0">manual-centre</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(358.45 193.5)"><tspan x="0" y="0">manual-centre</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(403 161.8)"><tspan x="0" y="0">29</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(403 161.8)"><tspan x="0" y="0">29</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(412.62 193.5)"><tspan x="0" y="0">run</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(412.62 193.5)"><tspan x="0" y="0">run</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(449 161.8)"><tspan x="0" y="0">30</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(449 161.8)"><tspan x="0" y="0">30</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(456.5 193.5)"><tspan x="0" y="0">pause</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(456.5 193.5)"><tspan x="0" y="0">pause</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(35 209.8)"><tspan x="0" y="0">31</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(35 209.8)"><tspan x="0" y="0">31</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(41.41 241.5)"><tspan x="0" y="0">re-seed</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(41.41 241.5)"><tspan x="0" y="0">re-seed</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(81 209.8)"><tspan x="0" y="0">32</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(81 209.8)"><tspan x="0" y="0">32</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(86.12 241.5)"><tspan x="0" y="0">singular</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(86.12 241.5)"><tspan x="0" y="0">singular</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(127 209.8)"><tspan x="0" y="0">33</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(127 209.8)"><tspan x="0" y="0">33</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(135.88 241.5)"><tspan x="0" y="0">heal</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(135.88 241.5)"><tspan x="0" y="0">heal</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(173 209.8)"><tspan x="0" y="0">34</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(173 209.8)"><tspan x="0" y="0">34</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(180.41 241.5)"><tspan x="0" y="0">freeze</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(180.41 241.5)"><tspan x="0" y="0">freeze</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(219 209.8)"><tspan x="0" y="0">35</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(219 209.8)"><tspan x="0" y="0">35</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(225.59 241.5)"><tspan x="0" y="0">smooth</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(225.59 241.5)"><tspan x="0" y="0">smooth</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(265 209.8)"><tspan x="0" y="0">36</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(265 209.8)"><tspan x="0" y="0">36</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(274.89 241.5)"><tspan x="0" y="0">flip</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(274.89 241.5)"><tspan x="0" y="0">flip</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(311 209.8)"><tspan x="0" y="0">37</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(311 209.8)"><tspan x="0" y="0">37</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(316.95 241.5)"><tspan x="0" y="0">collapse</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(316.95 241.5)"><tspan x="0" y="0">collapse</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(357 209.8)"><tspan x="0" y="0">38</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(357 209.8)"><tspan x="0" y="0">38</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(366.07 241.5)"><tspan x="0" y="0">split</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(366.07 241.5)"><tspan x="0" y="0">split</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(403 209.8)"><tspan x="0" y="0">39</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(403 209.8)"><tspan x="0" y="0">39</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(410.78 241.5)"><tspan x="0" y="0">to-rim</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(410.78 241.5)"><tspan x="0" y="0">to-rim</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(449 209.8)"><tspan x="0" y="0">40</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(449 209.8)"><tspan x="0" y="0">40</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(456.96 241.5)"><tspan x="0" y="0">patch</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(456.96 241.5)"><tspan x="0" y="0">patch</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(35 257.8)"><tspan x="0" y="0">41</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(35 257.8)"><tspan x="0" y="0">41</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(41.86 289.5)"><tspan x="0" y="0">pattern</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(41.86 289.5)"><tspan x="0" y="0">pattern</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(81 257.8)"><tspan x="0" y="0">42</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(81 257.8)"><tspan x="0" y="0">42</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(84.1 289.5)"><tspan x="0" y="0">stock-length</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(84.1 289.5)"><tspan x="0" y="0">stock-length</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(127 257.8)"><tspan x="0" y="0">43</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(127 257.8)"><tspan x="0" y="0">43</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(131.56 289.5)"><tspan x="0" y="0">Descrtise</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(131.56 289.5)"><tspan x="0" y="0">Descrtise</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(173 257.8)"><tspan x="0" y="0">44</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(173 257.8)"><tspan x="0" y="0">44</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(179.22 289.5)"><tspan x="0" y="0">suggest</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(179.22 289.5)"><tspan x="0" y="0">suggest</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(219 257.8)"><tspan x="0" y="0">45</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(219 257.8)"><tspan x="0" y="0">45</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(225.5 289.5)"><tspan x="0" y="0">method</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(225.5 289.5)"><tspan x="0" y="0">method</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(265 257.8)"><tspan x="0" y="0">46</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(265 257.8)"><tspan x="0" y="0">46</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(270.86 289.5)"><tspan x="0" y="0">weavers</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(270.86 289.5)"><tspan x="0" y="0">weavers</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(311 257.8)"><tspan x="0" y="0">47</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(311 257.8)"><tspan x="0" y="0">47</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(318.97 289.5)"><tspan x="0" y="0">starts</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(318.97 289.5)"><tspan x="0" y="0">starts</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(357 257.8)"><tspan x="0" y="0">48</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(357 257.8)"><tspan x="0" y="0">48</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(364.51 289.5)"><tspan x="0" y="0">profile</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(364.51 289.5)"><tspan x="0" y="0">profile</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(403 257.8)"><tspan x="0" y="0">49</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(403 257.8)"><tspan x="0" y="0">49</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(411.79 289.5)"><tspan x="0" y="0">tune</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(411.79 289.5)"><tspan x="0" y="0">tune</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(449 257.8)"><tspan x="0" y="0">50</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(449 257.8)"><tspan x="0" y="0">50</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(455.04 289.5)"><tspan x="0" y="0">markers</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(455.04 289.5)"><tspan x="0" y="0">markers</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(35 305.8)"><tspan x="0" y="0">51</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(35 305.8)"><tspan x="0" y="0">51</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(41.68 337.5)"><tspan x="0" y="0">lengths</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(41.68 337.5)"><tspan x="0" y="0">lengths</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(81 305.8)"><tspan x="0" y="0">52</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(81 305.8)"><tspan x="0" y="0">52</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(86.76 337.5)"><tspan x="0" y="0">previous</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(86.76 337.5)"><tspan x="0" y="0">previous</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(127 305.8)"><tspan x="0" y="0">53</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(127 305.8)"><tspan x="0" y="0">53</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(135.88 337.5)"><tspan x="0" y="0">next</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(135.88 337.5)"><tspan x="0" y="0">next</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(173 305.8)"><tspan x="0" y="0">54</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(173 305.8)"><tspan x="0" y="0">54</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(178.03 337.5)"><tspan x="0" y="0">discretise</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(178.03 337.5)"><tspan x="0" y="0">discretise</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(219 305.8)"><tspan x="0" y="0">55</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(219 305.8)"><tspan x="0" y="0">55</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(227.88 337.5)"><tspan x="0" y="0">step</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(227.88 337.5)"><tspan x="0" y="0">step</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(265 305.8)"><tspan x="0" y="0">56</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(265 305.8)"><tspan x="0" y="0">56</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(271.13 337.5)"><tspan x="0" y="0">material</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(271.13 337.5)"><tspan x="0" y="0">material</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(311 305.8)"><tspan x="0" y="0">57</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(311 305.8)"><tspan x="0" y="0">57</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(317.77 337.5)"><tspan x="0" y="0">section</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(317.77 337.5)"><tspan x="0" y="0">section</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(357 305.8)"><tspan x="0" y="0">58</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(357 305.8)"><tspan x="0" y="0">58</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(365.06 337.5)"><tspan x="0" y="0">knots</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(365.06 337.5)"><tspan x="0" y="0">knots</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(403 305.8)"><tspan x="0" y="0">59</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(403 305.8)"><tspan x="0" y="0">59</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(410.14 337.5)"><tspan x="0" y="0">friction</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(410.14 337.5)"><tspan x="0" y="0">friction</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(449 305.8)"><tspan x="0" y="0">60</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(449 305.8)"><tspan x="0" y="0">60</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(456.14 337.5)"><tspan x="0" y="0">gravity</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(456.14 337.5)"><tspan x="0" y="0">gravity</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(35 353.8)"><tspan x="0" y="0">61</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(35 353.8)"><tspan x="0" y="0">61</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(39.75 385.5)"><tspan x="0" y="0">point-load</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(39.75 385.5)"><tspan x="0" y="0">point-load</tspan></text>
+        </g>
       </g>
       <rect class="st24" x="35" y="402.19" width="24" height="24"/>
       <g class="st46">
-        <text class="st47" transform="translate(35 399.99)"><tspan x="0" y="0">71</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(35 399.99)"><tspan x="0" y="0">71</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(44.34 431.69)"><tspan x="0" y="0">glide</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(44.34 431.69)"><tspan x="0" y="0">glide</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(81 353.8)"><tspan x="0" y="0">62</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(81 353.8)"><tspan x="0" y="0">62</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(87.5 385.5)"><tspan x="0" y="0">support</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(87.5 385.5)"><tspan x="0" y="0">support</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(127 353.8)"><tspan x="0" y="0">63</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(127 353.8)"><tspan x="0" y="0">63</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(133.86 385.5)"><tspan x="0" y="0">ground</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(133.86 385.5)"><tspan x="0" y="0">ground</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(173 353.8)"><tspan x="0" y="0">64</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(173 353.8)"><tspan x="0" y="0">64</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(180.6 385.5)"><tspan x="0" y="0">solver</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(180.6 385.5)"><tspan x="0" y="0">solver</tspan></text>
+        </g>
       </g>
       <rect class="st24" x="173" y="402.18" width="24" height="24"/>
       <g class="st46">
-        <text class="st47" transform="translate(173 399.98)"><tspan x="0" y="0">74</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(173 399.98)"><tspan x="0" y="0">74</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(180.6 431.68)"><tspan x="0" y="0">freeze</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(180.6 431.68)"><tspan x="0" y="0">freeze</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(219 353.8)"><tspan x="0" y="0">65</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(219 353.8)"><tspan x="0" y="0">65</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(227.79 385.5)"><tspan x="0" y="0">zero</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(227.79 385.5)"><tspan x="0" y="0">zero</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(265 353.8)"><tspan x="0" y="0">66</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(265 353.8)"><tspan x="0" y="0">66</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(269.57 385.5)"><tspan x="0" y="0">pick-knots</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(269.57 385.5)"><tspan x="0" y="0">pick-knots</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(311 353.8)"><tspan x="0" y="0">67</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(311 353.8)"><tspan x="0" y="0">67</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(317.04 385.5)"><tspan x="0" y="0">diagram</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(317.04 385.5)"><tspan x="0" y="0">diagram</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(357 353.8)"><tspan x="0" y="0">68</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(357 353.8)"><tspan x="0" y="0">68</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(362.21 385.5)"><tspan x="0" y="0">colour-by</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(362.21 385.5)"><tspan x="0" y="0">colour-by</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(403 353.8)"><tspan x="0" y="0">69</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(403 353.8)"><tspan x="0" y="0">69</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st47" transform="translate(449 353.8)"><tspan x="0" y="0">70</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(449 353.8)"><tspan x="0" y="0">70</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(410.78 385.5)"><tspan x="0" y="0">probe</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(410.78 385.5)"><tspan x="0" y="0">probe</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(455.35 385.5)"><tspan x="0" y="0">formation</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(455.35 385.5)"><tspan x="0" y="0">formation</tspan></text>
+        </g>
       </g>
       <path class="st51" d="M47,69.62l-8.99,5.19v10.38l8.99,5.19,8.99-5.19v-10.38l-8.99-5.19ZM53.36,75.29l-5.48,3.16v-6.34l5.48,3.17h0ZM46.1,72.11v6.33l-5.47-3.17,5.47-3.16ZM39.73,76.82l5.48,3.17-5.47,3.16v-6.33h0ZM40.63,84.69l5.48-3.16v6.34l-5.48-3.17h0ZM47.9,87.87v-6.33l5.47,3.17-5.47,3.16ZM54.26,83.17l-5.48-3.17,5.47-3.16v6.33h0Z"/>
       <circle class="st58" cx="54.91" cy="75.5" r="1.89"/>
@@ -696,8 +984,8 @@
       <rect class="st63" x="87.26" y="70.6" width="2" height="18.8"/>
       <rect class="st63" x="96.05" y="70.59" width="2" height="18.8"/>
       <rect class="st63" x="93.65" y="66.76" width="2" height="18.8" transform="translate(-18.63 120.05) rotate(-60)"/>
-      <rect class="st63" x="89.72" y="74.25" width="2" height="18.8" transform="translate(-27.09 120.39) rotate(-60)"/>
-      <rect class="st57" x="81.62" y="76.08" width="14.31" height="2" transform="translate(-26.64 54.71) rotate(-30)"/>
+      <rect class="st63" x="89.71" y="74.25" width="2" height="18.8" transform="translate(-27.09 120.38) rotate(-60)"/>
+      <rect class="st57" x="81.63" y="76.08" width="14.31" height="2" transform="translate(-26.64 54.72) rotate(-30)"/>
       <polygon class="st57" points="93.91 71.79 95.93 75.29 97.95 71.79 93.91 71.79"/>
       <circle class="st54" cx="88.43" cy="77.08" r="1.89"/>
       <polyline class="st51" points="131.7 83.07 134.11 87.2 129.29 87.2 131.7 83.07"/>
@@ -722,7 +1010,7 @@
       <rect class="st57" x="361.33" y="82.38" width="2.92" height=".89" rx=".43" ry=".43" transform="translate(47.69 280.79) rotate(-45)"/>
       <rect class="st57" x="366.01" y="82.87" width=".89" height="2.92" rx=".43" ry=".43"/>
       <rect class="st57" x="366" y="72.5" width=".89" height="2.92" rx=".43" ry=".43"/>
-      <rect class="st57" x="362.34" y="74.03" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(52.88 278.63) rotate(-45)"/>
+      <rect class="st57" x="362.34" y="74.02" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(52.88 278.64) rotate(-45)"/>
       <rect class="st57" x="359.8" y="78.71" width="2.92" height=".89" rx=".43" ry=".43"/>
       <path class="st51" d="M371.55,72.5c-.85,0-1.66.17-2.41.46,2.48.97,4.23,3.37,4.23,6.19s-1.76,5.22-4.23,6.19c.75.29,1.56.46,2.41.46,3.67,0,6.65-2.98,6.65-6.65s-2.98-6.65-6.65-6.65Z"/>
       <circle class="st57" cx="366.45" cy="79.15" r="3.1"/>
@@ -788,16 +1076,20 @@
       <path class="st51" d="M409,167l15,9-15,9v-18Z"/>
       <path class="st51" d="M454,167h5v18h-5v-18ZM463,167h5v18h-5v-18Z"/>
       <path class="st51" d="M55.7,224c0,2.02-.63,3.82-1.88,5.4-1.25,1.58-2.86,2.6-4.82,3.07-1.96.46-3.86.27-5.69-.59-1.83-.86-3.19-2.18-4.09-3.99-.9-1.8-1.15-3.69-.73-5.67.41-1.97,1.39-3.61,2.94-4.9s3.33-1.97,5.35-2.02c2.02-.05,3.83.53,5.45,1.74l-.72.96,4.5-4.5v8.5h-8.5l3.14-3.14c-2.61-1.89-5.17-1.79-7.68.31-2.55,2.13-3.08,4.68-1.6,7.65,1.49,2.97,3.85,4.08,7.08,3.31,3.24-.76,4.85-2.81,4.85-6.13h2.4Z"/>
-      <path class="st51" d="M93,214.3l3.64,2.1v4.2l-3.64,2.1-3.64-2.1v-4.2l3.64-2.1ZM87.4,224l-3.96,2.88,1.51,4.66h4.9l1.51-4.66-3.96-2.88ZM98.6,224l-3.45,1.66-.85,3.74,2.39,3h3.83l2.39-3-.85-3.74-3.45-1.66Z"/>
+      <path class="st51" d="M93,214.3l3.64,2.1v4.2l-3.64,2.1-3.64-2.1v-4.2l3.64-2.1ZM87.4,224l-3.96,2.88,1.51,4.66h4.9l1.51-4.66s-3.96-2.88-3.96-2.88ZM98.6,224l-3.45,1.66-.85,3.74,2.39,3h3.83l2.39-3-.85-3.74-3.45-1.66h-.01Z"/>
       <path class="st51" d="M136,215h6v6h6v6h-6v6h-6v-6h-6v-6h6v-6Z"/>
       <polygon class="st51" points="184.05 213.95 174.86 220.64 178.37 231.45 189.74 231.45 193.25 220.64 184.05 213.95"/>
       <polygon class="st51" points="185 403.97 175.81 410.66 179.32 421.47 190.69 421.47 194.19 410.66 185 403.97"/>
       <rect class="st24" x="219" y="402.18" width="24" height="24"/>
       <g class="st46">
-        <text class="st47" transform="translate(219 399.98)"><tspan x="0" y="0">75</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(219 399.98)"><tspan x="0" y="0">75</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(226.6 431.68)"><tspan x="0" y="0">unfreeze</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(226.6 431.68)"><tspan x="0" y="0">unfreeze</tspan></text>
+        </g>
       </g>
       <polygon class="st51" points="231 403.97 221.81 410.66 225.32 421.47 236.69 421.47 240.19 410.66 231 403.97"/>
       <path class="st52" d="M184.79,218.64l2.45,3.27-1.62,1.22-2.45-3.27c-1.2,1.47-1.3,3.61-.11,5.19,1.02,1.37,2.72,1.92,4.28,1.58l5.37,7.16,2.79-2.09-5.37-7.16c.77-1.41.71-3.19-.32-4.55-1.19-1.58-3.27-2.08-5.02-1.34h0Z"/>
@@ -806,23 +1098,23 @@
       <polygon class="st51" points="283.82 231.2 268.98 217.34 267.8 233.57 283.82 231.2"/>
       <path class="st20" d="M283.1,218.5c.72,2.04.63,4.37-.44,6.44-1.69,3.28-5.31,4.93-8.76,4.27"/>
       <polygon class="st64" points="276.15 226.51 269.82 227.12 273.51 232.3 276.15 226.51"/>
-      <line class="st36" x1="328.85" y1="216.61" x2="328.57" y2="216.93"/>
-      <line class="st37" x1="327.6" y1="218.04" x2="326.62" y2="219.15"/>
-      <line class="st36" x1="326.13" y1="219.71" x2="325.85" y2="220.03"/>
-      <line class="st36" x1="319.32" y1="227.54" x2="319.07" y2="227.89"/>
+      <line class="st41" x1="328.85" y1="216.61" x2="328.57" y2="216.93"/>
+      <line class="st43" x1="327.6" y1="218.04" x2="326.62" y2="219.15"/>
+      <line class="st41" x1="326.13" y1="219.71" x2="325.85" y2="220.03"/>
+      <line class="st41" x1="319.32" y1="227.54" x2="319.07" y2="227.89"/>
       <line class="st28" x1="318.06" y1="229.29" x2="317.04" y2="230.69"/>
-      <line class="st36" x1="316.54" y1="231.39" x2="316.29" y2="231.74"/>
-      <line class="st36" x1="325.85" y1="227.04" x2="326.14" y2="227.35"/>
-      <line class="st36" x1="327.07" y1="228.32" x2="327.36" y2="228.62"/>
+      <line class="st41" x1="316.54" y1="231.39" x2="316.29" y2="231.74"/>
+      <line class="st41" x1="325.85" y1="227.04" x2="326.14" y2="227.35"/>
+      <line class="st41" x1="327.07" y1="228.32" x2="327.36" y2="228.62"/>
       <polygon class="st51" points="326.12 225.86 324.05 223.78 326.12 221.71 324.44 220.03 322.36 222.1 320.29 220.03 318.61 221.71 320.68 223.78 318.61 225.86 320.29 227.54 322.36 225.47 324.44 227.54 326.12 225.86"/>
       <polygon class="st27" points="328.39 229.73 314.92 233.49 317.21 218.27 330.68 214.51 328.39 229.73"/>
       <polygon class="st51" points="362.42 217.71 376.57 228.92 376.44 214.45 362.42 217.71"/>
       <polygon class="st51" points="375.58 229.86 361.43 218.65 361.56 233.12 375.58 229.86"/>
       <line class="st21" x1="375.01" y1="215.98" x2="374.74" y2="216.32"/>
-      <line class="st38" x1="373.75" y1="217.6" x2="369.76" y2="222.74"/>
+      <line class="st36" x1="373.75" y1="217.6" x2="369.76" y2="222.74"/>
       <line class="st21" x1="369.26" y1="223.38" x2="369" y2="223.71"/>
       <line class="st21" x1="368.87" y1="223.9" x2="368.61" y2="224.24"/>
-      <line class="st40" x1="367.55" y1="225.55" x2="363.33" y2="230.79"/>
+      <line class="st38" x1="367.55" y1="225.55" x2="363.33" y2="230.79"/>
       <line class="st21" x1="362.8" y1="231.44" x2="362.53" y2="231.77"/>
       <polygon class="st51" points="403.74 222.09 409.75 222.09 409.75 220.12 414.35 223.71 409.75 227.31 409.75 225.34 403.74 225.34 403.74 222.09"/>
       <circle class="st57" cx="417.23" cy="223.71" r="2.65"/>
@@ -882,7 +1174,7 @@
       <line class="st22" x1="241.07" y1="266.82" x2="227.55" y2="282.12"/>
       <line class="st22" x1="220.32" y1="270.16" x2="241" y2="273.55"/>
       <line class="st22" x1="233.87" y1="282" x2="226.57" y2="261.87"/>
-      <path class="st42" d="M233.47,265.13c-1.81.26-3.74.65-4.79,1.18-1.35.69-2.12,1.62-2.75,2.34s-1.84,3.84-2.77,4.77c-.93.93-1.81,1.19-1.81,1.19"/>
+      <path class="st40" d="M233.47,265.13c-1.81.26-3.74.65-4.79,1.18-1.35.69-2.12,1.62-2.75,2.34s-1.84,3.84-2.77,4.77c-.93.93-1.81,1.19-1.81,1.19"/>
       <polygon class="st57" points="232.26 262.33 237.72 264.66 232.97 268.23 232.26 262.33"/>
       <path class="st51" d="M266,281.5c0-5,3-8,7-8s7,3,7,8h-14Z"/>
       <path class="st51" d="M282,273.5c3.5,0,6,2.5,6,8h-6.2c0-3-.8-5.5-2.3-7.3.7-.5,1.5-.7,2.5-.7Z"/>
@@ -924,7 +1216,7 @@
       <path class="st51" d="M179,362h2.3v-4h2.4v4h2.6v-4h2.4v4h2.3v2.3h4v2.4h-4v2.6h4v2.4h-4v2.3h-2.3v4h-2.4v-4h-2.6v4h-2.4v-4h-2.3v-2.3h-4v-2.4h4v-2.6h-4v-2.4h4v-2.3ZM183,366v4h4v-4h-4Z"/>
       <path class="st51" d="M220.8,368c0-2.82,1-5.22,2.99-7.21s4.4-2.99,7.21-2.99,5.22,1,7.21,2.99,2.99,4.4,2.99,7.21-1,5.22-2.99,7.21-4.4,2.99-7.21,2.99-5.22-1-7.21-2.99-2.99-4.4-2.99-7.21ZM223.2,368c0,1.74.5,3.28,1.5,4.61l10.91-10.91c-1.33-1-2.87-1.5-4.61-1.5-2.15,0-3.99.76-5.51,2.29-1.52,1.52-2.29,3.36-2.29,5.51h0ZM226.39,374.31c1.33,1,2.87,1.49,4.61,1.49,2.15,0,3.99-.76,5.51-2.28s2.28-3.36,2.28-5.51c0-1.74-.5-3.28-1.49-4.61l-10.91,10.91h0Z"/>
       <rect class="st57" x="275.8" y="354.81" width="2.4" height="22.36" transform="translate(-174.24 450.03) rotate(-63.43)"/>
-      <rect class="st57" x="265.86" y="364.74" width="22.36" height="2.4" transform="translate(-134.42 162.56) rotate(-26.57)"/>
+      <rect class="st57" x="265.86" y="364.74" width="22.36" height="2.4" transform="translate(-134.42 162.57) rotate(-26.57)"/>
       <circle class="st18" cx="277" cy="365.95" r="4.22"/>
       <polygon class="st53" points="276.31 365.58 277.13 374.6 278.9 373.45 282.08 378.37 285.4 376.22 282.22 371.3 283.69 370.19 276.31 365.58"/>
       <rect class="st57" x="312" y="372.01" width="22" height="1.9"/>
@@ -942,10 +1234,14 @@
         <rect id="dark-background" class="st60" x="508" y="12" width="484" height="438.77" rx="6" ry="6"/>
         <g id="dark-notes">
           <g class="st46">
-            <text class="st10" transform="translate(520 32)"><tspan x="0" y="0">DARK</tspan></text>
+            <g class="st46">
+              <text class="st10" transform="translate(520 32)"><tspan x="0" y="0">DARK</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st50" transform="translate(520 41)"><tspan x="0" y="0">on the dark panel colour #26282c: ink #e4e5e3, blue #6aa6e8. The number is the icon&apos;s index; the name is its file in weave/icons/.</tspan></text>
+            <g class="st46">
+              <text class="st50" transform="translate(520 41)"><tspan x="0" y="0">on the dark panel colour #26282c: ink #e4e5e3, blue #6aa6e8. The number is the icon&apos;s index; the name is its file in weave/icons/.</tspan></text>
+            </g>
           </g>
         </g>
         <g id="dark-guides">
@@ -1021,418 +1317,694 @@
         </g>
         <g id="dark-labels">
           <g class="st46">
-            <text class="st9" transform="translate(531 65.8)"><tspan x="0" y="0">01</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(531 65.8)"><tspan x="0" y="0">01</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(538.51 97.5)"><tspan x="0" y="0">model</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(538.51 97.5)"><tspan x="0" y="0">model</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(577 65.8)"><tspan x="0" y="0">02</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(577 65.8)"><tspan x="0" y="0">02</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(581.94 97.5)"><tspan x="0" y="0">assemble</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(581.94 97.5)"><tspan x="0" y="0">assemble</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(623 65.8)"><tspan x="0" y="0">03</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(623 65.8)"><tspan x="0" y="0">03</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(628.86 97.5)"><tspan x="0" y="0">simulate</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(628.86 97.5)"><tspan x="0" y="0">simulate</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(669 65.8)"><tspan x="0" y="0">04</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(669 65.8)"><tspan x="0" y="0">04</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(676.69 97.5)"><tspan x="0" y="0">lattice</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(676.69 97.5)"><tspan x="0" y="0">lattice</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(715 65.8)"><tspan x="0" y="0">05</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(715 65.8)"><tspan x="0" y="0">05</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(721.86 97.5)"><tspan x="0" y="0">display</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(721.86 97.5)"><tspan x="0" y="0">display</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(761 65.8)"><tspan x="0" y="0">06</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(761 65.8)"><tspan x="0" y="0">06</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(768.96 97.5)"><tspan x="0" y="0">setup</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(768.96 97.5)"><tspan x="0" y="0">setup</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(807 65.8)"><tspan x="0" y="0">07</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(807 65.8)"><tspan x="0" y="0">07</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(813.5 97.5)"><tspan x="0" y="0">monitor</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(813.5 97.5)"><tspan x="0" y="0">monitor</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(853 65.8)"><tspan x="0" y="0">08</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(853 65.8)"><tspan x="0" y="0">08</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(860.41 97.5)"><tspan x="0" y="0">theme</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(860.41 97.5)"><tspan x="0" y="0">theme</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(899 65.8)"><tspan x="0" y="0">09</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(899 65.8)"><tspan x="0" y="0">09</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(908.34 97.5)"><tspan x="0" y="0">info</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(908.34 97.5)"><tspan x="0" y="0">info</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(945 65.8)"><tspan x="0" y="0">10</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(945 65.8)"><tspan x="0" y="0">10</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(953.24 97.5)"><tspan x="0" y="0">more</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(953.24 97.5)"><tspan x="0" y="0">more</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(531 113.8)"><tspan x="0" y="0">11</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(531 113.8)"><tspan x="0" y="0">11</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(539.15 145.5)"><tspan x="0" y="0">close</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(539.15 145.5)"><tspan x="0" y="0">close</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(577 113.8)"><tspan x="0" y="0">12</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(577 113.8)"><tspan x="0" y="0">12</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(583.13 145.5)"><tspan x="0" y="0">chevron</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(583.13 145.5)"><tspan x="0" y="0">chevron</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(623 113.8)"><tspan x="0" y="0">13</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(623 113.8)"><tspan x="0" y="0">13</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(632.25 145.5)"><tspan x="0" y="0">grip</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(632.25 145.5)"><tspan x="0" y="0">grip</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(669 113.8)"><tspan x="0" y="0">14</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(669 113.8)"><tspan x="0" y="0">14</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(674.76 145.5)"><tspan x="0" y="0">dock-left</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(674.76 145.5)"><tspan x="0" y="0">dock-left</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(715 113.8)"><tspan x="0" y="0">15</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(715 113.8)"><tspan x="0" y="0">15</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(719.76 145.5)"><tspan x="0" y="0">dock-right</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(719.76 145.5)"><tspan x="0" y="0">dock-right</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(761 113.8)"><tspan x="0" y="0">16</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(761 113.8)"><tspan x="0" y="0">16</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(769.88 145.5)"><tspan x="0" y="0">float</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(769.88 145.5)"><tspan x="0" y="0">float</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(807 113.8)"><tspan x="0" y="0">17</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(807 113.8)"><tspan x="0" y="0">17</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(814.5 145.5)"><tspan x="0" y="0">height</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(814.5 145.5)"><tspan x="0" y="0">height</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(853 113.8)"><tspan x="0" y="0">18</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(853 113.8)"><tspan x="0" y="0">18</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(861.33 145.5)"><tspan x="0" y="0">open</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(861.33 145.5)"><tspan x="0" y="0">open</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(899 113.8)"><tspan x="0" y="0">19</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(899 113.8)"><tspan x="0" y="0">19</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(903.94 145.5)"><tspan x="0" y="0">examples</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(903.94 145.5)"><tspan x="0" y="0">examples</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(945 113.8)"><tspan x="0" y="0">20</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(945 113.8)"><tspan x="0" y="0">20</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(952.41 145.5)"><tspan x="0" y="0">export</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(952.41 145.5)"><tspan x="0" y="0">export</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(531 161.8)"><tspan x="0" y="0">21</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(531 161.8)"><tspan x="0" y="0">21</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(533.46 193.5)"><tspan x="0" y="0">model-option</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(533.46 193.5)"><tspan x="0" y="0">model-option</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(577 161.8)"><tspan x="0" y="0">22</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(577 161.8)"><tspan x="0" y="0">22</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(585.33 193.5)"><tspan x="0" y="0">undo</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(585.33 193.5)"><tspan x="0" y="0">undo</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(623 161.8)"><tspan x="0" y="0">23</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(623 161.8)"><tspan x="0" y="0">23</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(629.59 193.5)"><tspan x="0" y="0">surface</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(629.59 193.5)"><tspan x="0" y="0">surface</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(669 161.8)"><tspan x="0" y="0">24</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(669 161.8)"><tspan x="0" y="0">24</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(675.86 193.5)"><tspan x="0" y="0">edge-a</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(675.86 193.5)"><tspan x="0" y="0">edge-a</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(715 161.8)"><tspan x="0" y="0">25</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(715 161.8)"><tspan x="0" y="0">25</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(723.61 193.5)"><tspan x="0" y="0">sites</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(723.61 193.5)"><tspan x="0" y="0">sites</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(761 161.8)"><tspan x="0" y="0">26</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(761 161.8)"><tspan x="0" y="0">26</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(763.92 193.5)"><tspan x="0" y="0">uniform-field</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(763.92 193.5)"><tspan x="0" y="0">uniform-field</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(807 161.8)"><tspan x="0" y="0">27</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(807 161.8)"><tspan x="0" y="0">27</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(808.27 193.5)"><tspan x="0" y="0">from-curvature</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(808.27 193.5)"><tspan x="0" y="0">from-curvature</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(853 161.8)"><tspan x="0" y="0">28</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(853 161.8)"><tspan x="0" y="0">28</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(854.45 193.5)"><tspan x="0" y="0">manual-centre</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(854.45 193.5)"><tspan x="0" y="0">manual-centre</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(899 161.8)"><tspan x="0" y="0">29</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(899 161.8)"><tspan x="0" y="0">29</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(908.62 193.5)"><tspan x="0" y="0">run</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(908.62 193.5)"><tspan x="0" y="0">run</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(945 161.8)"><tspan x="0" y="0">30</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(945 161.8)"><tspan x="0" y="0">30</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(952.5 193.5)"><tspan x="0" y="0">pause</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(952.5 193.5)"><tspan x="0" y="0">pause</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(531 209.8)"><tspan x="0" y="0">31</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(531 209.8)"><tspan x="0" y="0">31</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(537.41 241.5)"><tspan x="0" y="0">re-seed</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(537.41 241.5)"><tspan x="0" y="0">re-seed</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(577 209.8)"><tspan x="0" y="0">32</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(577 209.8)"><tspan x="0" y="0">32</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(582.12 241.5)"><tspan x="0" y="0">formation</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(582.12 241.5)"><tspan x="0" y="0">formation</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(623 209.8)"><tspan x="0" y="0">33</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(623 209.8)"><tspan x="0" y="0">33</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(631.88 241.5)"><tspan x="0" y="0">heal</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(631.88 241.5)"><tspan x="0" y="0">heal</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(669 209.8)"><tspan x="0" y="0">34</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(669 209.8)"><tspan x="0" y="0">34</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(676.41 241.5)"><tspan x="0" y="0">freeze</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(676.41 241.5)"><tspan x="0" y="0">freeze</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(715 209.8)"><tspan x="0" y="0">35</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(715 209.8)"><tspan x="0" y="0">35</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(721.59 241.5)"><tspan x="0" y="0">smooth</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(721.59 241.5)"><tspan x="0" y="0">smooth</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(761 209.8)"><tspan x="0" y="0">36</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(761 209.8)"><tspan x="0" y="0">36</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(770.89 241.5)"><tspan x="0" y="0">flip</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(770.89 241.5)"><tspan x="0" y="0">flip</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(807 209.8)"><tspan x="0" y="0">37</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(807 209.8)"><tspan x="0" y="0">37</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(812.95 241.5)"><tspan x="0" y="0">collapse</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(812.95 241.5)"><tspan x="0" y="0">collapse</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(853 209.8)"><tspan x="0" y="0">38</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(853 209.8)"><tspan x="0" y="0">38</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(862.07 241.5)"><tspan x="0" y="0">split</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(862.07 241.5)"><tspan x="0" y="0">split</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(899 209.8)"><tspan x="0" y="0">39</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(899 209.8)"><tspan x="0" y="0">39</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(906.78 241.5)"><tspan x="0" y="0">to-rim</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(906.78 241.5)"><tspan x="0" y="0">to-rim</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(945 209.8)"><tspan x="0" y="0">40</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(945 209.8)"><tspan x="0" y="0">40</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(952.96 241.5)"><tspan x="0" y="0">patch</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(952.96 241.5)"><tspan x="0" y="0">patch</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(531 257.8)"><tspan x="0" y="0">41</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(531 257.8)"><tspan x="0" y="0">41</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(537.86 289.5)"><tspan x="0" y="0">pattern</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(537.86 289.5)"><tspan x="0" y="0">pattern</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(577 257.8)"><tspan x="0" y="0">42</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(577 257.8)"><tspan x="0" y="0">42</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(580.1 289.5)"><tspan x="0" y="0">stock-length</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(580.1 289.5)"><tspan x="0" y="0">stock-length</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(623 257.8)"><tspan x="0" y="0">43</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(623 257.8)"><tspan x="0" y="0">43</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(631.15 289.5)"><tspan x="0" y="0">joints</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(631.15 289.5)"><tspan x="0" y="0">joints</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(669 257.8)"><tspan x="0" y="0">44</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(669 257.8)"><tspan x="0" y="0">44</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(675.22 289.5)"><tspan x="0" y="0">suggest</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(675.22 289.5)"><tspan x="0" y="0">suggest</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(715 257.8)"><tspan x="0" y="0">45</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(715 257.8)"><tspan x="0" y="0">45</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(721.5 289.5)"><tspan x="0" y="0">method</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(721.5 289.5)"><tspan x="0" y="0">method</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(761 257.8)"><tspan x="0" y="0">46</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(761 257.8)"><tspan x="0" y="0">46</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(766.86 289.5)"><tspan x="0" y="0">weavers</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(766.86 289.5)"><tspan x="0" y="0">weavers</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(807 257.8)"><tspan x="0" y="0">47</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(807 257.8)"><tspan x="0" y="0">47</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(814.97 289.5)"><tspan x="0" y="0">starts</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(814.97 289.5)"><tspan x="0" y="0">starts</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(853 257.8)"><tspan x="0" y="0">48</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(853 257.8)"><tspan x="0" y="0">48</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(860.51 289.5)"><tspan x="0" y="0">profile</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(860.51 289.5)"><tspan x="0" y="0">profile</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(899 257.8)"><tspan x="0" y="0">49</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(899 257.8)"><tspan x="0" y="0">49</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(907.79 289.5)"><tspan x="0" y="0">tune</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(907.79 289.5)"><tspan x="0" y="0">tune</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(945 257.8)"><tspan x="0" y="0">50</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(945 257.8)"><tspan x="0" y="0">50</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(951.04 289.5)"><tspan x="0" y="0">markers</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(951.04 289.5)"><tspan x="0" y="0">markers</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(531 305.8)"><tspan x="0" y="0">51</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(531 305.8)"><tspan x="0" y="0">51</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(537.68 337.5)"><tspan x="0" y="0">lengths</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(537.68 337.5)"><tspan x="0" y="0">lengths</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(577 305.8)"><tspan x="0" y="0">52</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(577 305.8)"><tspan x="0" y="0">52</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(582.76 337.5)"><tspan x="0" y="0">previous</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(582.76 337.5)"><tspan x="0" y="0">previous</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(623 305.8)"><tspan x="0" y="0">53</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(623 305.8)"><tspan x="0" y="0">53</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(631.88 337.5)"><tspan x="0" y="0">next</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(631.88 337.5)"><tspan x="0" y="0">next</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(669 305.8)"><tspan x="0" y="0">54</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(669 305.8)"><tspan x="0" y="0">54</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(674.03 337.5)"><tspan x="0" y="0">discretise</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(674.03 337.5)"><tspan x="0" y="0">discretise</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(715 305.8)"><tspan x="0" y="0">55</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(715 305.8)"><tspan x="0" y="0">55</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(723.88 337.5)"><tspan x="0" y="0">step</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(723.88 337.5)"><tspan x="0" y="0">step</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(761 305.8)"><tspan x="0" y="0">56</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(761 305.8)"><tspan x="0" y="0">56</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(767.13 337.5)"><tspan x="0" y="0">material</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(767.13 337.5)"><tspan x="0" y="0">material</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(807 305.8)"><tspan x="0" y="0">57</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(807 305.8)"><tspan x="0" y="0">57</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(813.77 337.5)"><tspan x="0" y="0">section</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(813.77 337.5)"><tspan x="0" y="0">section</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(853 305.8)"><tspan x="0" y="0">58</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(853 305.8)"><tspan x="0" y="0">58</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(861.06 337.5)"><tspan x="0" y="0">knots</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(861.06 337.5)"><tspan x="0" y="0">knots</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(899 305.8)"><tspan x="0" y="0">59</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(899 305.8)"><tspan x="0" y="0">59</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(906.14 337.5)"><tspan x="0" y="0">friction</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(906.14 337.5)"><tspan x="0" y="0">friction</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(945 305.8)"><tspan x="0" y="0">60</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(945 305.8)"><tspan x="0" y="0">60</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(952.14 337.5)"><tspan x="0" y="0">gravity</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(952.14 337.5)"><tspan x="0" y="0">gravity</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(531 353.8)"><tspan x="0" y="0">61</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(531 353.8)"><tspan x="0" y="0">61</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(535.75 385.5)"><tspan x="0" y="0">point-load</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(535.75 385.5)"><tspan x="0" y="0">point-load</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(577 353.8)"><tspan x="0" y="0">62</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(577 353.8)"><tspan x="0" y="0">62</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(583.5 385.5)"><tspan x="0" y="0">support</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(583.5 385.5)"><tspan x="0" y="0">support</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(623 353.8)"><tspan x="0" y="0">63</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(623 353.8)"><tspan x="0" y="0">63</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(629.86 385.5)"><tspan x="0" y="0">ground</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(629.86 385.5)"><tspan x="0" y="0">ground</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(669 353.8)"><tspan x="0" y="0">64</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(669 353.8)"><tspan x="0" y="0">64</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(676.6 385.5)"><tspan x="0" y="0">solver</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(676.6 385.5)"><tspan x="0" y="0">solver</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(715 353.8)"><tspan x="0" y="0">65</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(715 353.8)"><tspan x="0" y="0">65</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(723.79 385.5)"><tspan x="0" y="0">zero</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(723.79 385.5)"><tspan x="0" y="0">zero</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(761 353.8)"><tspan x="0" y="0">66</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(761 353.8)"><tspan x="0" y="0">66</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(765.57 385.5)"><tspan x="0" y="0">pick-knots</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(765.57 385.5)"><tspan x="0" y="0">pick-knots</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(807 353.8)"><tspan x="0" y="0">67</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(807 353.8)"><tspan x="0" y="0">67</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(813.04 385.5)"><tspan x="0" y="0">diagram</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(813.04 385.5)"><tspan x="0" y="0">diagram</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(853 353.8)"><tspan x="0" y="0">68</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(853 353.8)"><tspan x="0" y="0">68</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(858.21 385.5)"><tspan x="0" y="0">colour-by</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(858.21 385.5)"><tspan x="0" y="0">colour-by</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st9" transform="translate(899 353.8)"><tspan x="0" y="0">69</tspan></text>
+            <g class="st46">
+              <text class="st9" transform="translate(899 353.8)"><tspan x="0" y="0">69</tspan></text>
+            </g>
           </g>
           <g class="st46">
-            <text class="st48" transform="translate(906.78 385.5)"><tspan x="0" y="0">probe</tspan></text>
+            <g class="st46">
+              <text class="st48" transform="translate(906.78 385.5)"><tspan x="0" y="0">probe</tspan></text>
+            </g>
           </g>
         </g>
         <path class="st4" d="M543,69.62l-8.99,5.19v10.38l8.99,5.19,8.99-5.19v-10.38l-8.99-5.19ZM549.36,75.29l-5.48,3.16v-6.34l5.48,3.17h0ZM542.1,72.11v6.33l-5.47-3.17,5.47-3.16ZM535.73,76.82l5.48,3.17-5.47,3.16v-6.33h-.01ZM536.63,84.69l5.48-3.16v6.34l-5.48-3.17h0ZM543.9,87.87v-6.33l5.47,3.17-5.47,3.16ZM550.26,83.17l-5.48-3.17,5.47-3.16v6.33h.01Z"/>
@@ -1443,9 +2015,9 @@
         <rect class="st61" x="581.13" y="82.49" width="18.8" height="2" transform="translate(37.37 306.45) rotate(-30)"/>
         <rect class="st61" x="583.26" y="70.6" width="2" height="18.8"/>
         <rect class="st61" x="592.05" y="70.59" width="2" height="18.8"/>
-        <rect class="st61" x="589.65" y="66.75" width="2" height="18.8" transform="translate(229.38 549.6) rotate(-60)"/>
-        <rect class="st61" x="585.71" y="74.26" width="2" height="18.8" transform="translate(220.91 549.94) rotate(-60)"/>
-        <rect class="st6" x="577.62" y="76.08" width="14.31" height="2" transform="translate(39.81 302.71) rotate(-30)"/>
+        <rect class="st61" x="589.65" y="66.76" width="2" height="18.8" transform="translate(229.37 549.6) rotate(-60)"/>
+        <rect class="st61" x="585.72" y="74.26" width="2" height="18.8" transform="translate(220.9 549.94) rotate(-60)"/>
+        <rect class="st6" x="577.62" y="76.08" width="14.31" height="2" transform="translate(39.81 302.72) rotate(-30)"/>
         <polygon class="st6" points="589.91 71.79 591.93 75.29 593.95 71.79 589.91 71.79"/>
         <circle class="st5" cx="584.43" cy="77.08" r="1.89"/>
         <polyline class="st4" points="627.7 83.07 630.11 87.2 625.29 87.2 627.7 83.07"/>
@@ -1467,7 +2039,7 @@
         <rect class="st6" x="763" y="74.77" width="20" height="2.4"/>
         <circle class="st5" cx="770.57" cy="75.98" r="3.09"/>
         <path class="st4" d="M811.2,71v16.8h16.8v2.4h-19.2v-19.2h2.4ZM812.56,83.25l4.73-5.91,3.93,2.95,4.79-6.97,1.98,1.36-6.21,9.03-4.07-3.05-3.27,4.09-1.87-1.5h-.01,0Z"/>
-        <rect class="st6" x="857.33" y="82.37" width="2.92" height=".89" rx=".43" ry=".43" transform="translate(192.97 631.52) rotate(-45)"/>
+        <rect class="st6" x="857.33" y="82.38" width="2.92" height=".89" rx=".43" ry=".43" transform="translate(192.97 631.51) rotate(-45)"/>
         <rect class="st6" x="862.01" y="82.87" width=".89" height="2.92" rx=".43" ry=".43"/>
         <rect class="st6" x="862" y="72.5" width=".89" height="2.92" rx=".43" ry=".43"/>
         <rect class="st6" x="858.33" y="74.03" width=".89" height="2.92" rx=".43" ry=".43" transform="translate(198.15 629.36) rotate(-45)"/>
@@ -1535,12 +2107,12 @@
         <line class="st19" x1="823.6" y1="218.04" x2="822.62" y2="219.15"/>
         <line class="st33" x1="822.13" y1="219.71" x2="821.85" y2="220.03"/>
         <line class="st33" x1="815.32" y1="227.54" x2="815.07" y2="227.89"/>
-        <line class="st39" x1="814.06" y1="229.29" x2="813.04" y2="230.69"/>
+        <line class="st37" x1="814.06" y1="229.29" x2="813.04" y2="230.69"/>
         <line class="st33" x1="812.54" y1="231.39" x2="812.29" y2="231.74"/>
         <line class="st33" x1="821.85" y1="227.04" x2="822.14" y2="227.35"/>
         <line class="st33" x1="823.07" y1="228.32" x2="823.36" y2="228.62"/>
         <polygon class="st4" points="822.12 225.86 820.05 223.78 822.12 221.71 820.44 220.03 818.36 222.1 816.29 220.03 814.61 221.71 816.68 223.78 814.61 225.86 816.29 227.54 818.36 225.47 820.44 227.54 822.12 225.86"/>
-        <polygon class="st41" points="824.39 229.73 810.92 233.49 813.21 218.27 826.68 214.51 824.39 229.73"/>
+        <polygon class="st39" points="824.39 229.73 810.92 233.49 813.21 218.27 826.68 214.51 824.39 229.73"/>
         <polygon class="st4" points="858.42 217.71 872.57 228.92 872.44 214.45 858.42 217.71"/>
         <polygon class="st4" points="871.58 229.86 857.43 218.65 857.56 233.12 871.58 229.86"/>
         <line class="st13" x1="871.01" y1="215.98" x2="870.74" y2="216.32"/>
@@ -1621,7 +2193,7 @@
         <polygon class="st6" points="857.01 271.74 864.6 267.76 872.19 271.74 864.6 275.71 857.01 271.74"/>
         <path class="st60" d="M864.6,268.16l6.82,3.57-6.82,3.57-6.82-3.57,6.82-3.57M864.6,267.36l-.33.17-6.82,3.57-1.2.63,1.2.63,6.82,3.57.33.17.33-.17,6.82-3.57,1.2-.63-1.2-.63-6.82-3.57-.33-.17h0Z"/>
         <path class="st23" d="M856.63,273.48c-.82-4.62,2.27-9.03,6.89-9.85,2.22-.39,4.51.11,6.36,1.41"/>
-        <path class="st43" d="M869.88,265.04c2.7,1.9,4.07,5.19,3.49,8.44"/>
+        <path class="st42" d="M869.88,265.04c2.7,1.9,4.07,5.19,3.49,8.44"/>
         <path class="st4" d="M900.8,272c0-2.82,1-5.22,2.99-7.21s4.4-2.99,7.21-2.99,5.22,1,7.21,2.99,2.99,4.4,2.99,7.21-1,5.22-2.99,7.21-4.4,2.99-7.21,2.99-5.22-1-7.21-2.99-2.99-4.4-2.99-7.21ZM903.2,272c0,2.15.76,3.99,2.29,5.51,1.52,1.52,3.36,2.28,5.51,2.28s3.99-.76,5.51-2.28,2.28-3.36,2.28-5.51-.76-3.99-2.28-5.51c-1.52-1.52-3.36-2.29-5.51-2.29s-3.99.76-5.51,2.29c-1.52,1.52-2.29,3.36-2.29,5.51ZM908.8,272c0-1.22.98-2.2,2.2-2.2.16,0,.31.02.46.05l3.69-3.7,1.7,1.7-3.7,3.69c.03.15.05.3.05.46,0,1.22-.98,2.2-2.2,2.2s-2.2-.98-2.2-2.2h0Z"/>
         <path class="st4" d="M947,272v-10h10l10,10-10,10-10-10ZM950.3,267.5c0,1.22.98,2.2,2.2,2.2s2.2-.98,2.2-2.2-.98-2.2-2.2-2.2-2.2.98-2.2,2.2Z"/>
         <path class="st4" d="M540.75,311h4.5v18h-4.5v-18ZM534,318h4.5v11h-4.5v-11ZM547.5,321h4.5v8h-4.5v-8Z"/>
@@ -1634,7 +2206,7 @@
         <rect class="st6" x="816" y="311" width="8" height="18"/>
         <polygon class="st4" points="809 310.05 813 310.05 813 311.95 811.95 311.95 811.95 328.05 813 328.05 813 329.95 809 329.95 809 328.05 810.05 328.05 810.05 311.95 809 311.95 809 310.05"/>
         <rect class="st6" x="863.81" y="308.86" width="2.4" height="22.36" transform="translate(191.86 950.54) rotate(-63.43)"/>
-        <rect class="st6" x="853.87" y="318.78" width="22.36" height="2.4" transform="translate(-51.77 420.72) rotate(-26.57)"/>
+        <rect class="st6" x="853.86" y="318.78" width="22.36" height="2.4" transform="translate(-51.76 420.72) rotate(-26.57)"/>
         <circle class="st0" cx="865" cy="320" r="4.22"/>
         <path class="st4" d="M902,314h11v9h-11v-9ZM900,324.8h22v2.4h-22v-2.4ZM915,317.3h2.5v-2.3l4.5,3.5-4.5,3.5v-2.3h-2.5v-2.4h0Z"/>
         <path class="st4" d="M955.52,311.26c-1.27-.07-2.47.7-2.88,1.9-.12.34-.26.68-.44,1.01-.59,1.11-1.44,1.98-2.43,2.6-1.11.69-1.61,2.05-1.24,3.3.5,1.71,1.67,3.22,3.36,4.12,2.62,1.4,5.74.92,7.83-.95.26-.24.5-1.17.5-1.17,0,0,.76-.32.98-.72,1.78-3.35.51-7.52-2.84-9.3-.91-.48-1.87-.74-2.83-.79h-.01,0Z"/>
@@ -1647,8 +2219,8 @@
         <polygon class="st4" points="645.43 367.07 642.84 367.07 639.1 367.07 624.43 367.07 624.43 369.08 626.44 369.08 624.4 372.59 626.13 373.61 628.77 369.08 631.47 369.08 629.42 372.59 631.15 373.61 633.79 369.08 636.49 369.08 634.44 372.59 636.17 373.61 638.81 369.08 639.1 369.08 641.57 369.08 639.47 372.58 641.19 373.62 642.64 371.2 642.64 371.2 643.91 369.08 645.43 369.08 645.43 367.07"/>
         <path class="st4" d="M675,362h2.3v-4h2.4v4h2.6v-4h2.4v4h2.3v2.3h4v2.4h-4v2.6h4v2.4h-4v2.3h-2.3v4h-2.4v-4h-2.6v4h-2.4v-4h-2.3v-2.3h-4v-2.4h4v-2.6h-4v-2.4h4v-2.3ZM679,366v4h4v-4h-4Z"/>
         <path class="st4" d="M716.8,368c0-2.82,1-5.22,2.99-7.21s4.4-2.99,7.21-2.99,5.22,1,7.21,2.99c1.99,1.99,2.99,4.4,2.99,7.21s-1,5.22-2.99,7.21-4.4,2.99-7.21,2.99-5.22-1-7.21-2.99c-1.99-1.99-2.99-4.4-2.99-7.21ZM719.2,368c0,1.74.5,3.28,1.5,4.61l10.91-10.91c-1.33-1-2.87-1.5-4.61-1.5-2.15,0-3.99.76-5.51,2.29-1.52,1.52-2.29,3.36-2.29,5.51ZM722.39,374.31c1.33,1,2.87,1.49,4.61,1.49,2.15,0,3.99-.76,5.51-2.28s2.28-3.36,2.28-5.51c0-1.74-.5-3.28-1.49-4.61l-10.91,10.91h0Z"/>
-        <rect class="st6" x="771.79" y="354.8" width="2.4" height="22.36" transform="translate(99.91 893.64) rotate(-63.43)"/>
-        <rect class="st6" x="761.87" y="364.73" width="22.36" height="2.4" transform="translate(-82.03 384.42) rotate(-26.57)"/>
+        <rect class="st6" x="771.79" y="354.81" width="2.4" height="22.36" transform="translate(99.9 893.64) rotate(-63.43)"/>
+        <rect class="st6" x="761.87" y="364.73" width="22.36" height="2.4" transform="translate(-82.03 384.43) rotate(-26.57)"/>
         <circle class="st0" cx="773" cy="365.95" r="4.22"/>
         <polygon class="st2" points="772.31 365.58 773.13 374.6 774.9 373.45 778.08 378.37 781.4 376.22 778.22 371.3 779.69 370.19 772.31 365.58"/>
         <rect class="st6" x="808" y="372.01" width="22" height="1.9"/>
@@ -1663,24 +2235,31 @@
         <path class="st4" d="M865,358c5,6,7.5,9.5,7.5,13,0,4.14-3.36,7.5-7.5,7.5s-7.5-3.36-7.5-7.5c0-3.5,2.5-7,7.5-13ZM862.3,371h-1.6c0,1.19.42,2.2,1.26,3.04s1.85,1.26,3.04,1.26v-1.6c-1.8,0-2.7-.9-2.7-2.7h0Z"/>
         <path class="st4" d="M905,365h4.6v-7.5h2.8v7.5h4.6v4h-12v-4h0ZM899.86,376.69c2.78-3.89,6.49-5.84,11.14-5.84s8.36,1.95,11.14,5.84l-2.28,1.63c-2.22-3.11-5.17-4.66-8.86-4.66s-6.64,1.55-8.86,4.66l-2.28-1.63Z"/>
       </g>
-      <rect class="st57" x="180.88" y="363.88" width="8.24" height="8.24"/>
-      <path class="st66" d="M458.64,371.07c-.17,1.67-.43,3.5-1.11,5.02-.25.57-.58,1.07-1,1.53-.93,1.01-2.43,1.29-3.65.65-.3-.16-.55-.44-.59-.77-.05-.46.37-.8.81-.79.33.6.88,1.01,1.55,1.06.56.04,1.06-.15,1.41-.58.69-.83.96-2.11,1.11-3.17.16-1.2.27-2.35.29-3.57l.08-4.51c-.59,0-1.15.02-1.72.16-.17-.61,1.34-.75,1.74-.76.05-1.22.16-2.39.4-3.56.28-1.33.84-2.56,2.02-3.33.83-.54,1.85-.72,2.8-.43.46.14.85.4,1.11.78s.32.92.04,1.31c-.3.43-.92.48-1.34.21.09-.26.17-.46.21-.69.06-.44-.17-.86-.58-1.02-.8-.31-1.7-.04-2.21.66-.28.38-.46.8-.59,1.26-.19.71-.32,1.43-.35,2.17l-.12,2.64,1.25.03c.46.01.89,0,1.35-.04.09.21.11.44-.05.63-.28.09-.59.12-.9.1l-1.66-.12c-.06,1.73-.14,3.4-.31,5.11v.02Z"/>
+      <path class="st66" d="M458.64,371.07c-.17,1.67-.43,3.5-1.11,5.02-.25.57-.58,1.07-1,1.53-.93,1.01-2.43,1.29-3.65.65-.3-.16-.55-.44-.59-.77-.05-.46.37-.8.81-.79.33.6.88,1.01,1.55,1.06.56.04,1.06-.15,1.41-.58.69-.83.96-2.11,1.11-3.17.16-1.2.27-2.35.29-3.57l.08-4.51c-.59,0-1.15.02-1.72.16-.17-.61,1.34-.75,1.74-.76.05-1.22.16-2.39.4-3.56.28-1.33.84-2.56,2.02-3.33.83-.54,1.85-.72,2.8-.43.46.14.85.4,1.11.78s.32.92.04,1.31c-.3.43-.92.48-1.34.21.09-.26.17-.46.21-.69.06-.44-.17-.86-.58-1.02-.8-.31-1.7-.04-2.21.66-.28.38-.46.8-.59,1.26-.19.71-.32,1.43-.35,2.17l-.12,2.64,1.25.03c.46.01.89,0,1.35-.04.09.21.11.44-.05.63-.28.09-.59.12-.9.1l-1.66-.12c-.06,1.73-.14,3.4-.31,5.11v.02h.01Z"/>
       <path class="st59" d="M468.17,378.41c-.57.07-1.07-.1-1.43-.53-.26-.32-.5-.67-.67-1.07l-.83-1.95c-.77,1.27-2.22,3.98-3.96,3.57-.37-.09-.68-.34-.74-.72s.1-.78.38-1.03c.73.24,1.39.37,2.06-.09.86-.59,1.47-1.65,1.98-2.56l-1.12-3.06c-.09-.24-.21-.46-.34-.67-.48-.73-1.34-.43-2.06-.32l-.09-.45c.76-.24,1.48-.48,2.25-.63.42-.08.81.05,1.06.39.19.29.33.58.45.91l.82,2.22c.66-1.19,1.28-2.48,2.37-3.26.45-.29.96-.41,1.46-.23.37.14.64.45.67.85.03.44-.17.85-.56,1.09-.39-.44-.98-.58-1.53-.34-.96.42-1.67,1.82-2.13,2.73.44,1.13.95,2.68,1.68,3.57.65.78,1.68.6,2.56.28l.13.37c-.72.48-1.52.82-2.41.93h0Z"/>
       <polygon class="st57" points="56.12 408.28 53.29 408.4 53.68 409.01 49.98 411.37 49.59 410.76 48.28 413.28 51.1 413.14 50.72 412.54 54.42 410.17 54.81 410.79 56.12 408.28"/>
       <polygon class="st57" points="45.72 418.17 42.89 418.29 43.28 418.9 39.58 421.26 39.19 420.65 37.88 423.17 40.71 423.03 40.32 422.43 44.02 420.06 44.41 420.68 45.72 418.17"/>
       <rect class="st24" x="81" y="402.19" width="24" height="24"/>
       <g class="st46">
-        <text class="st47" transform="translate(81 399.99)"><tspan x="0" y="0">72</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(81 399.99)"><tspan x="0" y="0">72</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(85 431.69)"><tspan x="0" y="0">move lone</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(85 431.69)"><tspan x="0" y="0">move lone</tspan></text>
+        </g>
       </g>
       <rect class="st24" x="128" y="402.19" width="24" height="24"/>
       <g class="st46">
-        <text class="st47" transform="translate(128 399.99)"><tspan x="0" y="0">73</tspan></text>
+        <g class="st46">
+          <text class="st47" transform="translate(128 399.99)"><tspan x="0" y="0">73</tspan></text>
+        </g>
       </g>
       <g class="st46">
-        <text class="st45" transform="translate(132 431.69)"><tspan x="0" y="0">pin</tspan></text>
+        <g class="st46">
+          <text class="st45" transform="translate(132 431.69)"><tspan x="0" y="0">pin</tspan></text>
+        </g>
       </g>
       <g>
         <path class="st57" d="M144.98,410.44c.3.86-.68,2.34-1.28,1.96l-4.78-2.98c-.42-.26.3-1.74,1.08-1.92.4-.09.92.08,1.37.32l1.82-2.4c-.26-.31-.53-.62-.62-.89-.16-.45.43-1.42.79-1.67.14-.11.64-.01.79.08l3.39,2.14c.51.33-.33,1.65-.75,1.85-.3.14-.85.01-1.29-.08l-1.33,2.65c.35.34.73.67.83.95h-.02Z"/>
@@ -1698,14 +2277,26 @@
       </g>
       <rect class="st24" x="945" y="356.25" width="24" height="24"/>
       <rect class="st24" x="531" y="402.19" width="24" height="24"/>
-      <text class="st9" transform="translate(531 399.99)"><tspan x="0" y="0">71</tspan></text>
-      <text class="st11" transform="translate(540.34 431.69)"><tspan x="0" y="0">glide</tspan></text>
+      <g class="st46">
+        <text class="st9" transform="translate(531 399.99)"><tspan x="0" y="0">71</tspan></text>
+      </g>
+      <g class="st46">
+        <text class="st11" transform="translate(540.34 431.69)"><tspan x="0" y="0">glide</tspan></text>
+      </g>
       <rect class="st24" x="669" y="402.18" width="24" height="24"/>
-      <text class="st9" transform="translate(669 399.98)"><tspan x="0" y="0">74</tspan></text>
-      <text class="st11" transform="translate(676.6 431.68)"><tspan x="0" y="0">freeze</tspan></text>
-      <text class="st9" transform="translate(945 353.8)"><tspan x="0" y="0">70</tspan></text>
-      <text class="st11" transform="translate(951.35 385.5)"><tspan x="0" y="0">formation</tspan></text>
-      <path class="st4" d="M594.6,414.02s-1.04,3.75-3.61,3.75c-2.09,0-3.95-2.24-3.95-2.24-1.53-1.89-3.39-1.95-4.94-.16l-3.09,2.95v5.34h19.22v-16.57s-1.45,1.07-3.62,6.93h-.01Z"/>
+      <g class="st46">
+        <text class="st9" transform="translate(669 399.98)"><tspan x="0" y="0">74</tspan></text>
+      </g>
+      <g class="st46">
+        <text class="st11" transform="translate(676.6 431.68)"><tspan x="0" y="0">freeze</tspan></text>
+      </g>
+      <g class="st46">
+        <text class="st9" transform="translate(945 353.8)"><tspan x="0" y="0">70</tspan></text>
+      </g>
+      <g class="st46">
+        <text class="st11" transform="translate(951.35 385.5)"><tspan x="0" y="0">formation</tspan></text>
+      </g>
+      <path class="st4" d="M594.6,414.02s-1.04,3.75-3.61,3.75c-2.09,0-3.95-2.24-3.95-2.24-1.53-1.89-3.39-1.95-4.94-.16l-3.09,2.95v5.34h19.22v-16.57s-1.45,1.07-3.62,6.93h-.01,0Z"/>
       <path class="st4" d="M633.31,421.12c0-.94.75-1.69,1.69-1.69s1.69.76,1.69,1.69-.75,1.69-1.69,1.69-1.69-.76-1.69-1.69ZM627.28,416.81c0-.94.76-1.69,1.69-1.69s1.69.75,1.69,1.69-.76,1.69-1.69,1.69-1.69-.76-1.69-1.69ZM639.66,415.51c0-.94.76-1.69,1.69-1.69s1.69.75,1.69,1.69-.75,1.69-1.69,1.69-1.69-.76-1.69-1.69ZM629.43,410.53c0-.94.76-1.69,1.69-1.69s1.69.75,1.69,1.69-.76,1.69-1.69,1.69-1.69-.75-1.69-1.69ZM633.31,415.12c0-.94.75-1.69,1.69-1.69s1.69.75,1.69,1.69-.75,1.69-1.69,1.69-1.69-.75-1.69-1.69Z"/>
       <circle class="st6" cx="535.75" cy="418.16" r="1.46"/>
       <circle class="st6" cx="540.93" cy="411.54" r="1.46"/>
@@ -1721,28 +2312,40 @@
       <circle class="st6" cx="545.51" cy="408.89" r="1.46"/>
       <polygon class="st4" points="681 403.97 671.81 410.66 675.32 421.47 686.69 421.47 690.19 410.66 681 403.97"/>
       <rect class="st24" x="715" y="402.18" width="24" height="24"/>
-      <text class="st9" transform="translate(715 399.98)"><tspan x="0" y="0">75</tspan></text>
-      <text class="st11" transform="translate(722.6 431.68)"><tspan x="0" y="0">unfreeze</tspan></text>
+      <g class="st46">
+        <text class="st9" transform="translate(715 399.98)"><tspan x="0" y="0">75</tspan></text>
+      </g>
+      <g class="st46">
+        <text class="st11" transform="translate(722.6 431.68)"><tspan x="0" y="0">unfreeze</tspan></text>
+      </g>
       <polygon class="st4" points="727 403.97 717.81 410.66 721.32 421.47 732.69 421.47 736.19 410.66 727 403.97"/>
-      <path class="st6" d="M954.64,371.07c-.17,1.67-.43,3.5-1.11,5.02-.25.57-.58,1.07-1,1.53-.93,1.01-2.43,1.29-3.65.65-.3-.16-.55-.44-.59-.77-.05-.46.37-.8.81-.79.33.6.88,1.01,1.55,1.06.56.04,1.06-.15,1.41-.58.69-.83.96-2.11,1.11-3.17.16-1.2.27-2.35.29-3.57l.08-4.51c-.59,0-1.15.02-1.72.16-.17-.61,1.34-.75,1.74-.76.05-1.22.16-2.39.4-3.56.28-1.33.84-2.56,2.02-3.33.83-.54,1.85-.72,2.8-.43.46.14.85.4,1.11.78s.32.92.04,1.31c-.3.43-.92.48-1.34.21.09-.26.17-.46.21-.69.06-.44-.17-.86-.58-1.02-.8-.31-1.7-.04-2.21.66-.28.38-.46.8-.59,1.26-.19.71-.32,1.43-.35,2.17l-.12,2.64,1.25.03c.46.01.89,0,1.35-.04.09.21.11.44-.05.63-.28.09-.59.12-.9.1l-1.66-.12c-.06,1.73-.14,3.4-.31,5.11v.02Z"/>
+      <path class="st6" d="M954.64,371.07c-.17,1.67-.43,3.5-1.11,5.02-.25.57-.58,1.07-1,1.53-.93,1.01-2.43,1.29-3.65.65-.3-.16-.55-.44-.59-.77-.05-.46.37-.8.81-.79.33.6.88,1.01,1.55,1.06.56.04,1.06-.15,1.41-.58.69-.83.96-2.11,1.11-3.17.16-1.2.27-2.35.29-3.57l.08-4.51c-.59,0-1.15.02-1.72.16-.17-.61,1.34-.75,1.74-.76.05-1.22.16-2.39.4-3.56.28-1.33.84-2.56,2.02-3.33.83-.54,1.85-.72,2.8-.43.46.14.85.4,1.11.78s.32.92.04,1.31c-.3.43-.92.48-1.34.21.09-.26.17-.46.21-.69.06-.44-.17-.86-.58-1.02-.8-.31-1.7-.04-2.21.66-.28.38-.46.8-.59,1.26-.19.71-.32,1.43-.35,2.17l-.12,2.64,1.25.03c.46.01.89,0,1.35-.04.09.21.11.44-.05.63-.28.09-.59.12-.9.1l-1.66-.12c-.06,1.73-.14,3.4-.31,5.11v.02h.01Z"/>
       <path class="st6" d="M964.17,378.41c-.57.07-1.07-.1-1.43-.53-.26-.32-.5-.67-.67-1.07l-.83-1.95c-.77,1.27-2.22,3.98-3.96,3.57-.37-.09-.68-.34-.74-.72s.1-.78.38-1.03c.73.24,1.39.37,2.06-.09.86-.59,1.47-1.65,1.98-2.56l-1.12-3.06c-.09-.24-.21-.46-.34-.67-.48-.73-1.34-.43-2.06-.32l-.09-.45c.76-.24,1.48-.48,2.25-.63.42-.08.81.05,1.06.39.19.29.33.58.45.91l.82,2.22c.66-1.19,1.28-2.48,2.37-3.26.45-.29.96-.41,1.46-.23.37.14.64.45.67.85.03.44-.17.85-.56,1.09-.39-.44-.98-.58-1.53-.34-.96.42-1.67,1.82-2.13,2.73.44,1.13.95,2.68,1.68,3.57.65.78,1.68.6,2.56.28l.13.37c-.72.48-1.52.82-2.41.93h0Z"/>
       <polygon class="st6" points="552.12 408.28 549.29 408.4 549.68 409.01 545.98 411.37 545.59 410.76 544.28 413.28 547.1 413.14 546.72 412.54 550.42 410.17 550.81 410.79 552.12 408.28"/>
       <polygon class="st6" points="541.72 418.17 538.89 418.29 539.28 418.9 535.58 421.26 535.19 420.65 533.88 423.17 536.71 423.03 536.32 422.43 540.02 420.06 540.41 420.68 541.72 418.17"/>
       <rect class="st24" x="577" y="402.19" width="24" height="24"/>
-      <text class="st9" transform="translate(577 399.99)"><tspan x="0" y="0">72</tspan></text>
-      <text class="st11" transform="translate(581 431.69)"><tspan x="0" y="0">move lone</tspan></text>
+      <g class="st46">
+        <text class="st9" transform="translate(577 399.99)"><tspan x="0" y="0">72</tspan></text>
+      </g>
+      <g class="st46">
+        <text class="st11" transform="translate(581 431.69)"><tspan x="0" y="0">move lone</tspan></text>
+      </g>
       <rect class="st24" x="624" y="402.19" width="24" height="24"/>
-      <text class="st9" transform="translate(624 399.99)"><tspan x="0" y="0">73</tspan></text>
-      <text class="st11" transform="translate(628 431.69)"><tspan x="0" y="0">pin</tspan></text>
+      <g class="st46">
+        <text class="st9" transform="translate(624 399.99)"><tspan x="0" y="0">73</tspan></text>
+      </g>
+      <g class="st46">
+        <text class="st11" transform="translate(628 431.69)"><tspan x="0" y="0">pin</tspan></text>
+      </g>
       <g>
-        <path class="st6" d="M640.98,410.44c.3.86-.68,2.34-1.28,1.96l-4.78-2.98c-.42-.26.3-1.74,1.08-1.92.4-.09.92.08,1.37.32l1.82-2.4c-.26-.31-.53-.62-.62-.89-.16-.45.43-1.42.79-1.67.14-.11.64-.01.79.08l3.39,2.14c.51.33-.33,1.65-.75,1.85-.3.14-.85.01-1.29-.08l-1.33,2.65c.35.34.73.67.83.95h-.02Z"/>
+        <path class="st6" d="M640.98,410.44c.3.86-.68,2.34-1.28,1.96l-4.78-2.98c-.42-.26.3-1.74,1.08-1.92.4-.09.92.08,1.37.32l1.82-2.4c-.26-.31-.53-.62-.62-.89-.16-.45.43-1.42.79-1.67.14-.11.64-.01.79.08l3.39,2.14c.51.33-.33,1.65-.75,1.85-.3.14-.85.01-1.29-.08l-1.33,2.65c.35.34.73.67.83.95h-.02,0Z"/>
         <path class="st6" d="M635.2,415.03c-.06.1-.48.21-.53.11s-.08-.37,0-.48l2.2-3.55.55.33-2.21,3.59h0Z"/>
       </g>
       <circle class="st6" cx="593.59" cy="411.41" r="1.84"/>
       <circle class="st6" cx="581.44" cy="413.43" r="1.84"/>
       <g>
         <path class="st4" d="M678.83,423.78v-7.76h1.35v-2.47c0-2.43,1.97-4.4,4.4-4.4s4.4,1.97,4.4,4.4v2.47h1.35v7.76h-11.5ZM687.34,416.02v-2.54c0-1.52-1.23-2.75-2.75-2.75s-2.75,1.23-2.75,2.75v2.54h5.5Z"/>
-        <path class="st57" d="M684.58,409.29c2.35,0,4.26,1.91,4.26,4.26v2.61h1.35v7.48h-11.22v-7.48h1.35v-2.61c0-2.35,1.91-4.26,4.26-4.26M681.69,416.16h5.79v-2.68c0-1.6-1.3-2.89-2.89-2.89s-2.89,1.3-2.89,2.89v2.68M684.58,409.01c-2.5,0-4.54,2.04-4.54,4.54v2.32h-1.35v8.05h11.79v-8.05h-1.35v-2.32c0-2.5-2.04-4.54-4.54-4.54h0ZM681.98,415.88v-2.4c0-1.44,1.17-2.61,2.61-2.61s2.61,1.17,2.61,2.61v2.4h-5.22Z"/>
+        <path class="st57" d="M684.58,409.29c2.35,0,4.26,1.91,4.26,4.26v2.61h1.35v7.48h-11.22v-7.48h1.35v-2.61c0-2.35,1.91-4.26,4.26-4.26M681.69,416.16h5.79v-2.68c0-1.6-1.3-2.89-2.89-2.89s-2.89,1.3-2.89,2.89v2.68M684.58,409.01c-2.5,0-4.54,2.04-4.54,4.54v2.32h-1.35v8.05h11.79v-8.05h-1.35v-2.32c0-2.5-2.04-4.54-4.54-4.54h-.01ZM681.98,415.88v-2.4c0-1.44,1.17-2.61,2.61-2.61s2.61,1.17,2.61,2.61v2.4h-5.22Z"/>
       </g>
       <g>
         <path class="st4" d="M724.83,423.78v-7.76h1.47v-3.17c0-1.52-1.23-2.75-2.75-2.75s-2.75,1.23-2.75,2.75v2.83h-1.65v-2.75c0-2.43,1.97-4.4,4.4-4.4s4.4,1.97,4.4,4.4v3.09h8.39v7.76h-11.51Z"/>

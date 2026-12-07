@@ -1,3 +1,4 @@
+import { WS } from '../ws.js';
 // The Display sidebar (the Joint FEA "display tools" idiom, beside the view, folds to a narrow tab, docks left or
 // right, widens by its inner edge): lath colouring (family, pure colour, over / under, pieces, lath group, strand, or a result layer with the
 // viewer's palettes, smooth along the laths or per segment, bands, delta, range), the member diagrams with their
@@ -102,7 +103,7 @@ export function initDisplay(ctx) {
     const lg = $('legend'), view = A.view, topo = A.topo, sc = A.scene;
     const css = (rgb) => toHex(view.dark ? rgb.map(v => 0.82 * v + 0.18) : rgb);
     let title = '', items = [];
-    if (sel === 'family' && topo) {
+    if (sel === 'family' && topo && !WS.noFamilyKey) {
       const n = new Map(); topo.strands.forEach(s => n.set(s.family, (n.get(s.family) || 0) + 1));
       title = 'lath families (strands)'; items = [...n.keys()].sort((a, b) => a - b).map(f => ({ c: css(familyColor(f)), t: `${f >= 0 ? f : '–'} · ${n.get(f)}` }));
     } else if (sel === 'group' && topo) {

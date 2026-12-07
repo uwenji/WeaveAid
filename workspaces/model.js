@@ -98,7 +98,15 @@ export default {
     }
     optionPanel(m, 'sec-surface', 'display', [rowOf(m, 'sel-zoo'), m.$('file-stl')?.closest('label'), m.$('btn-export'), m.root.querySelector('#sec-surface .row > .hint:only-child')?.parentElement]);
     arrange(m);
-    const io = m.$('import-opts'); if (io) io.open = true;                                             // the scale is in there
+    // Model option as in Assemble and Simulate (Ji, 6 Dec): top of the model, scale, size, the lattice edge a; the
+    // settings of the remesh are a fold of their own below them (they held the scale before)
+    const io = m.$('import-opts'), up = m.$('sel-imp-up');
+    if (io) {
+      const sh = [...io.children].find(c => c.classList.contains('subhead') && /scale/i.test(c.textContent)), move = [];
+      for (let c = sh; c; c = c.nextElementSibling) move.push(c);
+      io.before(...move); io.open = false;
+    }
+    if (up) { relabel(m.root.querySelector('label[for="sel-imp-up"]'), 'top of the model'); for (const o of up.options) o.textContent = (o.value[0] === '-' ? '−' : '+') + o.value.slice(1).toUpperCase(); const ord = ['+Z', '−Z', '+Y', '−Y', '+X', '−X']; [...up.options].sort((p, q) => ord.indexOf(p.textContent) - ord.indexOf(q.textContent)).forEach((o) => up.appendChild(o)); }   // the same order as in Assemble; moving an option keeps the one that is chosen
     const prog = m.$('import-prog'); if (prog) new MutationObserver(() => { if (!prog.hidden) m.panels?.open('option'); }).observe(prog, { attributes: true, attributeFilter: ['hidden'] });   // a mesh being remeshed: its progress is in that panel
     const ex = (await examples()).surfaces; if (!ex.length) return;                                    // no examples folder: the app reads its own list
     const list = URL.createObjectURL(new Blob([JSON.stringify(ex.map(({ url, preview, ...x }) => x))], { type: 'application/json' }));

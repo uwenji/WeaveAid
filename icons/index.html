@@ -7,9 +7,9 @@
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="icon" href="lattice.svg">
 <style>
-:root{ --canvas:#f6f6f5; --panel:#fbfbfa; --panel-2:#f0f0ee; --border:#dcdcd9; --fg:#212324; --dim:#70737a; --accent:#2973c7; --warn:#c26a1c; --ok:#2f8a4a; --wv-tone:#2973c7; --wv-icbg:var(--panel); --wv-sel:#2973c7;
+:root{ --canvas:#f6f6f5; --panel:#fbfbfa; --panel-2:#f0f0ee; --border:#dcdcd9; --fg:#212324; --dim:#70737a; --accent:#2973c7; --warn:#c26a1c; --ok:#2f8a4a; --wv-tone:#828282; --wv-icbg:var(--panel); --wv-sel:#2973c7;
   --ui:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono","SF Mono",Menlo,Consolas,monospace; color-scheme:light; }
-:root[data-theme="dark"]{ --canvas:#1d1f22; --panel:#26282c; --panel-2:#2e3135; --border:#3a3d42; --fg:#e4e5e3; --dim:#9a9ea6; --accent:#6aa6e8; --warn:#e3924a; --ok:#6cc083; --wv-tone:#6aa6e8; color-scheme:dark; }
+:root[data-theme="dark"]{ --canvas:#1d1f22; --panel:#26282c; --panel-2:#2e3135; --border:#3a3d42; --fg:#e4e5e3; --dim:#9a9ea6; --accent:#6aa6e8; --warn:#e3924a; --ok:#6cc083; --wv-tone:#939393; color-scheme:dark; }
 *{ box-sizing:border-box; }
 body{ margin:0; background:var(--canvas); color:var(--fg); font:14px/1.5 var(--ui); }
 main{ max-width:1180px; margin:0 auto; padding:28px 20px 60px; }
@@ -29,14 +29,14 @@ a{ color:var(--accent); }
 .card{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:10px 12px; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; }
 .card.missing{ border-color:var(--warn); }
 .sizes{ display:flex; align-items:flex-end; gap:8px; grid-row:span 3; padding:6px 8px; border-radius:6px; }
-.sel{ display:inline-flex; padding:5px; border-radius:6px; background:var(--wv-sel); color:#fff; --wv-tone:#fff; --wv-icbg:var(--wv-sel); margin-left:4px; }
+.sel{ display:inline-flex; padding:5px; border-radius:6px; background:var(--wv-sel); color:#fff; --wv-tone:rgba(255,255,255,.62); --wv-icbg:var(--wv-sel); margin-left:4px; }
 .wv-ic{ display:inline-block; flex:none; line-height:0; } .wv-ic svg{ display:block; width:100%; height:100%; overflow:visible; }
 .wv-ic.missing{ outline:1.5px dashed currentColor; outline-offset:-3px; border-radius:5px; }
 .tone{ display:inline-block; width:12px; height:12px; border-radius:3px; border:1px solid var(--border); vertical-align:-1px; margin-right:5px; }
 .card .n{ font-weight:600; } .card .no{ display:inline-block; min-width:1.6em; font-family:var(--mono); font-size:11.5px; color:var(--accent); } .card .f{ font-family:var(--mono); font-size:11.5px; color:var(--dim); overflow-wrap:anywhere; } .card .u{ font-size:12px; color:var(--dim); }
 .card .bad{ color:var(--warn); font-size:12px; grid-column:1 / -1; }
 .btn{ display:inline-flex; flex-direction:column; align-items:center; gap:3px; width:66px; padding:7px 2px 5px; border-radius:7px; font-size:11px; line-height:1.15; text-align:center; }
-.btn.on{ background:var(--wv-sel); color:#fff; --wv-tone:#fff; --wv-icbg:var(--wv-sel); }
+.btn.on{ background:var(--wv-sel); color:#fff; --wv-tone:rgba(255,255,255,.62); --wv-icbg:var(--wv-sel); }
 .demo{ display:flex; gap:6px; flex-wrap:wrap; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:10px; width:max-content; max-width:100%; }
 table{ border-collapse:collapse; margin:8px 0; } td, th{ text-align:left; padding:4px 14px 4px 0; border-bottom:1px solid var(--border); vertical-align:top; } th{ color:var(--dim); font-weight:500; font-size:12.5px; }
 </style>
@@ -57,9 +57,9 @@ table{ border-collapse:collapse; margin:8px 0; } td, th{ text-align:left; paddin
       <span class="dim">Keep the drawing inside the dashed 20 × 20 area.</span></div>
     <div class="rule"><b>Three tones, by the colour you draw in</b>
       <p><span class="tone" style="background:#000"></span><b style="display:inline">Black</b> is the ink: the text colour of the theme.</p>
-      <p><span class="tone" style="background:#606060"></span><b style="display:inline">Grey</b> (or any colour) is the second tone: blue in the app.</p>
+      <p><span class="tone" style="background:#606060"></span><b style="display:inline">Grey</b> (or any colour) is the second tone: a grey in the app, as drawn. No icon has blue in it (5 Dec).</p>
       <p><span class="tone" style="background:#fff"></span><b style="display:inline">White</b> is a cut: it takes the colour behind the icon.</p>
-      <span class="dim">On a selected button the ink and the second tone are both white, on blue. One file serves light, dark and selected.</span></div>
+      <span class="dim">On a selected button the ink is white and the second tone a lighter white, on blue. One file serves light, dark and selected.</span></div>
     <div class="rule"><b>Strokes and overlaps are fine</b>Nothing has to be flattened: a stroke stays a stroke, shapes may lie over each other, a white line on top separates two shapes. Later shapes cover earlier ones, as in the drawing program.
       <span class="dim">Left out when a file is read: bitmaps and text. Convert text to outlines, redraw a placed picture as shapes.</span></div>
     <div class="rule"><b>Same file name</b>The name is how the app finds the icon: <code>edge-a.svg</code>, <code>heal.svg</code> and so on, lower case with hyphens, as listed below. A missing file shows as a dashed square in the app and is marked on this page.</div>
@@ -67,7 +67,7 @@ table{ border-collapse:collapse; margin:8px 0; } td, th{ text-align:left; paddin
 
   <h2>As buttons</h2>
   <div class="demo" id="demo"></div>
-  <p class="dim">A tool is icon and label. A selected tool is filled blue, its icon all white.</p>
+  <p class="dim">A tool is icon and label. A selected tool is filled blue, its icon white.</p>
 
   <h2>All icons <span class="dim" id="count" style="font-weight:400;font-size:13px"></span></h2>
   <div class="bar">

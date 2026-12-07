@@ -17,7 +17,7 @@
    How a cell is found: the solid blue 24 × 24 frame of the sheet; its name is the label under it. Whatever is drawn with
    its middle inside the frame belongs to the icon, in the order of the sheet. Nothing is flattened: a stroke stays a
    stroke. Colours are kept as drawn; the app reads them as tones (shell/icons.js): black is the ink, a grey is the
-   second tone (blue in the app), white is a cut (the colour behind the icon).
+   second tone (a grey in the app, as drawn: no blue in an icon since 5 Dec), white is a cut (the colour behind the icon).
    Every icon has an index number ("no" in icons.json), given in the reading order of the sheet the first time the
    icon is seen; an icon keeps its number for good, a new one gets the next free number.
    Not carried over: text, and bitmaps. A cell with a placed picture (an <image>) is reported, and the file that is in
@@ -106,6 +106,7 @@ const BY_NO = { 34: 'post-edit', 43: 'joints', 72: 'lone' };
   }
   fs.writeFileSync(path.join(ICONS, 'icons.json'), JSON.stringify(list, null, 1) + '\n');
   console.log(`icons: ${out.frames.length} cells on the sheet, wrote ${wrote} files`);
+  console.log(`  icons/all.json: ${require('./bundle_icons.js').bundle(ICONS)} icons (what the app falls back on when one file does not load)`);
   for (const n of notes) console.log('  ' + n);
   if (out.stray.length) console.log('  drawn outside every cell (left out): ' + out.stray.join('; '));
 })();

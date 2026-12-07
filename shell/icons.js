@@ -4,7 +4,7 @@
 // button say which colour a tone gets on screen:
 //
 //     drawn black (or dark)      the ink       the text colour around the icon          (currentColor)
-//     drawn grey  (or a colour)  the tone      blue; white on a selected button         (--wv-tone)
+//     drawn grey  (or a colour)  the tone      a grey; lighter white on a selected button (--wv-tone)
 //     drawn white (or light)     a cut         the colour behind the icon               (--wv-icbg)
 //
 // So a file is replaced without touching code, and light, dark and "selected" need no second file. Strokes stay
@@ -52,8 +52,15 @@ function build(text) {
   svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('focusable', 'false');
   return new XMLSerializer().serializeToString(svg);
 }
+// An icon comes from its own file. A file that does not load (a download that failed, a content blocker that refuses a
+// file name: Ji saw two empty boxes on 6 Dec although both files were there) is asked for once more, and then taken
+// from icons/all.json, every icon in one file (tools/bundle_icons.js). Only what is in neither shows as an empty box.
+const text = (url) => fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)));
+const later = (ms) => new Promise(done => setTimeout(done, ms));
+let all = null;
+const fromAll = (name) => (all || (all = fetch(BASE + 'all.json').then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(o => (typeof o[name] === 'string' ? o[name] : Promise.reject(new Error('not in all.json'))));
 function load(name) {
-  if (!loading.has(name)) loading.set(name, fetch(BASE + name + '.svg').then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))).then(build).catch(() => null).then(s => {
+  if (!loading.has(name)) loading.set(name, text(BASE + name + '.svg').catch(() => later(300).then(() => text(BASE + name + '.svg'))).catch(() => fromAll(name)).then(build).catch(() => null).then(s => {
     if (!s) console.warn(`weave: icon "${name}" not found or not an SVG: icons/${name}.svg`);
     ready.set(name, s); return s;
   }));

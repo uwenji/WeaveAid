@@ -159,7 +159,8 @@ const pickedStarts = () => (S.rule === 'pick' ? S.picks.slice(0, S.weavers).filt
 /** what every plan of the lattice is made with: the weavers, the material, the picked starts, the lath's section */
 function planBase() {
   const w = S.w, K = Math.max(1, S.weavers | 0), picks = pickedStarts();
-  return { K, Lmax: maxLength(), k: S.overlap, hold: S.hold, picks: picks.length ? picks : null, seeds: picks.length ? seedsFromPicks(w, picks) : undefined, flip: S.flip, lath: { width: S.width * S.a, thickness: S.thickness * S.a } };
+  return { K, Lmax: maxLength(), k: S.overlap, hold: S.hold, picks: picks.length ? picks : null, seeds: picks.length ? seedsFromPicks(w, picks) : undefined, flip: S.flip, lath: { width: S.width * S.a, thickness: S.thickness * S.a },
+    pieces: S.given && S.given.w === w ? S.given.pieces : undefined };   // joints given from outside (the shared discretisation of the Weave app): planner.js · planWeave, opts.pieces
 }
 function replan(step = S.step, tick = null) {
   const w = S.w; if (!w) return;
@@ -1014,4 +1015,4 @@ function main() {
   const loop = () => { view.render(); WS.frame(loop); }; loop();
 }
 main();
-WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS };
+WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, planBase, runPlan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS };
