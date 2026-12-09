@@ -6,6 +6,7 @@ import { optionPanel, rowOf, OPTION, windowTest, sub, leaveOut, drop, tipOf, swi
 import { mount as mountDisc, mountStrands } from '../shell/disc-panel.js';
 import { assembleAdapter } from './disc-adapters.js';
 import { assembleShape } from './shape-adapters.js';
+import { remainLabels, barLines } from './assemble-lengths.js';
 
 const enc = new TextEncoder();
 const S = (m) => m.WS.app.S;
@@ -61,9 +62,14 @@ export default {
     // ---- the relaxed shape from Simulate (Ji, 7 Dec): a switch at the top of Display and a notice on the view. The plan,
     // the joints and the lengths are not touched: the view alone is drawn on the shape (workspaces/shape-adapters.js)
     const shape = m.shape = assembleShape(m); shape.mount(sec); m.syncs.push(() => shape.update());
+    // ---- lengths, said where they are asked for (Ji, 9 Dec; workspaces/assemble-lengths.js): the remaining length of the lath
+    // in hand as two labels on the view, with the tag "remain" among Display's layers, before "bounding box"; and in Check
+    // the line of a bar under its chart once the bar is clicked or tapped (nothing hovers on an iPad or an iPhone)
+    const remain = m.remain = remainLabels(m); remain.mount(); m.syncs.push(() => remain.update());
+    m.barLines = barLines(m);
   },
-  /** the cards carry the short name of the pattern */
-  ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); },
+  /** the cards carry the short name of the pattern; the labels of the remaining length follow the view from here on */
+  ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); m.remain?.start(); },
   // the rail as Ji drew it (5 Dec): no tool rows, the controls are in the panel; Marker is a group of its own
   groups: [
     { id: 'pattern', name: 'Pattern', icon: 'pattern', title: 'Pattern: the weave pattern on the lattice and its centre', sections: ['sec-pat'], bare: true, w: 252, tools: [] },
