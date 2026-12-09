@@ -230,7 +230,7 @@ export function initMonitor(ctx) {
       hv = best;
     }
     M.geom.stab = drawPlot(cv, { series, L: CHART_L, marks, crosshair: M.hover && M.hover.it != null && pts.length ? M.hover.it : null,
-      empty: S.length ? 'no finite eigenvalue' : 'no check yet — Check now (or tick after every run)' });
+      empty: S.length ? 'no finite eigenvalue' : 'no check yet' });
     if (hv != null && M.hover.src === 'stab') {
       const s = pts[hv];
       tipShow(M.hover.at, `check at iteration ${s.it}`, [{ value: fmtV(ys[hv], 3), label: 'λ / |λ₀|', color: s.neg ? cBad : cOk }, { value: s.lam.toExponential(3), label: 'λ softest mode', color: cssv('--dim') }, { value: String(s.neg), label: s.neg === 1 ? 'unstable mode' : 'unstable modes', color: s.neg ? cBad : cssv('--dim') }]);
@@ -256,7 +256,7 @@ export function initMonitor(ctx) {
     let marks = [];
     const h = M.hover && M.hover.src === 'probe' ? M.hover : null;
     if (h && h.pt) marks = [{ x: h.pt.x, y: h.pt.y, color: h.pt.color }];
-    M.geom.probe = drawPlot(cv, { series, L: CHART_L, xlabel: `crosshead travel [${sc.units.length}]`, marks, empty: 'no UTM curve or probe yet — 9 UTM test' });
+    M.geom.probe = drawPlot(cv, { series, L: CHART_L, xlabel: `crosshead travel [${sc.units.length}]`, marks, empty: 'no UTM curve or probe yet: set them in Test' });
     M.probeSeries = series;
     if (h && h.pt) tipShow(h.at, h.pt.name, [{ value: fmtV(h.pt.y), label: `force [${sc.units.force}]`, color: h.pt.color }, { value: fmtV(h.pt.x), label: `travel [${sc.units.length}]`, color: cssv('--dim') }]);
     const pr = ctx.probe();

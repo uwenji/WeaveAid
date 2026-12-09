@@ -128,6 +128,15 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <li>Code: <code>shared/discretisation.js</code> (the cutting rules, no DOM), <code>shared/disc-store.js</code> (the shared record), <code>shell/disc-panel.js</code> and <code>.css</code> (the panel and the two diagrams), <code>workspaces/disc-adapters.js</code> (what the panel knows of each app: it sets the app's own hidden fields and gives and takes the joints; Simulate's adapter loads Assemble's planner from <code>assemble/js/</code> when Assemble was not opened, so that folder has to stay beside <code>workspaces/</code>). Assemble's planner takes pieces from outside: that change is a commit for WeaveTogether, kept as <code>tools/patches/weavetogether-given-joints.patch</code>; the importer refuses an Assemble source without it and says what to run. Test: <code>node tools/test_disc_panel.cjs</code> with the app running, 60 checks in seven parts, about five minutes.</li>
   </ul>
 
+  <h3>The relaxed shape from Simulate, shown in Assemble</h3>
+  <p>Ji, 6 and 7 Dec: the shape the structure takes in Simulate can be seen in Assemble's view. It is shared beside the lattice and the joints. Assemble's plan, joints and lengths stay as they are; only the view is drawn on the relaxed shape.</p>
+  <ul>
+    <li><b>Simulate</b> shares the shape by itself when a run ends converged. For a state that has not converged, <b>Results</b> has "Share the shape now" at its end, with a line saying what Assemble has.</li>
+    <li><b>Assemble</b> shows a notice on the view when a shape is new: "Show relaxed shape" or "Keep designed shape" (later "Update" or "Keep current"). <b>Display</b> has the switch "shape" at its top, designed or relaxed, with how far the knots moved.</li>
+    <li><b>Limits:</b> the hexagonal weave only; one shape for all History steps (the finished weave, relaxed); the shape belongs to one lattice and one scene and is lost on reload; a new shared lattice drops it.</li>
+    <li>Code: <code>shared/shape-store.js</code> (the record), <code>workspaces/shape-adapters.js</code> (reading Simulate's state, finding Assemble's knots in it by position, the stand-in the view draws), eight lines in <code>workspaces/assemble.js</code> and <code>simulate.js</code>. Test: <code>node tools/test_shape.cjs</code> with the app running, 49 checks in three parts, about ten minutes.</li>
+  </ul>
+
   <h3>Model option, the same in the three workspaces</h3>
   <p>Ji, 6 Dec: Model option should be the same everywhere, and Simulate's units belong in it. The panel (File menu on the lattice chip) now has the same three lines in the same order in each workspace:</p>
   <table>
@@ -146,6 +155,16 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <li><b>The key "lath families (strands)"</b> is gone from Simulate's view. The colouring stays; the keys of the other colourings stay.</li>
     <li><b>Icons that fail to load.</b> An icon file is asked for twice; if it still does not come, the drawing is taken from <code>icons/all.json</code>, one file with all icons, written by <code>node tools/bundle_icons.js</code> (the sheet cutter runs it at its end). After changing an icon file by hand, run it once.</li>
     <li>Code: <code>workspaces/simulate.js</code> (<code>modelOption</code>, the overhang in <code>lattice.load</code>), <code>workspaces/model.js</code>, <code>shell/icons.js</code>, one patch in <code>tools/import_apps.py</code>.</li>
+  </ul>
+
+  <h3>Simulate says less</h3>
+  <p>Ji, 9 Dec: the hints and explanations in Simulate made it hard to use, beside Model and Assemble. The panels of its Setup groups now carry about half the words. No control is gone.</p>
+  <ul>
+    <li><b>Seven rules</b> decided every text: name once; one control per action; explain on demand (the ⓘ beside the label, about 45 words at most); a readout is a result (nothing to report, nothing shown); instruct in place (the hint on the view, an empty list); the project's words (knot, not crossing); say it once. They stand at the top of <code>workspaces/simulate-text.js</code>.</li>
+    <li><b>To change a text:</b> an ⓘ is in <code>TIPS</code> in <code>workspaces/simulate-text.js</code>, and so are the labels and what is hidden. A sentence the app writes while it runs (a readout, the hint on the view, a message, an empty chart) is in <code>WORDS</code> in <code>tools/import_apps.py</code>; run the importer after changing it. The look of the ⓘ and of the small headings is one block in <code>shell/workspace.css</code>.</li>
+    <li><b>The ⓘ in Simulate</b> opens when the pointer rests on it and closes when it leaves; a click or a tap keeps it open. Before, only the click worked: a hover between two elements of the same workspace never reached the app (<code>shell/ws.js</code>).</li>
+    <li><b>Not changed:</b> Joints and Results (the shared Discretisation panel), the play bar, the order of the controls.</li>
+    <li>The page with every panel before and after: <code>workspace-plan/simulate-text-tidy.html</code> in the WeaveAid folder.</li>
   </ul>
 
   <h2>New in the second round</h2>

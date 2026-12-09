@@ -20,7 +20,7 @@ export function selectorLabel(s) {
   if (s.type === 'strand') return `strand ${s.strand}`;
   if (s.type === 'knots') return `${(s.ids || []).length} frames`;
   if (s.type === 'region') return `region r=${s.radius} @ (${s.id})`;
-  return s.type;
+  return ({ all_start: 'strand starts', all_end: 'strand ends' })[s.type] || s.type;
 }
 export const fixLabel = (fix) => DOF_NAMES.map((n, i) => (fix[i] ? n : '·')).join('');
 

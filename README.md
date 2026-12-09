@@ -49,7 +49,7 @@ The laths are woven on the lattice and relaxed under load.
 - **Setup.** Weave (over and under at the knots), material and lath section, contact, loads (self-weight and point loads), anchors and ground, solver.
 - **Joints.** The same panel, lath length, overlap and joints as in Assemble. Joints placed here by a rule or by simulated annealing become the pieces Assemble weaves.
 - **Test.** A press test on a probe, and calibration of the model against measured load tests.
-- **Results.** The strands with their pieces and the moment at every joint, member diagrams and colours in the view, convergence and knot charts in the Monitor.
+- **Results.** The strands with their pieces and the moment at every joint, member diagrams and colours in the view, convergence and knot charts in the Monitor. The relaxed shape is shared with Assemble, which can draw its weave on it.
 - **Export.** Scene and results as JSON, a screenshot, and a Rhino .3dm file.
 
 How it works: "Theory", in the app's More menu.

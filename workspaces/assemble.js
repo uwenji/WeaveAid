@@ -5,6 +5,7 @@ import { examplesBase } from '../shared/examples.js';
 import { optionPanel, rowOf, OPTION, windowTest, sub, leaveOut, drop, tipOf, switchRow } from './common.js';
 import { mount as mountDisc, mountStrands } from '../shell/disc-panel.js';
 import { assembleAdapter } from './disc-adapters.js';
+import { assembleShape } from './shape-adapters.js';
 
 const enc = new TextEncoder();
 const S = (m) => m.WS.app.S;
@@ -57,6 +58,9 @@ export default {
     // Display: the lath side is a switch
     const ck = m.$('ck-flip'), rt = rowOf(m, 'sl-turn');
     if (ck && rt) { drop(ck.closest('.row')); rt.before(switchRow(m, 'flip the lath side', { title: ck.closest('label')?.title, get: () => ck.checked, set: () => ck.click() })); }
+    // ---- the relaxed shape from Simulate (Ji, 7 Dec): a switch at the top of Display and a notice on the view. The plan,
+    // the joints and the lengths are not touched: the view alone is drawn on the shape (workspaces/shape-adapters.js)
+    const shape = m.shape = assembleShape(m); shape.mount(sec); m.syncs.push(() => shape.update());
   },
   /** the cards carry the short name of the pattern */
   ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); },

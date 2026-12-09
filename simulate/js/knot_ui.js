@@ -39,7 +39,7 @@ function channels(A) {
     uy: { title: 'Displacement u_y', unit: () => u().length, get: (S, c) => S.channel(c, 'uy') },
     uz: { title: 'Displacement u_z', unit: () => u().length, get: (S, c) => S.channel(c, 'uz') },
     gap: { title: 'Gap (centre distance)', unit: () => u().length, get: (S, c) => S.channel(c, 'gap') },
-    sigma: { title: 'Lath stress σ at the crossing', unit: () => u().stressLabel, get: (S, c) => S.channel(c, 'sigma') },
+    sigma: { title: 'Lath stress σ at the knot', unit: () => u().stressLabel, get: (S, c) => S.channel(c, 'sigma') },
     util: { title: 'Embedment p / fc90', unit: () => '–', get: (S, c) => S.channel(c, 'util'), refs: () => [{ y: 1, label: 'crushing at 1' }] },
     pressure: { title: 'Contact pressure p', unit: () => u().stressLabel, get: (S, c) => S.channel(c, 'pressure') },
     rollO: { title: 'Section roll, over lath', unit: () => '°', get: (S, c) => S.channel(c, 'phi' + side(S, c, true)).map(v => v * DEG) },
@@ -51,7 +51,7 @@ function channels(A) {
     M_rot: { title: 'Scissor moment M_rot', unit: () => `${u().force}·${u().length}`, get: (S, c) => S.channel(c, 'M_rot'), needs: () => !!A.scene.contact.rot_friction, off: 'rotational friction' },
   };
 }
-const X_AXES = { it: 'iteration', probe: 'probe travel', disp: '|u| of the crossing', Fn: 'Fn (friction cone with Ft)', slip: 'slip' };
+const X_AXES = { it: 'iteration', probe: 'probe travel', disp: '|u| of the knot', Fn: 'Fn (friction cone with Ft)', slip: 'slip' };
 
 /** ctx: {A, $, qsa, status, cssv, store, hist(), mon, refreshOverlays, setPickBanner, probe()} */
 export function initKnots(ctx) {
@@ -79,18 +79,18 @@ export function initKnots(ctx) {
   function setPicking(on) {
     K.picking = on; $('btn-knotpick').classList.toggle('on', on);
     if (on) mon.openGroup('mon-knots');
-    ctx.setPickBanner(on ? `KNOTS — click crossings to follow them (up to ${MAX_KNOTS}), click again to remove · Esc leaves` : '');
+    ctx.setPickBanner(on ? `Follow: click knots, up to ${MAX_KNOTS}; click again to remove · Esc ends` : '');
   }
   const edgeIndex = () => { const st = A.model?.st; if (!st) return new Map(); if (K._ei && K._ei.st === st) return K._ei.map; const map = new Map(); st.knotEdges.forEach((e, c) => map.set(e, c)); K._ei = { st, map }; return map; };
   function toggleKnot(c) {
     const st = A.model.st, e = st.knotEdges[c], i = K.knots.findIndex(k => k.edge === e);
     if (i >= 0) { K.knots.splice(i, 1); changed(); return; }
-    if (K.knots.length >= MAX_KNOTS) { status(`up to ${MAX_KNOTS} crossings can be followed — remove one first`, 'warn'); return; }
+    if (K.knots.length >= MAX_KNOTS) { status(`up to ${MAX_KNOTS} knots can be followed: remove one first`, 'warn'); return; }
     const used = new Set(K.knots.map(k => k.slot)); let slot = 0; while (used.has(slot)) slot++;
     K.knots.push({ edge: e, c, slot }); changed();
   }
   function addFrames(frames) {
-    if (!frames.length) { status('select frames first (click laths next to crossings), or use Pick knots', 'warn'); return; }
+    if (!frames.length) { status('select first (click a lath beside a knot), or use Pick knots', 'warn'); return; }
     const ei = edgeIndex();
     for (const f of frames) { const e = A.topo.frameToKnot.get(fkey(f[0], f[1])); const c = ei.get(e); if (c !== undefined && !K.knots.some(k => k.edge === e)) toggleKnot(c); }
   }
@@ -117,12 +117,12 @@ export function initKnots(ctx) {
   function renderChips() {
     const el = $('knot-chips');
     $('sum-mon-knots').textContent = K.knots.length ? `${K.knots.length} followed` : '';
-    if (!K.knots.length) { const s = document.createElement('span'); s.className = 'empty'; s.textContent = 'No crossings followed — Pick knots, then click crossings in the view.'; el.replaceChildren(s); return; }
+    if (!K.knots.length) { const s = document.createElement('span'); s.className = 'empty'; s.textContent = 'no knots followed yet'; el.replaceChildren(s); return; }
     el.replaceChildren(...K.knots.map((k) => {
       const kn = A.topo.knots.get(k.edge), o = overFrame(kn), un = underFrame(kn);
-      const chip = document.createElement('span'); chip.className = 'kchip'; chip.title = `crossing ${k.edge}: over lath ${o[0]}, under lath ${un[0]}`;
+      const chip = document.createElement('span'); chip.className = 'kchip'; chip.title = `knot ${k.edge}: over lath ${o[0]}, under lath ${un[0]}`;
       const key = document.createElement('i'); key.className = 'key'; key.style.setProperty('--c', colorOf(k));
-      const b = document.createElement('button'); b.dataset.rm = String(k.edge); b.setAttribute('aria-label', `stop following crossing ${k.edge}`); b.textContent = '×';
+      const b = document.createElement('button'); b.dataset.rm = String(k.edge); b.setAttribute('aria-label', `stop following knot ${k.edge}`); b.textContent = '×';
       chip.append(key, document.createTextNode(`c${k.edge}`), b);
       return chip;
     }));
@@ -184,10 +184,10 @@ export function initKnots(ctx) {
     const refEl = fig.querySelector('.lgd.ref');
     const empty = (msg) => { K.geom[i] = drawPlot(cv, { series: [], L: CHART_L, empty: msg }); K.data[i] = []; refEl.replaceChildren(); };
     if (!chn || !A.scene) return empty('');
-    if (!A.model || !S || !S.length) return empty(A.model && !A.model.contact ? 'no crossings in this model' : 'no solve yet — Run or Step');
-    if (chn.needs && !chn.needs()) return empty(`not computed — switch on the ${chn.off} (4 Contact)`);
-    if (!K.knots.length) return empty('Pick knots, then click crossings in the view');
-    if (xk === 'probe' && !ctx.probe()) return empty('no probe — pick one in 9 UTM test');
+    if (!A.model || !S || !S.length) return empty(A.model && !A.model.contact ? 'no knots in this model' : 'no solve yet — Run or Step');
+    if (chn.needs && !chn.needs()) return empty(`not computed: switch on the ${chn.off} in Contact`);
+    if (!K.knots.length) return empty('pick knots to follow');
+    if (xk === 'probe' && !ctx.probe()) return empty('no probe: pick one in Test');
     const data = [];
     let xmin = Infinity, xmax = -Infinity;
     // against the iteration: the window of the solver charts (records inside it, one before for continuity)

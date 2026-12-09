@@ -21,6 +21,8 @@ reaches out of that box:
           only while the workspace is in front and see the real target; localStorage → a store of the combined app;
           location.hash / search / href → the workspace's own; the frame loop → one the shell can slow down.
           A few named edits per app follow (PATCHES below), and a last line hands the shell the functions it calls.
+  words   Simulate only: the sentences its modules write (readouts, hints, messages) in the words and the length the
+          combined app uses (WORDS below; what the page itself says is tidied in workspaces/simulate-text.js).
 
 The script stops with a message when a named edit no longer finds its text, so a change in an app cannot pass
 unnoticed.
@@ -134,6 +136,70 @@ PATCHES = {
         ('app.js', "select([f], ev.shiftKey);", "select([f], ev.shiftKey || ev.metaKey || ev.ctrlKey);", 1),
     ],
 }
+# ------------------------------------------------------------------------------------------------ the words of Simulate
+# What the modules of WeaveSim write while the app runs: readouts, the hint on the view, messages, empty charts. The
+# page itself is tidied when it is mounted (workspaces/simulate-text.js, which has the seven rules); these are the
+# sentences that are made in the modules. The number is the rule: 4 a readout is a result (nothing to report, nothing
+# shown), 5 an instruction stands where the action happens, 6 the project's words (knot, not crossing; a pointer names a
+# place of this app), 7 say it once. Same form as PATCHES.
+WORDS = [
+    # 5 · the three lines "select in the view: click a lath next to a crossing …" in Loads and in Anchors: gone; with a selection, its size
+    ('app.js', "`selection: ${n} frame(s) · last (${last[0]}, ${last[1]}) ${A.topo.isOver(last[0], last[1]) ? 'over' : 'under'}` : 'select in the view: click a lath next to a crossing (its own frame), shift-click adds / removes, Esc clears'",
+     "`${n} selected · last (${last[0]}, ${last[1]}) ${A.topo.isOver(last[0], last[1]) ? 'over' : 'under'}` : ''", 1),
+    # 5 · the empty selection of the lath groups says what to do next
+    ('app.js', "parts.join(' · ') || 'no laths or pieces selected'", "parts.join(' · ') || 'click laths in the view'", 1),
+    # 7, 4 · Weave: strands and knots are in the play bar; the line says what was flipped and what cannot alternate, or nothing
+    ('app.js', "$('ro-weave').textContent = `${t.nStrands} strands · ${t.nKnots} knots · ${t.familyCount} families\\nparity conflicts ${t.parityConflicts} · flips ${A.scene.weave.flip_knots.length}`;",
+     "{ const nf = A.scene.weave.flip_knots.length, nc = t.parityConflicts; $('ro-weave').innerHTML = [nf ? `${nf} flipped` : '', nc ? `<span class=\"warn\">${nc} parity conflict${nc === 1 ? '' : 's'}</span>` : ''].filter(Boolean).join(' · '); }", 1),
+    # 7 · Model option: the scale is the field above, the sites are on the lattice chip
+    ('app.js', "`${A.sceneName} · mesh ${A.meshName} (scale ${sc.mesh.scale}) · ${A.mesh.nV} vertices, ${A.mesh.nF} faces`", "`scene ${A.sceneName} · ${A.meshName}`", 1),
+    # 7 · the ground before the next run: Z and μ are the two fields beside it
+    ('app.js', "`ground at Z ${fmt(+fl.z, 4)} ${u.length} · μ ${fmt(+fl.mu, 3)} — acts from the next Run / Step`", "'acts from the next run'", 1),
+    # 5, 6 · the hint on the view while a tool is armed: what to click, how to end
+    ('app.js', "'FLIP — click a lath at a crossing to swap over / under (Esc leaves)'", "'Flip: click a lath at a knot · Esc ends'", 1),
+    ('app.js', "'PROBE — click the lath at the probe crossing (Esc leaves)'", "'Probe: click the lath the probe presses on · Esc ends'", 1),
+    ('app.js', "'LATHS — click laths to add / remove them, then Assign (3 Units & material) · Esc leaves'", "'Laths: click to add or remove, then Assign · Esc ends'", 1),
+    ('app.js', "'PIECES — click pieces between the joints to add / remove them, then Assign (3 Units & material) · Esc leaves'", "'Pieces: click to add or remove, then Assign · Esc ends'", 1),
+    ('knot_ui.js', "`KNOTS — click crossings to follow them (up to ${MAX_KNOTS}), click again to remove · Esc leaves`", "`Follow: click knots, up to ${MAX_KNOTS}; click again to remove · Esc ends`", 1),
+    ('calib_ui.js', "'TEST — click the lath at the probe crossing (Esc leaves)'", "'Test: click the lath the probe presses on · Esc ends'", 1),
+    # 6 · a message points to a place of this app
+    ('app.js', "'select laths or pieces first: Select laths… / Select pieces… and click them in the view'", "'select laths or pieces first: click them in the view'", 1),
+    ('app.js', "'no joints yet — run the discretisation first (Monitor › Discretisation › Run), then pick pieces'", "'no joints yet: set them in Joints, then pick pieces'", 1),
+    ('app.js', "status('select frames first', 'warn')", "status('select first: click a lath beside a knot', 'warn')", 2),
+    ('display_ui.js', "'no joints yet — Monitor › Discretisation › Run'", "'no joints yet: set them in Joints'", 1),
+    ('knot_ui.js', "'select frames first (click laths next to crossings), or use Pick knots'", "'select first (click a lath beside a knot), or use Pick knots'", 1),
+    ('knot_ui.js', "'no probe — pick one in 9 UTM test'", "'no probe: pick one in Test'", 1),
+    ('knot_ui.js', "`not computed — switch on the ${chn.off} (4 Contact)`", "`not computed: switch on the ${chn.off} in Contact`", 1),
+    ('monitor_ui.js', "'no UTM curve or probe yet — 9 UTM test'", "'no UTM curve or probe yet: set them in Test'", 1),
+    ('calib_ui.js', "'section 9: pick a probe (and load its csv) first'", "'pick a probe and open its csv in Test first'", 1),
+    ('calib_ui.js', 'title="the probe and UTM curve of section 9 as a new test">+ from 9 UTM<', 'title="the probe and the curve of the UTM test as a new test">+ from UTM test<', 1),
+    ('calib_ui.js', "`calibration example not reachable (${e.message}) — serve the WeaveSim folder with web/serve.py`", "`calibration example not reachable (${e.message})`", 1),
+    ('protocol_ui.js', "' (crossings locked)' : ''} — add the load, then Run; Results › delta measures from here`", "' (knots locked)' : ''} — add the load, then Run; delta in Display measures from here`", 1),
+    # 4, 5 · an empty chart or list: a few words, the button beside it is the instruction
+    ('knot_ui.js', "'No crossings followed — Pick knots, then click crossings in the view.'", "'no knots followed yet'", 1),
+    ('knot_ui.js', "empty('Pick knots, then click crossings in the view')", "empty('pick knots to follow')", 1),
+    ('monitor_ui.js', "'no check yet — Check now (or tick after every run)'", "'no check yet'", 1),
+    ('calib_ui.js', '>no calibration — open calib.json (+ scene, mesh, csv), the force example, or start from the current scene</div>', '>no calibration yet</div>', 1),
+    # 6 · knot, not crossing, in what the modules write; the names of the code in plain words
+    ('app.js', "html.push(`<b>crossing ${e}</b>", "html.push(`<b>knot ${e}</b>", 1),
+    ('app.js', "['lock', 'lock crossings', 'bool']", "['lock', 'lock knots', 'bool']", 1),
+    ('calib_ui.js', "['lock', 'lock crossings', 'bool']", "['lock', 'lock knots', 'bool']", 1),
+    ('calib_ui.js', '>+ test at a crossing…<', '>+ test at a knot…<', 1),
+    ('calib_ui.js', "add tests (a crossing + axis + UTM csv)", "add tests (a knot + axis + UTM csv)", 1),
+    ('knot_ui.js', "`up to ${MAX_KNOTS} crossings can be followed — remove one first`", "`up to ${MAX_KNOTS} knots can be followed: remove one first`", 1),
+    ('knot_ui.js', "'no crossings in this model'", "'no knots in this model'", 1),
+    ('knot_ui.js', "chip.title = `crossing ${k.edge}:", "chip.title = `knot ${k.edge}:", 1),
+    ('knot_ui.js', "`stop following crossing ${k.edge}`", "`stop following knot ${k.edge}`", 1),
+    ('knot_ui.js', "'Lath stress σ at the crossing'", "'Lath stress σ at the knot'", 1),
+    ('knot_ui.js', "disp: '|u| of the crossing'", "disp: '|u| of the knot'", 1),
+    ('display_ui.js', "title = 'at the nearest crossing'", "title = 'at the nearest knot'", 1),
+    ('display_ui.js', "theta: 'crossing angle θ'", "theta: 'knot angle θ'", 1),
+    ('diagrams.js', "crossings in contact`", "knots in contact`", 1),
+    ('protocol_ui.js', "status('no crossings to lock', 'warn')", "status('no knots to lock', 'warn')", 1),
+    ('protocol_ui.js', "'crossings locked at their sliding positions (fastened)' : 'crossings free to slide'", "'knots locked at their sliding positions (fastened)' : 'knots free to slide'", 1),
+    ('scene.js', "  return s.type;\n}\nexport const fixLabel", "  return ({ all_start: 'strand starts', all_end: 'strand ends' })[s.type] || s.type;\n}\nexport const fixLabel", 1),
+]
+PATCHES['simulate'] += WORDS
 # the last line of each app.js: what the shell (weave/workspaces/*.js) calls
 HOOKS = {
     'model': "WS.app = { S, view, api: S.api, openFile, exportLattice, setCarrier, setStatus, loadCarrierByName, setTheme, syncRun, unfreeze, freezeNow, setCentre, nearestCarrierVertex, selectLath, selectVertex, clearSelection, lockedHint };",

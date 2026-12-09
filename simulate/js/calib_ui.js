@@ -11,7 +11,7 @@ import { Scene } from './scene.js';
 const PARAM_ORDER = ['E', 'G', 'activation', 'stiffness', 'stiffness_twist', 'mu', 'strength', 'stick_strength', 'torsion_factor', 'slip_rate', 'rot_factor', 'fc90', 'H', 'E90', 'pad_stiffness'];
 const REPLAY_FIELDS = [['mode', 'mode', 'sel', ['force', 'displacement']], ['relax_iter', 'relax iterations', 'int'], ['step_iter', 'iterations / increment', 'int'], ['avg_iter', 'averaged over', 'int'],
   ['n_steps', 'increments / branch', 'int'], ['cycles', 'load cycles', 'int'], ['fit_cycles', 'fitted cycles (0-based)', 'list'], ['max_force', 'peak force (blank = curve)', 'num'], ['max_disp', 'travel cap (displacement)', 'num'],
-  ['lock', 'lock crossings', 'bool'], ['replicas', 'chaos replicas', 'int'], ['perturb', 'replica perturbation', 'num']];
+  ['lock', 'lock knots', 'bool'], ['replicas', 'chaos replicas', 'int'], ['perturb', 'replica perturbation', 'num']];
 const TEST_COLORS = ['--chart-1', '--chart-3', '--chart-4', '--chart-2'];
 
 export function initCalibration(ctx) {
@@ -26,11 +26,11 @@ export function initCalibration(ctx) {
       <button id="cal-example" class="btn" title="examples/calibration/force: 3 cable-pull tests + 1 validation on a dome, synthetic data">Force example</button>
       <button id="cal-new" class="btn" title="a calibration on the model in the view: add the tests below">From current scene</button>
     </div>
-    <div class="readout" id="cal-ro">no calibration — open calib.json (+ scene, mesh, csv), the force example, or start from the current scene</div>
+    <div class="readout" id="cal-ro">no calibration yet</div>
     <div id="cal-main" hidden>
       <h3>tests</h3>
       <table class="tbl" id="cal-tests"></table>
-      <div class="row buttons"><button id="cal-addtest" class="btn sm toggle">+ test at a crossing…</button><button id="cal-probe2test" class="btn sm" title="the probe and UTM curve of section 9 as a new test">+ from 9 UTM</button></div>
+      <div class="row buttons"><button id="cal-addtest" class="btn sm toggle">+ test at a knot…</button><button id="cal-probe2test" class="btn sm" title="the probe and the curve of the UTM test as a new test">+ from UTM test</button></div>
       <h3>parameters <span class="unit" id="cal-units"></span></h3>
       <table class="tbl" id="cal-params"></table>
       <details class="sub"><summary>replay protocol</summary><div class="grid2" id="cal-replay"></div>
@@ -94,7 +94,7 @@ export function initCalibration(ctx) {
       await open(calib, new FileResolver({ base }), 'examples/calibration/force/calib.json');
       const truth = await (await fetch(new URL('synthetic_truth.json', base))).json().catch(() => null);
       if (truth) { C.synthTruth = truth; log(`synthetic truth of the example: ${Object.entries(truth).map(([k, v]) => `${k}=${v}`).join('  ')}`); }
-    } catch (e) { status(`calibration example not reachable (${e.message}) — serve the WeaveSim folder with web/serve.py`, 'warn'); }
+    } catch (e) { status(`calibration example not reachable (${e.message})`, 'warn'); }
   }
   async function open(calib, resolver, label) {
     status('loading calibration …');
@@ -122,7 +122,7 @@ export function initCalibration(ctx) {
     };
     const cs = CalibrationSet.fromModel(sc, A.topo, { params, replay: { relax_iter: Math.max(2500, (c.ramp_iter | 0) + 1000), step_iter: 500, avg_iter: 150, n_steps: 4, cycles: 2, fit_cycles: [1] }, sceneFile: `${A.sceneName}.json` });
     setCalibration(cs, `${A.sceneName} (current scene)`);
-    status('calibration on the current scene: add tests (a crossing + axis + UTM csv), tick the parameters to fit');
+    status('calibration on the current scene: add tests (a knot + axis + UTM csv), tick the parameters to fit');
   }
 
   function setCalibration(cs, label) {
@@ -243,9 +243,9 @@ export function initCalibration(ctx) {
   $('cal-folder').onchange = (e) => { loadFromFiles([...e.target.files]).catch(err => status(err.message, 'warn')); e.target.value = ''; };
   $('cal-example').onclick = () => loadExample();
   $('cal-new').onclick = fromScene;
-  $('cal-addtest').onclick = () => { C.picking = !C.picking; $('cal-addtest').classList.toggle('on', C.picking); setPickBanner(C.picking ? 'TEST — click the lath at the probe crossing (Esc leaves)' : ''); };
+  $('cal-addtest').onclick = () => { C.picking = !C.picking; $('cal-addtest').classList.toggle('on', C.picking); setPickBanner(C.picking ? 'Test: click the lath the probe presses on · Esc ends' : ''); };
   $('cal-probe2test').onclick = () => {
-    const pr = A.scene?.utm?.probe && Array.isArray(A.scene.utm.probe.frame) ? A.scene.utm.probe : null; if (!pr || !C.cs) { status('section 9: pick a probe (and load its csv) first', 'warn'); return; }
+    const pr = A.scene?.utm?.probe && Array.isArray(A.scene.utm.probe.frame) ? A.scene.utm.probe : null; if (!pr || !C.cs) { status('pick a probe and open its csv in Test first', 'warn'); return; }
     const n = C.cs.tests.length + C.cs.validation.length + 1;
     C.cs.tests.push(new Test(new Probe(pr.frame, pr.axis || [0, 0, -1], `P${n}`), A.utm ? parseUTMCsv(A.utmText, C.cs.scene.units, { source: A.utmName }) : null, 1.0, A.utmName || ''));
     render(); refreshOverlays();

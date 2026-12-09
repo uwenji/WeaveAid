@@ -148,7 +148,7 @@ function contactForces(ctx, out) {
   }
   out.arrows = { from: Float32Array.from(from), vec: Float32Array.from(vec), color: LOAD };
   if (opts.labels) { const p = mid(ib), v = [0, 1, 2].map(q => n[3 * ib + q] * Fn[ib] * L); out.labels = [{ p: p.map((x, q) => x + 0.5 * v[q]), text: `${fmtG(Fn[ib], 4)} ${diagramUnit(ctx.units, 'Fn')}` }]; }
-  out.info = `contact normal forces  max ${fmtG(fmax, 4)} ${diagramUnit(ctx.units, 'Fn')}  ·  ${cnt} of ${Fn.length} crossings in contact`;
+  out.info = `contact normal forces  max ${fmtG(fmax, 4)} ${diagramUnit(ctx.units, 'Fn')}  ·  ${cnt} of ${Fn.length} knots in contact`;
 }
 
 function reactions(ctx, out) {

@@ -79,7 +79,7 @@ export function initProtocol(ctx) {
     ctx.stopRun();
     const u = A.scene.units.length, l = P.last, mv = moving(l);
     const how = ph ? `settled ${l.end - l.i0} it${l.conv ? ' (converged)' : ''}, drift ${fmt(l.drift, 3)} ${u}${mv ? ' — still moving: relax longer before loading' : ''}` : 'zeroed';
-    status(`${how} · reference at it ${i}${isLocked() ? ' (crossings locked)' : ''} — add the load, then Run; Results › delta measures from here`, mv ? 'warn' : '');
+    status(`${how} · reference at it ${i}${isLocked() ? ' (knots locked)' : ''} — add the load, then Run; delta in Display measures from here`, mv ? 'warn' : '');
     sync(); ctx.drawChart(); ctx.updateSummaries();
   }
 
@@ -115,9 +115,9 @@ export function initProtocol(ctx) {
 
   async function setLocked(on) {
     if (!A.model) return;
-    if (!contact()) { status('no crossings to lock', 'warn'); sync(); return; }
+    if (!contact()) { status('no knots to lock', 'warn'); sync(); return; }
     await ctx.exclusive(async () => { await ctx.syncFromGpu(); lockNow(on); });
-    status(on ? 'crossings locked at their sliding positions (fastened)' : 'crossings free to slide');
+    status(on ? 'knots locked at their sliding positions (fastened)' : 'knots free to slide');
     sync(); ctx.drawChart(); ctx.updateSummaries();
   }
 

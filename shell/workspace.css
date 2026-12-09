@@ -171,3 +171,23 @@ details.wv-solo{ border: 0 !important; } details.wv-solo > summary{ display: non
 .wv-mo .num.sm{ width: 64px; } .wv-mo .num.xs{ width: 56px; padding-left: 4px; padding-right: 2px; }
 .wv-mo .unit{ color: var(--dim); font-family: var(--font-ui); font-size: 11.5px; }
 .wv-mo + .readout{ margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+/* ---- Simulate: what its panels say (workspaces/simulate-text.js has the rules; Ji, 8 Dec) */
+/* the (i) as in Model and Assemble: a quiet ring beside the name of what it explains */
+:host([data-ws="simulate"]) .info{ display: inline-grid; place-items: center; flex: none; width: 15px; height: 15px; margin-left: 4px; padding: 0; border-radius: 50%; border: 1px solid var(--dim);
+  background: transparent; color: var(--dim); font: italic 600 10px/1 Georgia, "Times New Roman", serif; text-transform: none; letter-spacing: 0; cursor: help; vertical-align: 1px; }
+:host([data-ws="simulate"]) .info:hover, :host([data-ws="simulate"]) .info:focus-visible, :host([data-ws="simulate"]) .info.on{ color: var(--accent); border-color: var(--accent); }
+:host([data-ws="simulate"]) summary > .info, :host([data-ws="simulate"]) .row > label.check + .info, :host([data-ws="simulate"]) h3 > .info, :host([data-ws="simulate"]) .wv-sub > .info{ margin-left: 0; }
+:host([data-ws="simulate"]) .grid2 > label:has(.info){ overflow: visible; }
+/* 1 · the summary beside a section head speaks while the section is folded */
+:host([data-ws="simulate"]) details.sec[open] > summary .sum{ display: none; }
+/* 4 · nothing to report, no line */
+:host([data-ws="simulate"]) .readout:empty:not(.wv-disc *, #sec-results *), :host([data-ws="simulate"]) .hint:empty:not(.wv-disc *, #sec-results *){ display: none; }
+/* the small headings of a drawn group, as in Model and Assemble ("plan", "option"): quiet, not capitals */
+:host([data-ws="simulate"]) .wv-des #sections h3{ font-size: 11.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--dim); margin: 12px 0 4px; display: flex; align-items: center; gap: 4px; }
+:host([data-ws="simulate"]) .wv-des #sections .wv-sub{ display: flex; align-items: center; gap: 4px; }
+:host([data-ws="simulate"]) .wv-des #sec-calib{ margin-top: 6px; border-top: 1px solid var(--border) !important; }
+/* a label with its (i) keeps to one line */
+:host([data-ws="simulate"]) .wv-des #sections .row label.w{ width: 150px; flex-basis: 150px; }
+/* section constants: the numbers that follow from the fields, inside their fold */
+:host([data-ws="simulate"]) details.sub > #ro-section{ margin: 6px 0 2px; font-size: 11.5px; }

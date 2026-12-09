@@ -14,7 +14,7 @@ export const SEG_LAYERS = ['Mx', 'My', 'T', 'N'];
 export const KNOT_LAYERS = ['Fn', 'Ft', 'slip', 'state', 'gap', 'pressure', 'util', 'ctype', 'dent', 'M_rot', 'theta', 'lambda'];
 export const SIGNED = new Set(['Mx', 'My', 'T', 'N', 'Ft']);
 export const CATEGORICAL = { state: { hex: STATE_HEX, names: ['stick', 'slip'] }, ctype: { hex: CTYPE_HEX, names: ['FF', 'FE', 'EE'] } };
-export const LAYER_LABEL = { Mx: 'Mx flatwise moment', My: 'My edgewise moment', T: 'T torsion', N: 'N axial (+tension)', Fn: 'contact normal force', Ft: 'contact tangential force', slip: 'contact slip', state: 'stick / slip', gap: 'gap', pressure: 'contact pressure (nominal)', util: 'embedment utilisation', ctype: 'contact type', dent: 'seat depth', M_rot: 'scissor moment about n', theta: 'crossing angle θ', lambda: 'AL multiplier λ', disp: 'displacement |u|' };
+export const LAYER_LABEL = { Mx: 'Mx flatwise moment', My: 'My edgewise moment', T: 'T torsion', N: 'N axial (+tension)', Fn: 'contact normal force', Ft: 'contact tangential force', slip: 'contact slip', state: 'stick / slip', gap: 'gap', pressure: 'contact pressure (nominal)', util: 'embedment utilisation', ctype: 'contact type', dent: 'seat depth', M_rot: 'scissor moment about n', theta: 'knot angle θ', lambda: 'AL multiplier λ', disp: 'displacement |u|' };
 
 /** unit of a layer in the scene units */
 export function layerUnit(sel, u) {
@@ -63,7 +63,7 @@ export function initDisplay(ctx) {
       if (sel === 'plain') c.color = hex($('in-purecolour').value);
       if (sel === 'pieces') c.pieces = pieceIndex(A.scene, A.model.st);
       view.setColouring(c); weaveLegend(sel);
-      if (sel === 'pieces' && !hasJoints()) ctx.status('no joints yet — Monitor › Discretisation › Run');
+      if (sel === 'pieces' && !hasJoints()) ctx.status('no joints yet: set them in Joints');
       return;
     }
     if (!A.results) { view.setColouring({ mode: 'plain', color: [0.80, 0.80, 0.78] }); lg.hidden = true; $('ro-extremes').textContent = 'no results yet — Run or Step'; return; }
@@ -112,7 +112,7 @@ export function initDisplay(ctx) {
       title = np.size ? 'lath groups (strands + pieces)' : 'lath groups (strands)';
       const gs = [...new Set([...n.keys(), ...np.keys()])].sort((a, b) => a - b);
       items = gs.map(g => ({ c: css(GROUP_COLORS[(g - 1) % GROUP_COLORS.length]), t: `${(sc.group(g).name || 'group ' + g).trim()} · ${n.get(g) || 0}${np.get(g) ? ` + ${np.get(g)} piece${np.get(g) === 1 ? '' : 's'}` : ''}` }));
-    } else if (sel === 'overunder') { title = 'at the nearest crossing'; items = [{ c: css(OVER_COLOR), t: 'over' }, { c: css(UNDER_COLOR), t: 'under' }]; }
+    } else if (sel === 'overunder') { title = 'at the nearest knot'; items = [{ c: css(OVER_COLOR), t: 'over' }, { c: css(UNDER_COLOR), t: 'under' }]; }
     else if (sel === 'pieces' && hasJoints()) { title = 'pieces between the joints'; items = [{ c: css(PIECE_COLORS[0]), t: 'odd' }, { c: css(PIECE_COLORS[1]), t: 'even' }]; }
     if (!items.length) { lg.hidden = true; return; }
     lg.hidden = false; lg.classList.add('cat');

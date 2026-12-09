@@ -421,7 +421,7 @@ function select(frames, add = false) {
 }
 function updateSelectionReadouts() {
   const n = A.selection.length, last = A.selection[n - 1];
-  const txt = n ? `selection: ${n} frame(s) · last (${last[0]}, ${last[1]}) ${A.topo.isOver(last[0], last[1]) ? 'over' : 'under'}` : 'select in the view: click a lath next to a crossing (its own frame), shift-click adds / removes, Esc clears';
+  const txt = n ? `${n} selected · last (${last[0]}, ${last[1]}) ${A.topo.isOver(last[0], last[1]) ? 'over' : 'under'}` : '';
   qsa('.sel-readout').forEach(el => { el.textContent = txt; });
   $('btn-addload').textContent = `Add to selection (${n})`; $('btn-addanchor').textContent = `Add for selection (${n})`;
   updateAssignReadout(); updateZExtent();
@@ -467,7 +467,7 @@ function updateAssignReadout() {
   const parts = [];
   if (L.length) parts.push(`${L.length} lath${L.length === 1 ? '' : 's'}: ${L.slice(0, 12).join(', ')}${L.length > 12 ? ' …' : ''}`);
   if (Pc.length) parts.push(`${Pc.length} piece${Pc.length === 1 ? '' : 's'} (lath:piece): ${Pc.slice(0, 8).join(', ')}${Pc.length > 8 ? ' …' : ''}`);
-  $('ro-assign').textContent = parts.join(' · ') || 'no laths or pieces selected';
+  $('ro-assign').textContent = parts.join(' · ') || 'click laths in the view';
   $('btn-assign').textContent = `Assign ${n || ''} to group ${g}`.replace('  ', ' ');
   $('btn-assign').disabled = !n;
 }
@@ -565,9 +565,9 @@ function setMode(m) {
   }
   const banner = $('mode-banner');
   banner.hidden = A.mode === 'none';
-  banner.textContent = A.mode === 'flip' ? 'FLIP — click a lath at a crossing to swap over / under (Esc leaves)' : A.mode === 'probe' ? 'PROBE — click the lath at the probe crossing (Esc leaves)'
-    : A.mode === 'laths' ? 'LATHS — click laths to add / remove them, then Assign (3 Units & material) · Esc leaves'
-    : A.mode === 'pieces' ? 'PIECES — click pieces between the joints to add / remove them, then Assign (3 Units & material) · Esc leaves'
+  banner.textContent = A.mode === 'flip' ? 'Flip: click a lath at a knot · Esc ends' : A.mode === 'probe' ? 'Probe: click the lath the probe presses on · Esc ends'
+    : A.mode === 'laths' ? 'Laths: click to add or remove, then Assign · Esc ends'
+    : A.mode === 'pieces' ? 'Pieces: click to add or remove, then Assign · Esc ends'
     : A.mode === 'box' ? 'BOX — drag a rectangle around the crossings to select their frames (shift adds, alt removes; click picks one) · Esc leaves' : '';
   $('gl').classList.toggle('arm', A.mode !== 'none');
 }
@@ -592,7 +592,7 @@ function showTooltip(ev) {
     const overF = overFrame(kn), underF = underFrame(kn);
     const flags = `${kn.a[0] === kn.b[0] ? ' · self-crossing' : ''}${kn.isBoundary ? ' · boundary' : ''}${kn.flipped ? ' · flipped' : ''}${kn.conflict ? ' · <span class="warn">parity conflict</span>' : ''}`;
     if (html.length) html.push('<hr>');
-    html.push(`<b>crossing ${e}</b> · over ${overF[0]}${kn.a[0] === kn.b[0] ? ` (k ${overF[1]})` : ''} · under ${underF[0]}${kn.a[0] === kn.b[0] ? ` (k ${underF[1]})` : ''}${flags}`);
+    html.push(`<b>knot ${e}</b> · over ${overF[0]}${kn.a[0] === kn.b[0] ? ` (k ${overF[1]})` : ''} · under ${underF[0]}${kn.a[0] === kn.b[0] ? ` (k ${underF[1]})` : ''}${flags}`);
     const r = A.results;
     if (r && r.knot.Fn && r.knot.Fn.length) {
       html.push(`Fn <b>${fmt(r.knot.Fn[c], 3)}</b> ${u.force} · Ft <b>${fmt(r.knot.Ft[c], 3)}</b> ${u.force} · ${r.knot.state[c] ? '<span class="warn">slip</span>' : 'stick'}`);
@@ -670,7 +670,7 @@ function syncPanels() {
   $('sel-utmfu').value = sc.utm.units?.force || 'N'; $('sel-utmlu').value = sc.utm.units?.length || 'mm';
   updateSectionReadout(); updateContactReadout(); updateWeaveReadout(); updateUtmReadout(); renderLists(); updateSummaries(); buildReplayGrid(); updateAssignReadout();
   disc?.sync(); qsa('.u-len').forEach(e => { e.textContent = `[${sc.units.length}]`; });
-  $('ro-file').textContent = `${A.sceneName} · mesh ${A.meshName} (scale ${sc.mesh.scale}) · ${A.mesh.nV} vertices, ${A.mesh.nF} faces`;
+  $('ro-file').textContent = `scene ${A.sceneName} · ${A.meshName}`;
 }
 
 function updateSectionReadout() {
@@ -686,7 +686,7 @@ function updateContactReadout() {
   const kb = 4 * k.EIx / Math.max(L / Math.max(n, 1), 1e-9) ** 3;
   $('ro-contact').textContent = `lath transverse stiffness 4EIx/l̄³ ≈ ${fmt(kb, 3)} ${sc.units.force}/${sc.units.length} (strength 20–50× that)`;
 }
-function updateWeaveReadout() { const t = A.topo; if (!t) return; $('ro-weave').textContent = `${t.nStrands} strands · ${t.nKnots} knots · ${t.familyCount} families\nparity conflicts ${t.parityConflicts} · flips ${A.scene.weave.flip_knots.length}`; }
+function updateWeaveReadout() { const t = A.topo; if (!t) return; { const nf = A.scene.weave.flip_knots.length, nc = t.parityConflicts; $('ro-weave').innerHTML = [nf ? `${nf} flipped` : '', nc ? `<span class="warn">${nc} parity conflict${nc === 1 ? '' : 's'}</span>` : ''].filter(Boolean).join(' · '); } }
 function updateSummaries() {
   const sc = A.scene; if (!sc) return;
   $('sum-file').textContent = A.sceneName;
@@ -722,7 +722,7 @@ function updateFloorReadout() {
   if (!fl.enabled || fl.z == null) { el.hidden = true; el.textContent = ''; return; }
   el.hidden = false;
   const g = A.model?.floor, u = sc.units;
-  if (!g) { el.textContent = `ground at Z ${fmt(+fl.z, 4)} ${u.length} · μ ${fmt(+fl.mu, 3)} — acts from the next Run / Step`; return; }
+  if (!g) { el.textContent = 'acts from the next run'; return; }
   const s = g.summary(), An = A.model.anchors, free = An.fixedNodes.length === 0 && An.rotClamps.length === 0;
   const Lc = A.model.loads.const, W = [0, 0, 0]; for (let i = 0; i < Lc.length; i++) W[i % 3] += Lc[i];
   const v3 = (a) => `(${a.map(v => fmt(v, 4)).join(', ')})`;
@@ -786,7 +786,7 @@ function parseUtm() {
   updateUtmReadout(); drawUtmPlot();
 }
 
-const REPLAY_FIELDS = [['mode', 'mode', 'sel', ['force', 'displacement']], ['relax_iter', 'relax iterations', 'int'], ['step_iter', 'iterations / increment', 'int'], ['avg_iter', 'averaged over', 'int'], ['n_steps', 'increments / branch', 'int'], ['cycles', 'cycles (force)', 'int'], ['max_force', 'peak force (blank = curve)', 'num'], ['lock', 'lock crossings', 'bool']];
+const REPLAY_FIELDS = [['mode', 'mode', 'sel', ['force', 'displacement']], ['relax_iter', 'relax iterations', 'int'], ['step_iter', 'iterations / increment', 'int'], ['avg_iter', 'averaged over', 'int'], ['n_steps', 'increments / branch', 'int'], ['cycles', 'cycles (force)', 'int'], ['max_force', 'peak force (blank = curve)', 'num'], ['lock', 'lock knots', 'bool']];
 let replaySet = replaySettings({ relax_iter: 2500, step_iter: 500, avg_iter: 150, n_steps: 4, cycles: 2 });
 function buildReplayGrid() {
   const g = $('grid-replay');
@@ -1052,7 +1052,7 @@ function bindPanels() {
   $('tx-grpname').onchange = (e) => { const g = +$('sel-group').value; if (g >= 2) { A.scene.group(g).name = e.target.value; syncPanels(); } };
   $('btn-assign').onclick = () => {
     const g = +$('sel-group').value, strands = lathsToAssign(), pieces = piecesToAssign();
-    if (!strands.length && !pieces.length) { status('select laths or pieces first: Select laths… / Select pieces… and click them in the view', 'warn'); return; }
+    if (!strands.length && !pieces.length) { status('select laths or pieces first: click them in the view', 'warn'); return; }
     A.scene.assignStrands(strands, g); A.scene.assignPieces(pieces, g); A.lathSel = new Set(); A.pieceSel = new Set(); A.selection = [];
     // whole laths change the knot pre-offsets (their height) → the topology; pieces only the model (sections at the crossings, stiffness)
     if (strands.length) rebuildTopology({ keepCamera: true }); else resetModel({ keepCamera: true });
@@ -1062,7 +1062,7 @@ function bindPanels() {
   };
   $('btn-lathmode').onclick = () => setMode('laths');
   $('btn-piecemode').onclick = () => {
-    if (A.mode !== 'pieces' && !display.hasJoints()) { status('no joints yet — run the discretisation first (Monitor › Discretisation › Run), then pick pieces', 'warn'); return; }
+    if (A.mode !== 'pieces' && !display.hasJoints()) { status('no joints yet: set them in Joints, then pick pieces', 'warn'); return; }
     setMode('pieces');
   };
   $('btn-selgroup').onclick = () => {
@@ -1098,7 +1098,7 @@ function bindPanels() {
   ['ck-grav', 'nb-gx', 'nb-gy', 'nb-gz', 'ck-udl', 'nb-qx', 'nb-qy', 'nb-qz', 'sel-udlper'].forEach(id => $(id).addEventListener('change', loadEdit));
   $('sel-loaddir').onchange = (e) => { $('load-vec').hidden = e.target.value !== 'world'; $('sel-loadaxis').hidden = e.target.value === 'world'; };
   $('btn-addload').onclick = () => {
-    if (!A.selection.length) { status('select frames first', 'warn'); return; }
+    if (!A.selection.length) { status('select first: click a lath beside a knot', 'warn'); return; }
     const mag = +$('nb-lmag').value; let n = 0;
     for (const f of A.selection) {
       if ($('sel-loaddir').value === 'world') {
@@ -1138,7 +1138,7 @@ function bindPanels() {
   $('btn-pin').onclick = () => qsa('#fix-dofs input[data-dof]').forEach(c => { c.checked = +c.dataset.dof < 3; });
   $('btn-fixed').onclick = () => qsa('#fix-dofs input[data-dof]').forEach(c => { c.checked = true; });
   $('btn-addanchor').onclick = () => {
-    if (!A.selection.length) { status('select frames first', 'warn'); return; }
+    if (!A.selection.length) { status('select first: click a lath beside a knot', 'warn'); return; }
     const sel = A.selection.length === 1 ? { type: 'frame', id: [...A.selection[0]] } : { type: 'knots', ids: A.selection.map(f => [...f]) };
     A.scene.addAnchor(sel, fixMask()); refreshOverlays(); onSceneEdited(); status(`anchor added: ${A.selection.length} frame(s)`);
   };

@@ -29,6 +29,11 @@ const real = (e) => {
   return new Proxy(e, { get(t, k) { if (k === 'target' || k === 'srcElement') return path[0]; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
 };
 const ALWAYS = new Set(['resize', 'pageshow', 'pagehide', 'beforeunload']);      // not tied to the workspace in front
+/** events that name a second element (where the pointer or the focus came from, or went to): when both elements are
+ *  inside the same shadow root the browser never lets the event out of it, so a listener on document misses it. An
+ *  app that asks for one of these on document is given its own root instead (Simulate's info marks: shown on hover,
+ *  gone when the pointer leaves) */
+const INSIDE = new Set(['pointerover', 'pointerout', 'mouseover', 'mouseout', 'focusin', 'focusout']);
 
 function make(name) {
   const inPage = typeof document !== 'undefined', waiting = new Set();
@@ -78,6 +83,7 @@ function make(name) {
   };
   function listen(target, type, fn, opts) {
     if (type === 'hashchange') { ws.hashListeners.push(fn); return; }
+    if (target === document && INSIDE.has(type) && ws.root) target = ws.root;
     target.addEventListener(type, (e) => { if (ws.active || ALWAYS.has(type)) fn.call(target, real(e)); }, opts);
   }
   return ws;

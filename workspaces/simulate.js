@@ -4,6 +4,8 @@ import { safeName } from '../shared/lattice.js';
 import { optionPanel, rowOf, OPTION, drop } from './common.js';
 import { mount as mountDisc, mountStrands, mountJointMoments } from '../shell/disc-panel.js';
 import { simulateAdapter } from './disc-adapters.js';
+import { simulateShape } from './shape-adapters.js';
+import { tidy, tidyReady } from './simulate-text.js';
 
 const A = (m) => m.WS.app.A;
 const ids = new WeakMap(); let nId = 0;
@@ -73,6 +75,7 @@ export default {
   prepare(m) {
     optionPanel(m, 'sec-file', 'monitor', [rowOf(m, 'sel-example'), rowOf(m, 'file-scene')]); const b = m.$('btn-boxmode'); if (b) b.hidden = true;   // a drag is the window now (select below)
     modelOption(m);
+    m.shape = simulateShape(m);                                       // the relaxed shape: shared with Assemble when a run has converged (Ji, 7 Dec)
     m.WS.noFamilyKey = true;                                          // no key "lath families (strands)" on the view (Ji, 6 Dec); the keys of the other colourings stay
     // ---- Discretisation, shared with Assemble (Ji, 5 Dec): the unified panel stands in place of the section's own fields,
     // and of the Discretisation group of the Monitor (its charts are given up; Run, Step and Clear joints are in the
@@ -91,7 +94,10 @@ export default {
       secs.append(sec);
       const [h1, h2] = sec.querySelectorAll('.body > div'), map = mountStrands(h1, ad), list = mountJointMoments(h2, ad);
       m.syncs.push(() => { map.update(); list.update(); });
+      // … and what Assemble has of the relaxed shape, with "Share the shape now" for a state that has not converged
+      const h3 = document.createElement('div'); sec.querySelector('.body').append(h3); m.shape.mount(h3); m.syncs.push(() => m.shape.update());
     }
+    tidy(m);                                                          // what the panels say, and where (Ji, 9 Dec): workspaces/simulate-text.js
     // the play bar as Ji drew it (5 Dec): run, step, reset, how far the solve is of its iterations, then Zero and Step
     // with their numbers. These were the two rows on top of the Monitor: the controls are the app's own, moved here.
     const mx = m.$('nb-maxit'), zb = m.$('btn-zero'), zn = m.$('nb-zero-steps'), sn = m.$('nb-step'); if (!mx || !zb || !zn || !sn) return;
@@ -102,6 +108,7 @@ export default {
     const it = G[0].firstElementChild, out = it.nextElementSibling;
     m.syncs.push(() => { const a = A(m), n = a.model ? a.model.st.iteration | 0 : 0, max = Math.max(1, +mx.value || 1, n); if (+it.max !== max) it.max = max; if (+it.value !== n) it.value = n; const t = String(n); if (out.textContent !== t) out.textContent = t; });
   },
+  ready(m) { tidyReady(m); },
   file: {
     open: [{ label: 'Open a scene or a lattice…', sub: 'a scene (.json) with its lattice (.stl, .obj), or a lattice alone', click: 'file-scene' }],
     exports: [
@@ -113,32 +120,32 @@ export default {
     option: 'what the scene holds, options of the Rhino export',
   },
   groups: [
-    { id: 'weave', name: 'Weave', icon: 'knots', title: 'Weave: the laths on the lattice, over and under at the knots', sections: ['sec-weave'], tools: [
+    { id: 'weave', name: 'Weave', icon: 'knots', title: 'Weave: the laths on the lattice, over and under at the knots', sections: ['sec-weave'], bare: true, tools: [
       { icon: 're-seed', label: 'Regenerate', click: 'btn-regen' },
       { icon: 'flip', label: 'Flip knots', click: 'btn-flipmode', arm: true, title: 'click knots on the model to swap over and under' },
     ] },
-    { id: 'material', name: 'Material', icon: 'material', title: 'Material and the section of a lath', sections: ['sec-material'], tools: [
+    { id: 'material', name: 'Material', icon: 'material', title: 'Material and the section of a lath', sections: ['sec-material'], bare: true, tools: [
       { icon: 'material', label: 'Material', focus: 'nb-E' },
       { icon: 'section', label: 'Section', focus: 'nb-w', title: 'width and thickness of a lath' },
     ] },
-    { id: 'contact', name: 'Contact', icon: 'friction', title: 'Contact at the knots: friction, strength', sections: ['sec-contact'], tools: [
+    { id: 'contact', name: 'Contact', icon: 'friction', title: 'Contact at the knots: friction, strength', sections: ['sec-contact'], bare: true, tools: [
       { icon: 'friction', label: 'Friction', focus: 'sl-mu' },
       { icon: 'knots', label: 'Knots', focus: 'nb-str', title: 'the strength of the contact at a knot' },
     ] },
-    { id: 'loads', name: 'Loads', icon: 'gravity', title: 'Loads: self-weight, distributed and point loads', sections: ['sec-loads'], tools: [
+    { id: 'loads', name: 'Loads', icon: 'gravity', title: 'Loads: self-weight, distributed and point loads', sections: ['sec-loads'], bare: true, tools: [
       { icon: 'gravity', label: 'Gravity', click: 'ck-grav', on: checked('ck-grav') },
       { icon: 'point-load', label: 'Point load', focus: 'nb-lmag' },
     ] },
-    { id: 'anchors', name: 'Anchors', icon: 'support', title: 'Anchors: supports, the ground', sections: ['sec-anchors'], tools: [
+    { id: 'anchors', name: 'Anchors', icon: 'support', title: 'Anchors: supports, the ground', sections: ['sec-anchors'], bare: true, tools: [
       { icon: 'support', label: 'Add support', click: 'btn-addanchor', title: 'an anchor for the selection' },
       { icon: 'ground', label: 'Ground', click: 'ck-floor', on: checked('ck-floor') },
     ] },
-    { id: 'solver', name: 'Solver', icon: 'solver', title: 'Solver: backend, tolerance, damping', sections: ['sec-solve'], tools: [
+    { id: 'solver', name: 'Solver', icon: 'solver', title: 'Solver: backend, tolerance, damping', sections: ['sec-solve'], bare: true, tools: [
       { icon: 'solver', label: 'Solver', focus: 'nb-tol' },
       { icon: 'zero', label: 'Zero', click: 'btn-zero', title: 'the current state becomes the reference' },
     ] },
     { id: 'joints', name: 'Joints', icon: 'joints', title: 'Discretisation: the lath length, the overlap, where the joints go', sections: ['sec-disc'], bare: true, w: 330, tools: [] },
-    { id: 'test', name: 'Test', icon: 'probe', title: 'Test: a UTM test on a probe, calibration against measured tests', sections: ['sec-utm', 'sec-calib'], tools: [] },   // no tool row (Ji, 5 Dec): Pick probe is in the section
+    { id: 'test', name: 'Test', icon: 'probe', title: 'Test: a UTM test on a probe, calibration against measured tests', sections: ['sec-utm', 'sec-calib'], bare: true, tools: [] },   // no tool row (Ji, 5 Dec): Pick probe is in the section
     { id: 'results', name: 'Results', icon: 'diagram', title: 'Results: the strands with their pieces, the joints with their moment', sections: ['sec-results'], bare: true, w: 340, tools: [
       { icon: 'diagram', label: 'Diagram', panel: 'display', focus: 'diag-chips' },
     ] },
@@ -238,7 +245,7 @@ export default {
       sc.name = name;
       app.setScene(sc, lat.bytes, lat.fileName);
       const sel = m.$('sel-example'); if (sel) sel.value = '';
-      app.status(`lattice ${lat.name} from ${lat.source ? lat.source[0].toUpperCase() + lat.source.slice(1) : 'a file'}: the scene's settings kept, anchors at the strand ends`);
+      app.status(`lattice ${lat.name} from ${lat.source ? lat.source[0].toUpperCase() + lat.source.slice(1) : 'a file'} · settings kept · supports at the strand ends`);
       if (opts.fit) return `Simulate shows the lattice scaled so that its edge a is ${+(5 * sc.section.width).toPrecision(3)} ${sc.units.length}, five lath widths. The shared lattice keeps its size: set the real one in Model or Assemble.`;
       return '';
     },
