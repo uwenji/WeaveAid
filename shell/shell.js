@@ -19,6 +19,8 @@ import { examples, KINDS } from '../shared/examples.js';
 import { Panels } from './panels.js';
 import { attach as attachSelect, initSelect, NAV, navMode, gestures } from './select.js';
 import { store } from '../shared/store.js';
+import { discStore } from '../shared/disc-store.js';
+import { landing } from '../shared/landing.js';
 import model from '../workspaces/model.js';
 import assemble from '../workspaces/assemble.js';
 import simulate from '../workspaces/simulate.js';
@@ -244,6 +246,10 @@ async function mount(id) {
   m.toolset = (tools, cls = '') => { const e = document.createElement('div'); e.className = 'wv-tools wv-d ' + cls; e.tools = tools; m.toolsets.push(e); return e; };
   m.popup = (anchor, items) => openPop(m, anchor, items);
   for (const h of root.querySelectorAll('details.sec > summary h2')) h.textContent = h.textContent.replace(/^\d+\s+/, '');   // "2 Density" → "Density": the rail gives the order
+  // the landing preset (examples/landing.json, shared/landing.js): read before the app starts, so that it starts on the
+  // preset's file; the discretisation of the preset is shared once, before the first panel shows it
+  m.landing = await landing();
+  if (!landed) { landed = true; const d = m.landing && m.landing.discretisation; if (d && !bootSub) safe(() => discStore.set(d, null)); }
   try { await def.prepare?.(m); } catch (e) { console.error(e); }
   const pdefs = {}; for (const [pid, p] of Object.entries(def.panels)) { const pel = m.$(p.el); if (pel) pdefs[pid] = { ...p, el: pel }; }
   m.panels = new Panels({ id, root, host, app: m.appEl, viewport: m.viewport, defs: pdefs, form: () => state.form, railZone, onChange: () => { syncRail(); },
@@ -283,6 +289,7 @@ async function mount(id) {
   return m;
 }
 
+let landed = false, bootSub = '';                                   // the preset's discretisation is shared once; bootSub: the page was opened on a file of a workspace's own
 const mounting = {};
 async function switchTo(id) {
   if (!DEFS[id]) id = 'model';
@@ -453,8 +460,11 @@ async function openExamples(kind) {
     for (const b of dlg.querySelectorAll('[data-k]')) { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-selected', String(b.dataset.k === k)); }
     const K = KINDS.find(x => x.id === k); dlg.querySelector('.wv-dsub').textContent = ex[k].length ? K.blurb : `No ${K.name.toLowerCase()} in weave/examples/${k}/.`;
     const cards = dlg.querySelector('.wv-cards'); cards.scrollTop = 0;
-    cards.innerHTML = ex[k].map((x, i) => `<button type="button" class="wv-card" data-i="${i}" title="${esc(x.name)}"><span class="im"><img loading="lazy" alt="" src="${esc(x.preview)}">${icon(K.icon, 'lg')}</span><b>${esc(x.name)}</b><small>${esc(sub(k, x))}</small></button>`).join('');
-    for (const im of cards.querySelectorAll('img')) im.addEventListener('error', () => im.remove(), { once: true });   // no picture yet: the icon of the kind shows
+    // the picture on the ground of the theme (Ji, 10 Dec): in the dark theme the dark one, else the light one; a missing
+    // dark picture falls back to the light one, a missing picture to the icon of the kind
+    const pic = (x) => (G.dark ? `src="${esc(x.previewDark)}" data-alt="${esc(x.preview)}"` : `src="${esc(x.preview)}"`);
+    cards.innerHTML = ex[k].map((x, i) => `<button type="button" class="wv-card" data-i="${i}" title="${esc(x.name)}"><span class="im"><img loading="lazy" alt="" ${pic(x)}>${icon(K.icon, 'lg')}</span><b>${esc(x.name)}</b><small>${esc(sub(k, x))}</small></button>`).join('');
+    for (const im of cards.querySelectorAll('img')) im.addEventListener('error', () => { const alt = im.dataset.alt; if (alt) { delete im.dataset.alt; im.src = alt; } else im.remove(); });
   };
   dlg.addEventListener('click', (e) => {
     const t = e.target.closest('[data-k]'); if (t) return show(t.dataset.k);
@@ -518,7 +528,7 @@ function boot() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); M[state.ws]?.select?.hide(); if (M[state.ws]) closePop(M[state.ws]); } });
   initSelect({ prefs, esc, changed: (m) => setTimeout(() => { syncTools(m); syncPill(m); }, 0) });
   store.onChange(() => renderLattice());
-  const h = readHash(); if (h) workspace(h.ws).sub = h.sub;
+  const h = readHash(); if (h) { workspace(h.ws).sub = h.sub; bootSub = h.sub; }
   renderLattice();
   switchTo(h ? h.ws : 'model');
   setInterval(tick, 250);

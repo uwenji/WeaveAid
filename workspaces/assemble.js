@@ -7,6 +7,8 @@ import { mount as mountDisc, mountStrands } from '../shell/disc-panel.js';
 import { assembleAdapter } from './disc-adapters.js';
 import { assembleShape } from './shape-adapters.js';
 import { remainLabels, barLines } from './assemble-lengths.js';
+import { landingURL } from '../shared/landing.js';
+import { store } from '../shared/store.js';
 
 const enc = new TextEncoder();
 const S = (m) => m.WS.app.S;
@@ -16,6 +18,26 @@ const ident = (o) => { if (!ids.has(o)) ids.set(o, ++nId); return ids.get(o); };
  *  strips upright in a hexagon that stands on a corner; the card in use is blue with the picture in white */
 const CARD = (id, on, dark) => ({ turn: Math.PI / 2, ground: null, frame: null, ends: true, line: 0.9, inlay: on ? '#ffffff' : '#c9a15a',
   family: on ? ['#ffffff', '#ffffff', '#ffffff'] : ['#459ad4', '#4ba986', '#e98e54'], edge: on ? '#2973c7' : dark ? '#f2f2f0' : '#212324' });
+
+/** the landing preset (shared/landing.js): Assemble starts on the preset's lattice, as its Open does (app.js · openFile).
+ *  The app has started on its own first case by then; the shell waits (busy) until the preset's lattice is in, so that
+ *  this is the first lattice it sees. Not when the address names a case (…/#assemble:torus), nor when another
+ *  workspace has shared a lattice already: Assemble takes that one, as before. */
+async function landAt(m) {
+  const L = m.landing && m.landing.assemble, A = m.WS.app; if (!L || !L.lattice || !A) return;
+  const c = decodeURIComponent(m.WS.sub || '').split('/')[0];
+  if ((c && (A.SYNTHETIC[c] || A.MODELS.some(x => x.id === c))) || (store.lattice && store.lattice.source !== 'assemble')) return;
+  m.busy = true;
+  try {
+    const file = String(L.lattice).split('/').pop(), r = await fetch(landingURL(L.lattice)); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = A.parseMesh(file, await r.arrayBuffer()); if (!d.V.length || !d.F.length) throw new Error('no triangles in the file');
+    d.meta.header = d.meta.name; d.meta.name = L.name || file.replace(/\.\w+$/, '');
+    A.S.step = 0; A.S.caseId = '__file__';                            // (a pattern chosen later writes the address without a case: the next opening lands here again)
+    const sc = L.scale > 0 ? L.scale : d.meta.scale; if (sc > 0) { A.S.scale = sc; A.saveSettings(); }
+    A.setLattice(d, d.meta.name);
+  } catch (e) { console.warn(`weave: the landing lattice ${L.lattice} could not be opened`, e); }
+  m.busy = false;
+}
 
 export default {
   id: 'assemble', name: 'Assemble', icon: 'assemble', blurb: 'the weaving plan, step by step',
@@ -69,7 +91,7 @@ export default {
     m.barLines = barLines(m);
   },
   /** the cards carry the short name of the pattern; the labels of the remaining length follow the view from here on */
-  ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); m.remain?.start(); },
+  ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); m.remain?.start(); return landAt(m); },
   // the rail as Ji drew it (5 Dec): no tool rows, the controls are in the panel; Marker is a group of its own
   groups: [
     { id: 'pattern', name: 'Pattern', icon: 'pattern', title: 'Pattern: the weave pattern on the lattice and its centre', sections: ['sec-pat'], bare: true, w: 252, tools: [] },

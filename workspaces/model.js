@@ -83,6 +83,16 @@ function arrange(m) {
   }
 }
 
+/** the landing preset (shared/landing.js): Model starts on its surface with its top and scale. The app reads the surface
+ *  from its address and the top and the scale from the settings it keeps, so they are put there before it starts. An
+ *  address that names another surface (…/#model:Bunny) keeps the app's own settings. */
+function landAt(m) {
+  const L = m.landing && m.landing.model, sub = m.WS.sub; if (!L || (sub && sub !== L.surface)) return;
+  if (L.surface) m.WS.sub = L.surface;
+  if (L.scale > 0) m.WS.storage.setItem('localsh-scale', String(L.scale));
+  if (L.top) { let o = null; try { o = JSON.parse(m.WS.storage.getItem('localsh-import') || 'null'); } catch (e) { /* none */ } m.WS.storage.setItem('localsh-import', JSON.stringify({ ...(o || {}), up: String(L.top).toLowerCase() })); }
+}
+
 export default {
   id: 'model', name: 'Model', icon: 'model', blurb: 'grow the lattice on a surface, edit it',
   docs: [{ label: 'The lattice equations', sub: 'how Model grows a lattice', href: 'model/Tri-Weave-Lattice-Equations.html' }],
@@ -90,6 +100,7 @@ export default {
    *  the others (Ji, 3 Dec). The File section becomes the Model option panel; opening, the examples and the export are
    *  in the File menu. The example surfaces come from weave/examples/surfaces/: only those whose file is there. */
   async prepare(m) {
+    landAt(m);
     const g = m.$('growth'), secs = m.$('sections');
     if (g && secs) {
       const d = document.createElement('details'); d.className = 'sec'; d.id = 'sec-growth'; d.open = true;

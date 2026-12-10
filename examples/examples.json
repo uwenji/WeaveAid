@@ -289,6 +289,12 @@
  ],
  "lattices": [
   {
+   "name": "v4 cone, 103 cells",
+   "file": "lattices/v4Cone_sharp_v4_103v.obj",
+   "note": "the landing lattice: grown in Model, 2 cm a unit",
+   "scale": 2.0
+  },
+  {
    "id": "v4Cone_sharp",
    "name": "v4 cone, 135 cells",
    "file": "lattices/v4Cone_sharp_v4_135v.obj",
@@ -450,6 +456,10 @@
   }
  ],
  "scenes": [
+  {
+   "name": "v4 cone (cm)",
+   "file": "scenes/v4Cone_sharp.json"
+  },
   {
    "name": "v5 dome (cm)",
    "file": "scenes/v5dome_cm.json"

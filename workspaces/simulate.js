@@ -6,6 +6,7 @@ import { mount as mountDisc, mountStrands, mountJointMoments } from '../shell/di
 import { simulateAdapter } from './disc-adapters.js';
 import { simulateShape } from './shape-adapters.js';
 import { tidy, tidyReady } from './simulate-text.js';
+import { landingURL } from '../shared/landing.js';
 
 const A = (m) => m.WS.app.A;
 const ids = new WeakMap(); let nId = 0;
@@ -73,6 +74,9 @@ export default {
   /** before the app starts: the File section becomes the Model option panel (what the scene holds, the options of the
    *  Rhino export); the example list, Open, Save and the exports are in the File menu */
   prepare(m) {
+    // the landing preset (shared/landing.js): the app starts on the scene it opened last, so the preset's scene is put
+    // there before it starts; an address with ?scene=… keeps that one
+    const L = m.landing && m.landing.simulate; if (L && L.scene && !new URLSearchParams(m.WS.search).has('scene')) m.WS.storage.setItem('weavesim.example', JSON.stringify(landingURL(L.scene)));
     optionPanel(m, 'sec-file', 'monitor', [rowOf(m, 'sel-example'), rowOf(m, 'file-scene')]); const b = m.$('btn-boxmode'); if (b) b.hidden = true;   // a drag is the window now (select below)
     modelOption(m);
     m.shape = simulateShape(m);                                       // the relaxed shape: shared with Assemble when a run has converged (Ji, 7 Dec)

@@ -4,6 +4,7 @@
 //     lattices/   .obj, .stl   a finished lattice: opens in Assemble (or in Simulate when that is in front)
 //     scenes/     .json   a lattice with loads, anchors and material, for Simulate; its lattice is in meshes/
 //     previews/<kind>/<file name without its ending>.jpg   the picture in the Examples window
+//     previews/<kind>/dark/<the same name>.jpg              the same picture on the dark ground, for the dark theme
 //     examples.json       the list: names, files and the numbers each app needs
 //
 // To take an example out, delete its file: an entry whose file is not there is left out, here and in the apps. To
@@ -15,6 +16,7 @@ export const KINDS = [
   { id: 'lattices', name: 'Lattices', ws: 'assemble', icon: 'lattice', blurb: 'A finished lattice. It opens in Assemble, or in Simulate when you are there.' },
   { id: 'scenes', name: 'Scenes', ws: 'simulate', icon: 'simulate', blurb: 'A lattice with its loads, anchors and material. It opens in Simulate.' },
 ];
+const stem = (file) => file.split('/').pop().replace(/\.\w+$/, '');
 const there = (url) => fetch(url, { method: 'HEAD' }).then(r => r.ok).catch(() => false);
 let all = null;
 
@@ -24,7 +26,7 @@ export function examples() {
     let list = {}; try { list = await (await fetch(examplesBase + 'examples.json', { cache: 'no-cache' })).json(); } catch (e) { console.warn('weave: examples/examples.json could not be read'); }
     const out = {};
     await Promise.all(KINDS.map(async ({ id }) => {
-      const xs = (Array.isArray(list[id]) ? list[id] : []).filter(x => x && x.file).map(x => ({ ...x, url: new URL(x.file, examplesBase).href, preview: `${examplesBase}previews/${id}/${x.file.split('/').pop().replace(/\.\w+$/, '')}.jpg` }));
+      const xs = (Array.isArray(list[id]) ? list[id] : []).filter(x => x && x.file).map(x => ({ ...x, url: new URL(x.file, examplesBase).href, preview: `${examplesBase}previews/${id}/${stem(x.file)}.jpg`, previewDark: `${examplesBase}previews/${id}/dark/${stem(x.file)}.jpg` }));
       const ok = await Promise.all(xs.map(x => there(x.url)));
       out[id] = xs.filter((_, i) => ok[i]);
     }));

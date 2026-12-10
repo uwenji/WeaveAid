@@ -1,0 +1,20 @@
+{
+  "about": "What the app opens on (Ji, 10 Dec 2026): the sharp v4 cone, 40 x 40 x 20 cm, cut from 100 cm laths with 6 cm joints. Each workspace starts on its file below, with these settings. The keys are explained in shared/landing.js and in readme.html. Delete this file and each workspace starts on its own example again.",
+  "model": {
+    "surface": "v4Cone_sharp",
+    "top": "+y",
+    "scale": 2
+  },
+  "assemble": {
+    "lattice": "lattices/v4Cone_sharp_v4_103v.obj"
+  },
+  "simulate": {
+    "scene": "scenes/v4Cone_sharp.json"
+  },
+  "discretisation": {
+    "lath": 100,
+    "cut": 100,
+    "overlap": { "mode": "length", "knots": 2, "length": 6 },
+    "rule": "order"
+  }
+}

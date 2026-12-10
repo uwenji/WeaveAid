@@ -1,6 +1,7 @@
 # WeaveAid
 
-Model, assemble and simulate a tri-axial (Kagome) weave in the browser, on one shared lattice.
+Model, assemble and simulate a tri-axial weave in the browser.
+link: https://uwenji.github.io/WeaveAid
 
 **Open the app:** _link to be added_
 <!-- Put the GitHub Pages address here, for example https://<user>.github.io/WeaveAid/ -->
