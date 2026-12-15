@@ -1015,4 +1015,4 @@ function main() {
   const loop = () => { view.render(); WS.frame(loop); }; loop();
 }
 main();
-WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, planBase, runPlan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS };
+WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, planBase, runPlan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS, get charts() { return charts; } };

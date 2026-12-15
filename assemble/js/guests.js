@@ -117,7 +117,7 @@ function cutWalk(walk, maxL, lap, firstL = maxL) {
  *  its plan: the start cell and the tables the view and the charts read. */
 function centrePlan(wx, plan, opts = {}) {
   const w = wx.base, nS0 = wx.nS0, nS = wx.strands.length, nE = w.nE, nX = wx.nX, n = wx.per || 1, kind = wx.guestKind, BIG = 1 << 28;
-  const maxL = opts.maxLength > 0 ? opts.maxLength : 0, lapK = Math.max(0, Math.min(6, opts.overlap | 0));
+  const maxL = opts.maxLength > 0 ? opts.maxLength : 0, lapK = Math.max(0, Math.min(10, opts.overlap | 0));
   const grow = (A, m, fill = 0) => { if (Array.isArray(A)) return A.concat(Array(Math.max(0, m - A.length)).fill(fill)); const B = new A.constructor(m); if (fill) B.fill(fill); B.set(A.subarray ? A.subarray(0, Math.min(A.length, m)) : A); return B; };
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -317,7 +317,7 @@ export function augmentPlan(wx, plan, opts = {}) {
   if (!(nS > nS0)) return plan;
   if (kind === 'ply' && opts.order !== 'pass') return centrePlan(wx, plan, opts);   // the star from its centre: every strip a step of its own (above)
   // (the overlap of a joint, in crossings of the lattice's weave: a strip beside a strand passes `per` crossings where the strand passes one)
-  const maxL = opts.maxLength > 0 ? opts.maxLength : 0, lap = Math.max(0, Math.min(6, opts.overlap | 0)) * (wx.per || 1);
+  const maxL = opts.maxLength > 0 ? opts.maxLength : 0, lap = Math.max(0, Math.min(10, opts.overlap | 0)) * (wx.per || 1);
   const along = kind === 'centre' && opts.method === 'along';
   const grow = (A, n, fill = 0) => { if (Array.isArray(A)) return A.concat(Array(Math.max(0, n - A.length)).fill(fill)); const B = new A.constructor(n); if (fill) B.fill(fill); B.set(A); return B; };
   const knotStep = grow(plan.knotStep, nX, -1), lockStep = grow(plan.lockStep, nX, -1), rim = grow(plan.rim, nX);

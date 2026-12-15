@@ -652,7 +652,7 @@ export function planWeave(w, opts = {}) {
   const levels = !multi && opts.levels && opts.levels.length === w.nV ? opts.levels : null;
   const ring = multi ? multi.ring : levels || rimRing || hopDistance(w, [start], nbr);
   const owner = multi ? multi.owner : null, K = multi ? starts.length : 1;
-  const maxL = opts.maxLength > 0 ? opts.maxLength : 0, overlap = Math.max(0, Math.min(6, opts.overlap | 0)), distribution = opts.distribution === 'even' ? 'even' : 'start', hold = Math.max(1, (opts.hold | 0) || 4);
+  const maxL = opts.maxLength > 0 ? opts.maxLength : 0, overlap = Math.max(0, Math.min(10, opts.overlap | 0)), distribution = opts.distribution === 'even' ? 'even' : 'start', hold = Math.max(1, (opts.hold | 0) || 4);
   // provisional pieces (natural indexing) for the cost of new strips while ordering
   const provisional = w.strands.map((s, si) => { const walk = strandWalk(w, si, 0, 0); const pcs = cutStrand(w, walk, maxL, overlap, distribution, () => false); const of = new Int32Array(s.knots.length); pcs.forEach((p, k) => { for (let q = p.q0; q <= p.q1; q++) of[walk.knotAt(q)] = k; }); return of; });
   const provPiece = (si, i) => si * 4096 + provisional[si][i];

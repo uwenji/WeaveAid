@@ -89,6 +89,17 @@
    "a_default": 13.073793123981602
   },
   {
+   "name": "snowmen",
+   "file": "surfaces/snowmen.lshc",
+   "n": 14909,
+   "nf": 29814,
+   "omega_deg": 719.999999999787,
+   "chi": 2,
+   "bbox": 432.43626834462293,
+   "h": 3.6039798649053565,
+   "a_default": 33.26750644528021
+  },
+  {
    "name": "HalfTube",
    "file": "surfaces/HalfTube.lshc",
    "n": 12356,
@@ -453,6 +464,12 @@
    "name": "duck, 584 cells",
    "file": "lattices/Duck_bob_v6_583v.obj",
    "note": "46 singular cells, closed"
+  },
+  {
+   "name": "snowman, 163 cells",
+   "file": "lattices/snowmen_v3_163v_frozen.obj",
+   "note": "20 singular cells, closed",
+   "scale": 0.08684059
   }
  ],
  "scenes": [

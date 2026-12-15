@@ -106,6 +106,10 @@ PATCHES = {
     ],
     'assemble': [
         ('app.js', 'fetch(m.file)', 'fetch(WS.url(m.file))', 1),
+        # the overlap of a joint: up to 10 knots (Ji, 15 Dec; the planner stopped at 6). The panel's limit is the same number:
+        # workspaces/disc-adapters.js · MAX_KNOTS
+        ('planner.js', 'Math.min(6, opts.overlap | 0)', 'Math.min(10, opts.overlap | 0)', 1),
+        ('guests.js', 'Math.min(6, opts.overlap | 0)', 'Math.min(10, opts.overlap | 0)', 2),
         # selecting in the view (shell/select.js): Shift-click on a cell is still "start here"; on a strip, Shift or
         # Cmd / Ctrl adds the strip to the selection or takes it off
         ('app.js', "if (S.picking || e.shiftKey) {", "if (S.picking || (e.shiftKey && h && h.kind === 'cell')) {", 1),
@@ -203,7 +207,7 @@ PATCHES['simulate'] += WORDS
 # the last line of each app.js: what the shell (weave/workspaces/*.js) calls
 HOOKS = {
     'model': "WS.app = { S, view, api: S.api, openFile, exportLattice, setCarrier, setStatus, loadCarrierByName, setTheme, syncRun, unfreeze, freezeNow, setCentre, nearestCarrierVertex, selectLath, selectVertex, clearSelection, lockedHint };",
-    'assemble': "WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, planBase, runPlan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS };",
+    'assemble': "WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, planBase, runPlan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS, get charts() { return charts; } };",
     'simulate': "WS.app = { A, get view() { return view; }, Scene, setScene, readFileList, loadExample, status, startRun, stopRun, export3dm, EXAMPLES, select, boxSelect, mergeSelection, setLathSelection, setPieceSelection, setMode, refreshOverlays, updateUtmReadout, rebuildTopology, updateWeaveReadout, fsplit, updateSummaries, get disc() { return disc; }, get display() { return display; } };",
 }
 

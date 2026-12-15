@@ -1,8 +1,9 @@
-// The remaining length of the lath in hand (the labels on Assemble's view, the tag "remain" in Display) and the line of a
-// bar under the Lengths charts (Check), checked in the running app: node tools/test_remain.cjs [address] [part]
+// The remaining length of the lath in hand (the labels on Assemble's view, the tag "remain" in Display), the line of a
+// bar under the Lengths charts (Check) and the colour of the bars (woven / highlight), checked in the running app:
+// node tools/test_remain.cjs [address] [part]
 // (python3 serve.py first; the address defaults to http://localhost:8090/weave/). It drives Assemble through a headless
 // browser and counts what is not as it should be (exit code 1 when anything is). It clears what the app keeps in the
-// browser for that address. About three minutes. The parts: labels, lines, touch. Every part starts from a clean page.
+// browser for that address. About four minutes. The parts: labels, lines, touch, woven. Every part starts from a clean page.
 const { chromium } = require('playwright');
 const BASE = process.argv[2] && /^https?:/.test(process.argv[2]) ? process.argv[2] : 'http://localhost:8090/weave/';
 const ONLY = process.argv.slice(2).filter((a) => !/^https?:/.test(a));
@@ -166,17 +167,27 @@ async function lines(touch) {
   const place = () => s.asm((m, app, S, root) => { const a = root.getElementById('len-strands'), l = root.querySelector('.wv-barline'), n = root.querySelectorAll('.wv-barline').length; return { n, after: a.nextElementSibling === l, shown: !l.hidden && l.getBoundingClientRect().height > 8, below: l.getBoundingClientRect().top >= a.getBoundingClientRect().bottom - 1, next: l.nextElementSibling.textContent.trim().slice(0, 22) }; });
   let st = await s.state();
   ok(st.lines.strand === '' && st.lines.strip === '', 'nothing selected: no line under either chart', st.lines);
-  // a strand cut into two strips
-  const two = await s.asm((m, app, S, root) => [...root.querySelectorAll('#len-strands rect.bar')].findIndex((b) => / 2 strips$/.test(b.querySelector('title').textContent)));
+  if (touch) {                                                // an (i) opens on a tap and closes on the next (workspaces/assemble.js · tapTips)
+    const card = () => s.asm((m, app, S, root) => { const c = root.getElementById('tipcard'); return c.hidden ? '' : c.textContent; });
+    const tap = async (sel) => { const r = await s.rectOf(sel, 0); await s.p.waitForTimeout(150); const q = await s.rectOf(sel, 0); await s.p.touchscreen.tap(q.x + q.w / 2, q.y + q.h / 2); await s.p.waitForTimeout(450); return card(); };
+    const t1 = await tap('.wv-barcol .info'), t2 = await tap('.wv-barcol .info'), t3 = await tap('#sec-len .subhead .info');
+    ok(/^woven: a bar follows the History bar\./.test(t1) && t2 === '' && /^One row per strand/.test(t3), 'a tap on an (i) opens its card, a second tap closes it; the app\'s own (i) marks too', [t1.slice(0, 40), t2, t3.slice(0, 40)]);
+    await s.p.touchscreen.tap(600, 1000); await s.p.waitForTimeout(400);
+    ok(await card() === '', 'a tap beside it closes the card');
+  }
+  // a strand cut into several strips (two at the settings of 9 Dec; the landing preset of 10 Dec cuts otherwise)
+  const strips = (text) => +(/ (\d+) strips?(?: · [\w ]+)?$/.exec(text) || [0, 0])[1];
+  const all = await s.asm((m, app, S, root) => [...root.querySelectorAll('#len-strands rect.bar')].map((b) => b.querySelector('title').textContent));
+  const two = all.findIndex((x) => strips(x) >= 2), nTwo = strips(all[two] || '');
   await hit('#len-strands rect.bar', two); st = await s.state(); let t = await tip('#len-strands rect.bar', two);
   ok(st.lines.strand === t && /^strand \d+ of \d+: [\d.]+ cm/.test(t), `a ${touch ? 'tap' : 'click'} on a strand's bar writes what the bar says under the chart: "${t}"`, st.lines);
   const pl = await place();
   ok(pl.n === 1 && pl.after && pl.shown && pl.below && /^strips, after the cut/.test(pl.next), 'the line stands between the strands chart and "strips, after the cut"', pl);
-  ok(/^2 strips selected · [\d.]+ – [\d.]+ cm$/.test(st.lines.strip), 'its two strips are selected, and the strips chart says so as before', st.lines.strip);
+  ok(new RegExp(`^${nTwo} strips selected · [\\d.]+ – [\\d.]+ cm$`).test(st.lines.strip), `its ${nTwo} strips are selected, and the strips chart says so as before`, st.lines.strip);
   if (!touch) {
-    const other = two === 0 ? 1 : 0, n2 = +/ (\d+) strips?$/.exec(await tip('#len-strands rect.bar', other))[1];
+    const other = two === 0 ? 1 : 0, n2 = strips(await tip('#len-strands rect.bar', other));
     await hit('#len-strands rect.bar', other, ['Shift']); st = await s.state();
-    ok(/^2 strands selected · [\d.]+ – [\d.]+ cm$/.test(st.lines.strand) && await sel() === 2 + n2, 'Shift and a second strand: "2 strands selected" with their range', [st.lines, await sel(), n2]);
+    ok(/^2 strands selected · [\d.]+ – [\d.]+ cm$/.test(st.lines.strand) && await sel() === nTwo + n2, 'Shift and a second strand: "2 strands selected" with their range', [st.lines, await sel(), nTwo, n2]);
   }
   // one strip
   const k = await s.asm((m, app, S, root) => [...root.querySelectorAll('#len-pieces rect.bar')].findIndex((b) => !b.classList.contains('sel')));
@@ -199,8 +210,67 @@ async function lines(touch) {
     const hover = await s.asm((m, app, S, root) => root.querySelectorAll('#len-strands rect.bar title').length);
     ok(hover > 0, 'the bars keep their hover text for the mouse');
     await s.lattice('cone5', 'hex'); await hit('#len-strands rect.bar', 2); st = await s.state();
-    ok(/^strand 3 of \d+: .* · 1 strip$/.test(st.lines.strand) && /: [\d.]+ cm · \d+ crossings/.test(st.lines.strip), 'a strand of one strip: its line under the strands chart, the strip\'s under the strips chart', st.lines);
+    ok(/^strand 3 of \d+: .* · 1 strip( · (not yet|woven|in hand))?$/.test(st.lines.strand) && /: [\d.]+ cm · \d+ crossings/.test(st.lines.strip), 'a strand of one strip: its line under the strands chart, the strip\'s under the strips chart', st.lines);
   }
+  ok(!s.errs.length, 'nothing in the console', s.errs.slice(0, 4));
+  await s.b.close();
+}
+
+/** Check, colour "woven" (Ji, 15 Dec): the bars follow the History bar and the marks; "highlight" is the chart as it was */
+async function woven() {
+  console.log('woven: Check, the colour of the bars');
+  const s = await session();
+  await s.lattice('cylinder_v6_104v', 'hex');
+  await s.asm((m) => { m.setGroup('check'); m.panels.open('setup'); }); await s.p.waitForTimeout(900);
+  const go = async (k) => { await s.asm((m, app, S, root, k) => app.history.go(k < 0 ? S.plan.steps.length + k : k), k); await s.p.waitForTimeout(500); };
+  /** the bars of both charts with the strips they stand for, the diagram's, and what the plan says of every strip at the step shown */
+  const read = () => s.asm((m, app, S, root) => {
+    const v = app.view, plan = S.plan, st = plan.steps[v.step], us = v.u.uStep.value; let by = null;
+    if (st && st.kind === 'add') by = st; else if (st && (st.kind === 'lay' || st.kind === 'close')) for (let q = v.step - 1; q >= st.first && q >= 0; q--) if (plan.steps[q].kind === 'add') { by = plan.steps[q]; break; }
+    const hand = by && by.piece ? by.piece.id : -1, want = plan.pieceList.map((pc) => (pc.id === hand ? 2 : pc.intro >= 0 && us >= pc.intro ? 1 : 0));
+    const of = (id) => m.woven.bars(id).map((b) => ({ ...b, ids: app.charts[id].items.slice(b.row * app.charts[id].group, (b.row + 1) * app.charts[id].group).flatMap((it) => it.ids), sel: root.querySelectorAll(`#${id} rect.bar`)[b.row].classList.contains('sel'), stroke: getComputedStyle(root.querySelectorAll(`#${id} rect.bar`)[b.row]).stroke }));
+    const dia = [...root.querySelectorAll('#sec-len .wd-strands .wd-chart rect.bar[data-id]')].map((b) => ({ id: +b.dataset.id, state: [0, 1, 2].find((k) => b.classList.contains('wv-w' + k)) ?? -1 }));
+    return { mode: m.woven.mode, step: v.step, steps: plan.steps.length, hand, want, len: plan.pieceList.map((pc) => pc.length), strands: of('len-strands'), pieces: of('len-pieces'), dia, bands: root.querySelectorAll('#sec-len .wv-now').length, parts: root.querySelectorAll('#sec-len .wv-part').length };
+  });
+  const right = (r) => r.pieces.every((b) => b.ids.length === 1 && b.state === r.want[b.ids[0]] && b.now === (b.ids[0] === r.hand)) && r.dia.every((b) => b.state === r.want[b.id])
+    && r.strands.every((b) => { if (b.ids.length === 1) return b.state === r.want[b.ids[0]]; const all = b.ids.reduce((a, x) => a + r.len[x], 0), f = b.ids.reduce((a, x) => a + (r.want[x] > 0 ? r.len[x] : 0), 0) / all; return f <= 0 ? b.state === 0 && b.part === null : f >= 1 ? b.state === 1 && b.part === null : b.state === 0 && Math.abs(b.part - f) < 0.03; });
+  const row = await s.asm((m, app, S, root) => { const r = root.querySelector('#sec-len > .body > :first-child'), sel = r.querySelector('select'), i = r.querySelector('.info'); return { cls: r.className, label: r.querySelector('label').firstChild.textContent.trim(), value: sel.value, options: [...sel.options].map((o) => o.value), tip: i.dataset.tipText, words: i.dataset.tipText.split(/\s+/).length }; });
+  ok(/wv-barcol/.test(row.cls) && row.label === 'colour' && row.value === 'woven' && row.options.join() === 'woven,highlight', 'Lengths starts with the drop-down "colour": woven (the default) and highlight', row);
+  ok(row.words <= 45 && /^woven: /.test(row.tip) && / highlight: /.test(row.tip), `its (i) explains both in ${row.words} words`, row.tip);
+  await go(0); let r = await read();
+  ok(r.hand >= 0 && right(r) && r.pieces.filter((b) => b.state === 2).length === 1 && r.pieces.filter((b) => b.state === 0).length === r.pieces.length - 1 && r.bands >= 1, 'the first step: the lath in hand is strong and on a band, every other strip grey', [r.hand, r.pieces.map((b) => b.state).join(''), r.bands]);
+  const fills = { 0: r.pieces.find((b) => b.state === 0).fill, 2: r.pieces.find((b) => b.state === 2).fill };
+  let mid = Math.floor(r.steps / 2); await go(mid); r = await read();
+  for (let k = 0; k < 20 && !(r.hand >= 0 && r.pieces.some((b) => b.state === 0) && r.pieces.some((b) => b.state === 1)); k++) { await go(++mid); r = await read(); }
+  fills[1] = (r.pieces.find((b) => b.state === 1) || {}).fill;
+  ok(right(r) && r.pieces.some((b) => b.state === 0) && r.pieces.some((b) => b.state === 1), `step ${r.step + 1} of ${r.steps}: every bar says what the plan says (${r.pieces.filter((b) => b.state > 0).length} of ${r.pieces.length} strips in the weave)`, [r.want.join(''), r.pieces.map((b) => b.state).join('')]);
+  ok(new Set([fills[0], fills[1], fills[2]]).size === 3, 'grey, light and strong are three fills', fills);
+  const part = r.strands.find((b) => b.part !== null);
+  ok(part && r.parts >= 1, `a strand that is partly woven is filled that far (${part ? Math.round(100 * part.part) : '?'} %)`, r.strands.map((b) => [b.state, b.part]));
+  ok(r.pieces.every((b) => new RegExp(` · ${['not yet', 'woven', 'in hand'][b.state]}$`).test(b.tip)) && r.strands.filter((b) => b.ids.length > 1).every((b) => / · \d+ woven$/.test(b.tip)), 'the state is the last word of a bar\'s own line', [r.pieces[0].tip, r.strands[0].tip]);
+  // a click: the line under the chart says it too, and the selection does not recolour the bar
+  const w1 = r.pieces.find((b) => b.state === 1);
+  await s.asm((m, app, S, root, id) => app.setLengthSel([id]), w1.ids[0]); await s.p.waitForTimeout(300); r = await read(); const st = await s.state(), b1 = r.pieces.find((b) => b.ids[0] === w1.ids[0]);
+  ok(b1.sel && b1.fill === w1.fill && b1.stroke !== 'none' && / · woven$/.test(st.lines.strip), 'a selected strip keeps its colour and gets an outline; its line under the chart ends "woven"', [b1.fill, w1.fill, b1.stroke, st.lines.strip]);
+  await s.asm((m, app) => app.clearLengthSel()); await s.p.waitForTimeout(200);
+  // marks: one on a strip in the weave, one on a strip not picked up yet
+  const w0 = r.pieces.find((b) => b.state === 0);
+  await s.asm((m, app, S, root, ids) => { for (const id of ids) app.markAt({ kind: 'lath', piece: id }); }, [w1.ids[0], w0.ids[0]]); await s.p.waitForTimeout(400); r = await read();
+  const cols = await s.asm((m, app, S) => S.markers.map((x) => x.colour)), rgb = (h) => `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`;
+  const m1 = r.pieces.find((b) => b.ids[0] === w1.ids[0]), m0 = r.pieces.find((b) => b.ids[0] === w0.ids[0]);
+  ok(cols.length === 2 && m1.mark === cols[0] && m1.fill === rgb(cols[0]) && m0.mark === cols[1] && m0.fill === fills[0] && m0.stroke === rgb(cols[1]) && right(r), 'a marked strip has its mark\'s colour: filled when woven, a grey bar with an outline in it while not yet', [cols, m1.mark, m1.fill, m0.mark, m0.fill, m0.stroke]);
+  await s.asm((m, app, S, root) => { root.querySelector('#mk-list .mk-on').click(); }); await s.p.waitForTimeout(400); r = await read();
+  ok(r.pieces.find((b) => b.ids[0] === w1.ids[0]).mark === '' && r.pieces.find((b) => b.ids[0] === w0.ids[0]).mark === cols[1], 'a mark whose check box is off is not shown on its bar', r.pieces.map((b) => b.mark).join('|'));
+  await go(-1); r = await read();
+  ok(right(r) && r.pieces.every((b) => b.state > 0) && r.strands.every((b) => b.state > 0 && b.part === null), 'the last step: every strip and every strand is in the weave', r.pieces.map((b) => b.state).join(''));
+  // highlight: the chart as it was
+  await s.change('#wv-sel-barcol', 'highlight', 400); r = await read();
+  const plain = r.pieces.filter((b) => !b.sel && !/too short/.test(b.tip));
+  ok(r.mode === 'highlight' && new Set(plain.map((b) => b.fill)).size === 1 && r.bands === 0 && r.parts === 0 && r.pieces.every((b) => !/ · (not yet|woven|in hand)$/.test(b.tip)) && r.pieces.every((b) => b.stroke === 'none' || b.sel), 'highlight: every bar alike, no band, no partly filled strand, the lines without a state', [[...new Set(plain.map((b) => b.fill))], r.bands, r.parts, r.pieces[0].tip]);
+  await s.p.reload(); await s.p.waitForTimeout(8000);
+  ok(await s.asm((m, app, S, root) => m.woven.mode === 'highlight' && root.getElementById('wv-sel-barcol').value === 'highlight'), 'the choice is kept in the browser');
+  await s.change('#wv-sel-barcol', 'woven', 400); await s.asm((m) => { m.setGroup('check'); m.panels.open('setup'); }); await s.p.waitForTimeout(600); r = await read();
+  ok(r.mode === 'woven' && right(r), 'back to woven: the bars follow the History bar again', r.pieces.map((b) => b.state).join(''));
   ok(!s.errs.length, 'nothing in the console', s.errs.slice(0, 4));
   await s.b.close();
 }
@@ -210,6 +280,7 @@ async function lines(touch) {
   if (want('labels')) await labels();
   if (want('lines')) await lines(false);
   if (want('touch')) await lines(true);
+  if (want('woven')) await woven();
   console.log(failed ? `\n${failed} of ${count} checks failed` : `\nall ${count} checks passed`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

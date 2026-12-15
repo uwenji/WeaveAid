@@ -6,7 +6,10 @@
 // untouched, patterns, a newer shape, another lattice), turned (Assemble first, a lattice whose top was turned),
 // gpu (the same sharing with the WebGPU solver, on the software adapter of the test browser).
 const { chromium } = require('playwright');
-const BASE = process.argv[2] && /^https?:/.test(process.argv[2]) ? process.argv[2] : 'http://localhost:8090/weave/';
+// (the app opens on the landing preset since 10 Dec, the sharp v4 cone; these checks are written for the v5 dome, so the
+// address asks for that scene unless it names one itself)
+const ADDR = process.argv[2] && /^https?:/.test(process.argv[2]) ? process.argv[2] : 'http://localhost:8090/weave/';
+const BASE = /[?&]scene=/.test(ADDR) ? ADDR : ADDR + (ADDR.includes('?') ? '&' : '?') + 'scene=examples/scenes/v5dome_cm.json';
 const ONLY = process.argv.slice(2).filter((a) => !/^https?:/.test(a));
 const GL = ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'], GPU = ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader'];
 let failed = 0;
@@ -42,7 +45,7 @@ async function session(args) {
     let side = 1; for (let e = 0; e < w.nE; e++) side = Math.min(side, v.w.edgeNrm[3 * e] * w.edgeNrm[3 * e] + v.w.edgeNrm[3 * e + 1] * w.edgeNrm[3 * e + 1] + v.w.edgeNrm[3 * e + 2] * w.edgeNrm[3 * e + 2]);
     const P = v.lathGeo.attributes.position.array; let h = 0; for (let i = 0; i < P.length; i++) h = (h * 31 + Math.round(P[i] * 1e4)) % 2147483647;
     return { relaxed: v.w.relaxed || 0, standIn: v.w !== w, moved: d, site, side, designKept: own < 1e-9, laths: h, on: m.shape.state.on, shown: m.shape.state.shown ? m.shape.state.shown.version : 0,
-      sw: sw.getAttribute('aria-checked') === 'true', swOff: sw.getAttribute('aria-disabled') === 'true', hint: root.querySelector('.wv-shape-row [data-k="hint"]').textContent,
+      sw: sw.getAttribute('aria-checked') === 'true', swOff: sw.getAttribute('aria-disabled') === 'true', hint: root.querySelector('.wv-shape-row [data-k="hint"]').textContent, hintShown: !root.querySelector('.wv-shape-row [data-k="hint"]').hidden, tip: root.querySelector('.wv-shape-row .info').dataset.tipText,
       notice: bn.hidden ? '' : bn.innerText.replace(/\s*\n+\s*/g, ' | '), step: S.step, steps: S.plan.steps.length - 1, pieces: S.plan.pieceList.length, pattern: S.pattern, cells: w.nV, knots: w.nE, up: S.up, scale: S.scale, sel: v.selPiece, samePlan: S.plan === window.__plan0 };
   });
   const keepPlan = () => asm((app, S) => { window.__plan0 = S.plan; return JSON.stringify([S.plan.order, S.plan.pieceList.length, S.plan.steps.length]); });
@@ -88,7 +91,7 @@ const PARTS = {
     ok(v.cells === 51 && v.knots === r.n && v.pattern === 'hex', 'Assemble shows the same lattice, hexagonal weave', v);
     ok(!v.relaxed && !v.standIn && !v.on && !v.sw && !v.swOff, 'the view shows the designed shape, the switch is off and can be used', v);
     ok(/Simulate has relaxed this lattice: the knots moved up to [\d.]+ cm\. \| Show relaxed shape \| Keep designed shape/.test(v.notice), 'the notice offers Show relaxed shape and Keep designed shape', v.notice);
-    ok(/Simulate has a relaxed shape of this lattice \(scene v5dome_cm, iteration [\d,]+, converged\)/.test(v.hint), 'Display says where the shape comes from', v.hint);
+    ok(v.hint === '' && !v.hintShown && / From scene v5dome_cm, iteration [\d,]+, converged\.$/.test(v.tip), 'Display: no line under the switch while the shape is only on offer; the (i) says where it comes from', [v.hint, v.tip]);
     const lathsDesigned = v.laths;
 
     console.log('Show relaxed shape: the view moves, the plan does not');
@@ -100,7 +103,7 @@ const PARTS = {
     ok(v.laths !== lathsDesigned, 'the strips are drawn anew');
     ok(v.designKept && v.samePlan && (await keepPlan()) === plan0, 'the app keeps the designed lattice and the same plan');
     ok(s.disc === st0.disc && s.lattice === st0.lattice, 'the shared lattice and the shared joints are not touched', [s, st0]);
-    ok(/^Relaxed in Simulate \(scene v5dome_cm, iteration [\d,]+, converged\)\. The knots moved up to [\d.]+ cm\. The plan, the joints, the lengths and the marks are the designed ones\.$/.test(v.hint), 'Display says what is shown', v.hint);
+    ok(/^knots moved up to [\d.]+ cm$/.test(v.hint) && v.hintShown && /^Draws the plan on the shape Simulate found for this lattice\. The plan, the joints, the lengths and the marks stay the designed ones\. Hexagonal weave only\. From scene v5dome_cm, iteration [\d,]+, converged\.$/.test(v.tip), 'Display: one result line under the switch; what the switch does is behind the (i)', [v.hint, v.tip]);
     const lathsRelaxed = v.laths;
     await click('assemble', '#h-last', 1200); await click('assemble', '#h-prev', 600); await click('assemble', '#h-prev', 900); v = await view();
     ok(v.relaxed === 2 && v.step === v.steps - 2, 'the History bar plays on the relaxed shape', [v.relaxed, v.step, v.steps]);
@@ -117,7 +120,7 @@ const PARTS = {
 
     console.log('Other patterns');
     await click('assemble', '.patcard[data-pat="star"]', 4000); v = await view();
-    ok(v.pattern === 'star' && !v.relaxed && v.swOff && !v.sw && /^Hexagonal weave only/.test(v.hint) && !v.notice, 'star weave: the designed shape, the switch cannot be used and says why', v);
+    ok(v.pattern === 'star' && !v.relaxed && v.swOff && !v.sw && v.hint === 'hexagonal weave only' && v.hintShown && !v.notice, 'star weave: the designed shape, the switch cannot be used and says why', v);
     await click('assemble', '.patcard[data-pat="hex"]', 4000); v = await view();
     ok(v.pattern === 'hex' && v.relaxed === 2 && v.sw && !v.swOff, 'back to the hexagonal weave: the relaxed shape again', v);
 
@@ -129,14 +132,14 @@ const PARTS = {
     await go('assemble', 2500); v = await view();
     ok(v.relaxed === 2 && /The relaxed shape changed in Simulate: the knots now lie up to [\d.]+ cm from the design\. \| Update \| Keep current/.test(v.notice), 'Assemble keeps the shape it shows and asks: Update or Keep current', v);
     await click('assemble', '.wv-banner.wv-shape [data-sa="keep"]', 1200); v = await view();
-    ok(v.relaxed === 2 && v.shown === 2 && !v.notice && / Simulate has a newer shape\.$/.test(v.hint), 'Keep current: the earlier shape stays, Display says there is a newer one', v);
+    ok(v.relaxed === 2 && v.shown === 2 && !v.notice && / · newer shape in Simulate$/.test(v.hint), 'Keep current: the earlier shape stays, Display says there is a newer one', v);
     await click('assemble', '.wv-shape-row .wv-sw', 1000); await click('assemble', '.wv-shape-row .wv-sw', 1200); v = await view();
     ok(v.relaxed === 3 && near(v.moved, r.info.max) && /not converged/.test(v.hint), 'switch off and on: the newest shape, marked not converged', v);
 
     console.log('Another lattice: the shape is dropped');
     await change('assemble', '#sel-case', await T.inWs('assemble', (root) => [...root.querySelectorAll('#sel-case option')].map((o) => o.value).find((x) => /cylinder/i.test(x)) || root.querySelector('#sel-case option').value), 6000);
     v = await view(); r = await shape();
-    ok(r === null && !v.relaxed && !v.on && v.swOff && /^No relaxed shape yet/.test(v.hint) && !v.notice && v.cells !== 51, 'a lattice opened in Assemble: no shape any more, the designed shape, the switch off', [r, v]);
+    ok(r === null && !v.relaxed && !v.on && v.swOff && v.hint === 'none yet: run Simulate' && !v.notice && v.cells !== 51, 'a lattice opened in Assemble: no shape any more, the designed shape, the switch off', [r, v]);
     await go('simulate', 3000); t = await row();
     ok(/^Not shared yet/.test(t.text), 'Simulate says nothing is shared', t);
     ok(T.errs.length === 0, 'no errors in the page', T.errs.slice(0, 4));
@@ -149,7 +152,7 @@ const PARTS = {
     await fresh('#assemble');
     await change('assemble', '#sel-case', await T.inWs('assemble', (root) => [...root.querySelectorAll('#sel-case option')].map((o) => o.value).find((x) => /cone/i.test(x)) || root.querySelector('#sel-case option').value), 6000);
     await change('assemble', '#sel-up', '+y', 4000); v = await view(); const plan0 = await keepPlan();
-    ok(v.up === '+y' && v.swOff && /^No relaxed shape yet/.test(v.hint), `Assemble shows ${v.cells} cells, turned so that the file's Y is up; no shape yet`, v);
+    ok(v.up === '+y' && v.swOff && v.hint === 'none yet: run Simulate', `Assemble shows ${v.cells} cells, turned so that the file's Y is up; no shape yet`, v);
     await go('simulate', 10000); await T.click('simulate', '.wv-banner [data-ba="asis"]', 6000);
     ok(await sim((app, A) => A.mesh.nV) === v.cells, 'Simulate took the lattice', await sim((app, A) => A.mesh.nV));
     await step(300); await click('simulate', '#sec-results .wv-shape-row button', 1200); r = await shape();

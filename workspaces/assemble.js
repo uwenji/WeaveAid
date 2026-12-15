@@ -6,7 +6,7 @@ import { optionPanel, rowOf, OPTION, windowTest, sub, leaveOut, drop, tipOf, swi
 import { mount as mountDisc, mountStrands } from '../shell/disc-panel.js';
 import { assembleAdapter } from './disc-adapters.js';
 import { assembleShape } from './shape-adapters.js';
-import { remainLabels, barLines } from './assemble-lengths.js';
+import { remainLabels, barLines, wovenBars } from './assemble-lengths.js';
 import { landingURL } from '../shared/landing.js';
 import { store } from '../shared/store.js';
 
@@ -37,6 +37,27 @@ async function landAt(m) {
     A.setLattice(d, d.meta.name);
   } catch (e) { console.warn(`weave: the landing lattice ${L.lattice} could not be opened`, e); }
   m.busy = false;
+}
+
+/** an (i) on a touch screen (15 Dec). The app shows the card of an (i) when the pointer comes onto it, and takes it away
+ *  when the pointer leaves or at a click on the same (i). A tap is all of that at once (the browser sends the mouse's
+ *  enter, the click, and in some browsers its leave), so the card never stood. Here a tap on an (i) opens its card and
+ *  a second tap on it closes it, with the app's own show and hide (app.js · initTips: mouseenter, mouseleave); a tap
+ *  beside it closes it as before. The mouse keeps the app's way. */
+function tapTips(m) {
+  const card = m.$('tipcard'); if (!card) return;
+  let touch = false, shownFor = null, wasOpen = false;
+  const info = (e) => (e.target && e.target.closest ? e.target.closest('.info') : null);
+  const isInfo = (e) => !!(e.target && e.target.classList && e.target.classList.contains('info'));
+  m.root.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') touch = false; }, true);
+  m.root.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch' || e.pointerType === 'pen'; const b = info(e); wasOpen = !!b && !card.hidden && shownFor === b; }, true);
+  m.root.addEventListener('mouseenter', (e) => { if (isInfo(e)) shownFor = e.target; }, true);
+  m.root.addEventListener('mouseleave', (e) => { if (touch && e.isTrusted && isInfo(e)) e.stopPropagation(); }, true);   // (the leave a tap ends with)
+  m.root.addEventListener('click', (e) => {
+    const b = info(e); if (!b || !touch) return;
+    e.stopPropagation();                                                                    // (not the app's toggle: it would close what the tap has just opened)
+    if (wasOpen) { b.dispatchEvent(new MouseEvent('mouseleave')); shownFor = null; } else b.dispatchEvent(new MouseEvent('mouseenter'));
+  }, true);
 }
 
 export default {
@@ -89,9 +110,13 @@ export default {
     // the line of a bar under its chart once the bar is clicked or tapped (nothing hovers on an iPad or an iPhone)
     const remain = m.remain = remainLabels(m); remain.mount(); m.syncs.push(() => remain.update());
     m.barLines = barLines(m);
+    // ---- Check, the colour of the bars (Ji, 15 Dec): woven at the step the History bar shows, a marked strip in its mark's
+    // colour; the drop-down "colour" at the top of Lengths chooses woven (the default) or highlight (as it was)
+    const bars = m.woven = wovenBars(m); bars.mount(); m.syncs.push(() => bars.update());
+    tapTips(m);
   },
   /** the cards carry the short name of the pattern; the labels of the remaining length follow the view from here on */
-  ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); m.remain?.start(); return landAt(m); },
+  ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); m.remain?.start(); m.woven?.start(); return landAt(m); },
   // the rail as Ji drew it (5 Dec): no tool rows, the controls are in the panel; Marker is a group of its own
   groups: [
     { id: 'pattern', name: 'Pattern', icon: 'pattern', title: 'Pattern: the weave pattern on the lattice and its centre', sections: ['sec-pat'], bare: true, w: 252, tools: [] },

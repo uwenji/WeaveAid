@@ -51,7 +51,7 @@ const WS = { surfaces: 'model', lattices: 'assemble', scenes: 'simulate' };
           if (kind === 'surfaces') await app.loadCarrierByName(x.name);
           else if (kind === 'scenes') await app.loadExample(url);
           else if (x.id) await app.loadCase(x.id);
-          else { const r = await fetch(url); const d = app.parseMesh(x.file, await r.arrayBuffer()); app.setLattice(d, x.name); }
+          else { const r = await fetch(url); const d = app.parseMesh(x.file, await r.arrayBuffer()); const sc = x.scale > 0 ? x.scale : d.meta && d.meta.scale; if (sc > 0) app.S.scale = sc; app.setLattice(d, x.name); }   // (its own scale, as when it is opened: the sizes on the picture are the model's)
           return true;
         } catch (e) { return String(e); }
       }, { ws, kind, x, base: URL0 + 'examples/' });

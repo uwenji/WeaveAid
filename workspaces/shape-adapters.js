@@ -17,7 +17,7 @@ const int = (n) => Math.round(n).toLocaleString('en-US');
 /** a length in centimetres, to about two figures */
 export const cmText = (v) => (v >= 9.95 ? v.toFixed(0) : v >= 0.995 ? v.toFixed(1) : v.toFixed(2)) + ' cm';
 const UNIT_CM = { mm: 0.1, cm: 1, m: 100 };                          // one length unit of a scene, in centimetres
-const STYLE = '.wv-banner.wv-shape{ border-left-color: var(--accent); } .wv-sw[aria-disabled="true"]{ opacity: .4; cursor: default; } .wv-shape-row .wv-btn{ margin-top: 4px; } .wv-shape-row .wv-btn:disabled{ opacity: .45; cursor: default; border-color: var(--border); }';
+const STYLE = '.wv-banner.wv-shape{ border-left-color: var(--accent); } .wv-sw[aria-disabled="true"]{ opacity: .4; cursor: default; } .wv-shape-row .wv-btn{ margin-top: 4px; } .wv-shape-row .readout{ margin: 2px 0 0; } .wv-shape-row .readout[hidden]{ display: none; } .wv-shape-row .wv-btn:disabled{ opacity: .45; cursor: default; border-color: var(--border); }';
 function styleOnce(m) { if (m.root.querySelector('style[data-wv-shape]')) return; const s = document.createElement('style'); s.dataset.wvShape = '1'; s.textContent = STYLE; m.root.append(s); }
 
 // ------------------------------------------------------------------------------------------------ Simulate
@@ -190,6 +190,8 @@ export function assembleShape(m) {
   }
   const moved = (rec) => { const s = S(); return cmText(rec.info.max * (+s.scale || 1)); };
   const how = (rec) => `${rec.info.scene ? 'scene ' + rec.info.scene + ', ' : ''}iteration ${int(rec.info.iteration)}${rec.info.converged ? ', converged' : ', not converged'}`;
+  /** what the (i) beside "relaxed shape" says; where the shape comes from is added to it while there is one */
+  const TIP = 'Draws the plan on the shape Simulate found for this lattice. The plan, the joints, the lengths and the marks stay the designed ones. Hexagonal weave only.';
 
   function update() {
     hook(); if (!ui) return;
@@ -202,17 +204,21 @@ export function assembleShape(m) {
     // the view shows the other shape (the pattern went to the hexagonal weave or away from it): draw again, once
     if (want !== drawn()) { const k = `${want}:${ident(A.view.w)}:${ident(A.view.plan)}`; if (k !== tried) { tried = k; redraw(); } }
     const newer = want && fits && st.shown !== rec;
-    const hint = !hex ? 'Hexagonal weave only. Simulate relaxes the plain weave, not the strips this pattern adds.'
-      : want ? `Relaxed in Simulate (${how(st.shown)}). The knots moved up to ${moved(st.shown)}. The plan, the joints, the lengths and the marks are the designed ones.${newer ? ' Simulate has a newer shape.' : ''}`
-        : fits ? `Simulate has a relaxed shape of this lattice (${how(rec)}). The knots moved up to ${moved(rec)}.`
-          : rec ? 'The relaxed shape in Simulate is of another lattice.'
-            : 'No relaxed shape yet. Run the solver in Simulate until it has converged.';
+    // under the switch (Ji, 15 Dec: the description here was "infobesity"): one result line while the relaxed shape is shown,
+    // nothing while it is only on offer, a few words when the switch cannot be used. What the switch does, and where the
+    // shape comes from, is behind the (i) at the label.
+    const hint = !hex ? 'hexagonal weave only'
+      : want ? `knots moved up to ${moved(st.shown)}${st.shown.info.converged ? '' : ' · <span class="warn">not converged</span>'}${newer ? ' · newer shape in Simulate' : ''}`
+        : fits ? ''
+          : rec ? 'another lattice in Simulate'
+            : 'none yet: run Simulate';
+    const from = want ? st.shown : fits ? rec : null, tip = TIP + (from ? ` From ${esc(how(from))}.` : '');
     // the notice on the view: Simulate has a shape Assemble has not been asked about (the lattice's own notice goes first)
     const ask = fits && shapeStore.stale('assemble') && (!m.banner || m.banner.hidden);
     const text = !ask ? '' : want ? `The relaxed shape changed in <b>Simulate</b>: the knots now lie up to ${moved(rec)} from the design.` : `<b>Simulate</b> has relaxed this lattice: the knots moved up to ${moved(rec)}.`;
-    const key = [hint, want, can, text].join('|'); if (key === last) return; last = key;
+    const key = [hint, tip, want, can, text].join('|'); if (key === last) return; last = key;
     ui.sw.setAttribute('aria-checked', String(!!want)); ui.sw.setAttribute('aria-disabled', String(!can)); ui.sw.title = can ? 'draw the plan on the shape Simulate found, or on the designed one' : hint;
-    ui.hint.textContent = hint;
+    ui.hint.innerHTML = hint; ui.hint.hidden = !hint; ui.info.dataset.tipText = tip;
     banner.innerHTML = ask ? `<span class="t">${text}</span><span class="b"><button type="button" class="wv-btn primary" data-sa="show">${want ? 'Update' : 'Show relaxed shape'}</button><button type="button" class="wv-btn" data-sa="keep">${want ? 'Keep current' : 'Keep designed shape'}</button></span>` : '';
     banner.hidden = !ask;
   }
@@ -224,9 +230,10 @@ export function assembleShape(m) {
       styleOnce(m);
       const body = sec && sec.querySelector('.body'); if (!body) return;
       const box = document.createElement('div'); box.className = 'wv-shape-row';
-      box.innerHTML = '<div class="subhead">shape</div><div class="wv-swrow"><span>relaxed shape</span><button type="button" class="wv-sw" role="switch" aria-label="relaxed shape" aria-checked="false" aria-disabled="true"></button></div><div class="hint" data-k="hint"></div>';
+      // (the (i) is one of the app's own: app.js · initTips shows its data-tip-text on hover, focus and tap)
+      box.innerHTML = `<div class="subhead">shape</div><div class="wv-swrow"><span>relaxed shape <button class="info" type="button" aria-label="about the relaxed shape" data-tip-text="${TIP}">i</button></span><button type="button" class="wv-sw" role="switch" aria-label="relaxed shape" aria-checked="false" aria-disabled="true"></button></div><div class="readout" data-k="hint" hidden></div>`;
       body.prepend(box);
-      ui = { sw: box.querySelector('.wv-sw'), hint: box.querySelector('[data-k="hint"]') };
+      ui = { sw: box.querySelector('.wv-sw'), hint: box.querySelector('[data-k="hint"]'), info: box.querySelector('.info') };
       ui.sw.addEventListener('click', () => { if (ui.sw.getAttribute('aria-disabled') === 'true') return; setOn(ui.sw.getAttribute('aria-checked') !== 'true'); });
       banner = document.createElement('div'); banner.className = 'wv-banner wv-shape'; banner.hidden = true; m.viewport.append(banner);
       banner.addEventListener('click', (e) => {

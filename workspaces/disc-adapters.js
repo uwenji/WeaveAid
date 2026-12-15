@@ -57,8 +57,12 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 /** the adapters of the workspaces that are open: Simulate asks Assemble for its weaving order */
 const REG = {};
-/** an overlap as Assemble's planner takes it: whole knots, at most six */
-const knotsOf = (s, spacing) => { const o = s.overlap; return o.mode === 'length' ? Math.max(0, Math.min(6, Math.round(o.length / Math.max(spacing, 1e-9)))) : Math.min(6, o.knots); };
+/** the largest overlap by knots, in the panel of both workspaces and in Assemble's planner (Ji, 15 Dec: 10, the panel
+ *  stopped at 4 in Assemble and at 8 in Simulate, the planner at 6). The planner's own limit is the same number:
+ *  tools/import_apps.py · PATCHES['assemble'] */
+const MAX_KNOTS = 10;
+/** an overlap as Assemble's planner takes it: whole knots, at most MAX_KNOTS */
+const knotsOf = (s, spacing) => { const o = s.overlap; return o.mode === 'length' ? Math.max(0, Math.min(MAX_KNOTS, Math.round(o.length / Math.max(spacing, 1e-9)))) : Math.min(MAX_KNOTS, o.knots); };
 const lengthsOf = (C, per) => spansOf(C, per).flatMap((x) => x.pieces.map((p) => p.length));
 /** the same lattice at the same size, by a first look (strands, knots, knot distance)? */
 const alike = (a, b) => a.strands.length === b.strands.length && a.pts.length === b.pts.length && Math.abs(a.spacing - b.spacing) <= 0.005 * Math.max(a.spacing, b.spacing);
@@ -128,7 +132,7 @@ export function assembleAdapter(m) {
   }
   const sameRuns = (a, b) => (!a && !b) || (!!a && !!b && JSON.stringify(a) === JSON.stringify(b));
   const ad = {
-    id: 'assemble', name: 'Assemble', maxKnots: 4,
+    id: 'assemble', name: 'Assemble', maxKnots: MAX_KNOTS,
     rules: ['order', 'even', 'full', 'one'],
     ruleOff: (rule) => (rule !== 'order' && !tour() ? 'ring to ring sets its own joints: the cell tour (Plan, method) weaves joints set by a rule' : ''),
     ready: () => !!(m.WS.app && S().w && S().plan),
@@ -378,7 +382,7 @@ export function simulateAdapter(m) {
   const weightEl = (k) => m.root.querySelector(`#disc-weights [data-w="${k}"]`);
   const field = (label, id, o = {}) => ({ label, ...o, get: () => +$(id).value, set: (v) => typeIn($(id), v) });
   const ad = {
-    id: 'simulate', name: 'Simulate', maxKnots: 8,
+    id: 'simulate', name: 'Simulate', maxKnots: MAX_KNOTS,
     rules: ['order', 'even', 'full', 'one'],
     ruleOff: () => '',
     ready: () => { const a = m.WS.app && m.WS.app.A; return !!(a && a.scene && a.model && a.topo && a.model.st); },

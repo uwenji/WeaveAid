@@ -58,7 +58,16 @@ const ok = (cond, what, got = '') => { if (cond) console.log('  ok   ' + what); 
       ok(/to 30 cm, 2 from a lath/.test(await text('assemble')), 'the cut row says 2 from a lath', await text('assemble'));
       await click('assemble', D + ' [data-k="suggest"]', 300);
       await set('assemble', 'mode', 'length'); await set('assemble', 'ov', 17); t = await text('assemble');
-      ok(/≈ 3\.4 knots/.test(t) && /woven here over 3 knots/.test(t) && await asm((app, S) => S.overlap) === 3, 'overlap by length 17 cm: about 3.4 knots, planned over 3', t);
+      // (about 3.4 knots on the lattice the app started on until 10 Dec; on the cone of the landing preset about 7)
+      const about = parseFloat((/≈ ([\d.]+) knots/.exec(t) || [0, 'x'])[1]), over = +(/woven here over (\d+) knots/.exec(t) || [0, -1])[1];
+      ok(about > 0 && Math.abs(over - Math.min(10, about)) <= 0.55 && await asm((app, S) => S.overlap) === over, `overlap by length 17 cm: about ${about} knots, planned over ${over}`, t);
+      // by knots: up to 10 (Ji, 15 Dec; the panel stopped at 4, the planner at 6)
+      await set('assemble', 'mode', 'knots'); await set('assemble', 'ov', 10); t = await text('assemble');
+      const lap = await asm((app, S) => ({ S: S.overlap, plan: S.plan.overlap, most: Math.max(...S.plan.pieceList.map((pc) => Math.max(pc.ovTail | 0, pc.ovHead | 0))) }));
+      ok(lap.S === 10 && lap.plan === 10 && lap.most === 10 && await inWs('assemble', (root, D) => root.querySelector(D + ' [data-k="ov"]').max, D) === '10', 'overlap by knots: 10 is taken, and the plan weaves its joints over 10 knots', JSON.stringify(lap));
+      await set('assemble', 'ov', 12);
+      ok(await asm((app, S) => S.overlap) === 10 && await inWs('assemble', (root, D) => root.querySelector(D + ' [data-k="ov"]').value, D) === '10', 'more than 10 knots is brought back to 10');
+      await set('assemble', 'mode', 'length'); await set('assemble', 'ov', 17);
       ok(/strands and their pieces/.test(await text('assemble', '#sec-len .wd-strands')) && await inWs('assemble', (root) => root.querySelectorAll('#sec-len .wd-strands rect.bar').length) >= await asm((app, S) => S.plan.pieceList.length), 'Check has the diagram, a bar for every piece');
 
       console.log('Simulate, entered for the first time: the same joints');
