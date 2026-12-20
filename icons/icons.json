@@ -448,5 +448,29 @@
   "label": "Unfreeze",
   "used": "Model · Edit, after Post Edit",
   "no": 75
+ },
+ {
+  "name": "replay",
+  "label": "Replay",
+  "used": "Simulate · play bar, while a test is open in Test",
+  "no": 76
+ },
+ {
+  "name": "knot-fixed",
+  "label": "Knot, fixed",
+  "used": "Simulate · Contact, bar at the pointer",
+  "no": 77
+ },
+ {
+  "name": "knot-swivel",
+  "label": "Knot, swivel",
+  "used": "Simulate · Contact, bar at the pointer",
+  "no": 78
+ },
+ {
+  "name": "knot-free",
+  "label": "Knot, free",
+  "used": "Simulate · Contact, bar at the pointer",
+  "no": 79
  }
 ]

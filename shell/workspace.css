@@ -191,3 +191,49 @@ details.wv-solo{ border: 0 !important; } details.wv-solo > summary{ display: non
 :host([data-ws="simulate"]) .wv-des #sections .row label.w{ width: 150px; flex-basis: 150px; }
 /* section constants: the numbers that follow from the fields, inside their fold */
 :host([data-ws="simulate"]) details.sub > #ro-section{ margin: 6px 0 2px; font-size: 11.5px; }
+
+/* ---- Simulate · Test: the test fit (workspaces/simulate-test.js). Rows of a name and what the files say, the checks as
+   a list that opens, a small table of misfits. Colours are the tokens; a check's state is its mark, not its colour alone. */
+.wv-tf-row{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 3px 0; font-size: 12.5px; min-width: 0; }
+.wv-tf-row > span:first-child{ flex: none; color: var(--fg); }
+.wv-tf-row > .v{ font: 11.5px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--dim); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.wv-tf-ck{ margin: 1px 0; font-size: 12.5px; }
+.wv-tf-ck > summary{ display: flex; align-items: baseline; gap: 6px; padding: 2px 0; cursor: pointer; list-style: none; border-radius: 3px; }
+.wv-tf-ck > summary::-webkit-details-marker{ display: none; }
+.wv-tf-ck > summary:hover .t{ color: var(--accent); }
+.wv-tf-ck > summary:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+.wv-tf-ck .mk{ flex: none; width: 13px; text-align: center; font-weight: 600; color: var(--dim); }
+.wv-tf-ck[data-s="ok"] .mk{ color: var(--ok); } .wv-tf-ck[data-s="warn"] .mk{ color: var(--warn); } .wv-tf-ck[data-s="fail"] .mk{ color: var(--bad); }
+.wv-tf-ck[data-s="fail"] .t{ font-weight: 500; }
+.wv-tf-ck .t{ flex: 1 1 auto; min-width: 0; }
+.wv-tf-ck .v{ flex: none; font: 11.5px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.wv-tf-ck .more{ margin: 0 0 6px 19px; font-size: 11.5px; line-height: 1.4; color: var(--dim); overflow-wrap: anywhere; }
+.wv-tf-ck .more p{ margin: 2px 0; }
+.wv-tf-pass > .in{ margin: 0 0 4px; }
+.wv-tf-pass:not([open]) > summary .t, .wv-tf-pass > summary .t{ color: var(--dim); }
+.wv-tf-tab{ width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: 12.5px; }
+.wv-tf-tab th{ font-weight: 400; font-size: 11.5px; color: var(--dim); text-align: right; padding: 1px 0 3px 10px; border-bottom: 1px solid var(--border); }
+.wv-tf-tab td{ text-align: right; padding: 3px 0 2px 10px; font: 11.5px var(--font-mono); font-variant-numeric: tabular-nums; }
+.wv-tf-tab th:first-child, .wv-tf-tab td:first-child{ text-align: left; padding-left: 0; }
+.wv-tf-tab td:first-child{ font: inherit; font-size: 12.5px; }
+#sec-testfit .readout.warn{ color: var(--warn); }
+#sec-testfit #tf-sheet{ flex: 1 1 90px; min-width: 0; }
+#sec-testfit .btn.file.disabled{ opacity: .5; pointer-events: none; }
+#sec-testfit details.sub{ margin: 6px 0; }
+#mon-testfit .cards{ margin-top: 4px; } #mon-testfit #tf-card-search{ margin-top: 12px; } #mon-testfit #tf-lgd{ margin: 2px 0 4px; }
+#mon-testfit canvas.cv{ height: 104px; }
+
+/* Simulate · Contact: single knots fastened (workspaces/simulate-fasten.js) */
+#fk-box{ margin: 2px 0 6px; }
+.wv-fk-list{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.wv-fk-list:empty{ display: none; }
+.wv-fk-chip{ display: inline-flex; align-items: center; gap: 5px; padding: 1px 2px 1px 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--dim); background: var(--panel-2); }
+.wv-fk-chip b{ font: 500 11.5px var(--font-mono); color: var(--fg); }
+.wv-fk-chip button{ all: unset; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; text-align: center; line-height: 20px; color: var(--dim); }
+.wv-fk-chip button:hover{ background: var(--border); color: var(--fg); }
+.wv-fk-chip button:focus-visible{ outline: 2px solid var(--accent); }
+.wv-fk-marks{ position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.wv-fk-marks i{ position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--fg); background: var(--canvas); box-shadow: 0 0 0 1.5px var(--canvas); }
+.wv-fk-marks i.fixed{ background: var(--fg); }
+.wv-fk-marks i[hidden]{ display: none; }
+#tf-probe{ font: 11.5px var(--font-mono); padding: 0 2px; height: 20px; max-width: 110px; }

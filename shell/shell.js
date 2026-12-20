@@ -217,7 +217,7 @@ function syncPill(m) {
   const run = m.def.run; if (!run) return;
   if (m.rd) { const t = safe(() => run.text(m), ''); if (m.rd.textContent !== t) m.rd.textContent = t; return; }
   if (!m.pill) return;
-  run.buttons.forEach((b, i) => { const btn = m.pill.children[i], src = b.click ? m.$(b.click) : null; if (typeof b.icon === 'function') setIcon(btn.firstElementChild, safe(() => b.icon(m), 'run')); btn.disabled = !!src && src.disabled === true; });
+  run.buttons.forEach((b, i) => { const btn = m.pill.children[i], src = b.click ? m.$(b.click) : null; if (typeof b.icon === 'function') setIcon(btn.firstElementChild, safe(() => b.icon(m), 'run')); btn.disabled = (!!src && src.disabled === true) || (!!b.off && safe(() => b.off(m), false)); if (b.show) btn.hidden = !safe(() => b.show(m), false); });   // show, off: a button only some states have (Simulate's Replay)
   const t = safe(() => run.text(m), ''); const rd = m.pill.lastElementChild; if (rd.textContent !== t) rd.textContent = t;
   // the readout is shown whole or not at all: a bar that ends in "resid…" reads as a bar that is cut off (Ji, 5 Dec)
   const room = m.viewport.clientWidth - (parseFloat(m.host.style.getPropertyValue('--wv-rail-zone')) || 0) - 16, cl = m.pill.classList;

@@ -37,12 +37,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().log_message(fmt, *args)
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # how many connections may wait to be taken up. Python's own figure is 5: a page that asks for more files at once than
+    # that (the background workers of Simulate's test fit each load the solver's modules) had the rest refused, and a
+    # worker whose module was refused does not start.
+    request_queue_size = 256
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--port', type=int, default=8090)
     a = ap.parse_args()
     os.chdir(ROOT)
-    srv = http.server.ThreadingHTTPServer(('', a.port), Handler)
+    srv = Server(('', a.port), Handler)
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(('10.255.255.255', 1)); lan = s.getsockname()[0]; s.close()
     except OSError:

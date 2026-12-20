@@ -214,6 +214,7 @@ html, body{ height: 100%; margin: 0; overflow: hidden; background: var(--canvas)
 .wv-pb:hover{ background: var(--wv-hot); }
 .wv-pb.go{ background: var(--wv-sel); color: #fff; }
 .wv-pb[disabled]{ opacity: 0.38; cursor: default; }
+.wv-pb[hidden]{ display: none; }
 .wv-pill.wv-nord .wv-rd{ display: none; }
 .wv-pill .wv-rd{ padding: 0 8px 0 6px; font-family: var(--font-mono); font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 

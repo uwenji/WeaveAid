@@ -1,7 +1,7 @@
 // Simulate: WeaveSim as a workspace. The lattice as a woven structure of laths: loads, anchors, the solver, the Monitor.
 // See workspaces/model.js for what a definition holds.
 import { safeName } from '../shared/lattice.js';
-import { optionPanel, rowOf, OPTION, drop } from './common.js';
+import { optionPanel, rowOf, OPTION, drop, leaveOut } from './common.js';
 import { mount as mountDisc, mountStrands, mountJointMoments } from '../shell/disc-panel.js';
 import { simulateAdapter } from './disc-adapters.js';
 import { simulateShape } from './shape-adapters.js';
@@ -101,6 +101,15 @@ export default {
       // … and what Assemble has of the relaxed shape, with "Share the shape now" for a state that has not converged
       const h3 = document.createElement('div'); sec.querySelector('.body').append(h3); m.shape.mount(h3); m.syncs.push(() => m.shape.update());
     }
+    // Test: the test fit (Ji, 19 Dec: "the new standard workflow"). Its section is made here, empty, so that the Test group
+    // finds it; workspaces/simulate-test.js fills it once the app has started (ready). The app's own "UTM test" and
+    // "Calibration" are left out of the Test group and stay under All.
+    const utmSec = m.$('sec-utm');
+    if (utmSec) {
+      const sec = document.createElement('details'); sec.className = 'sec'; sec.id = 'sec-testfit'; sec.open = true;
+      sec.innerHTML = '<summary><span class="chev"></span><h2>Test fit</h2><span class="sum" id="sum-testfit"></span></summary><div class="body" id="testfit-body"></div>';
+      utmSec.before(sec); leaveOut(utmSec, m.$('sec-calib'));
+    }
     tidy(m);                                                          // what the panels say, and where (Ji, 9 Dec): workspaces/simulate-text.js
     // the play bar as Ji drew it (5 Dec): run, step, reset, how far the solve is of its iterations, then Zero and Step
     // with their numbers. These were the two rows on top of the Monitor: the controls are the app's own, moved here.
@@ -112,9 +121,21 @@ export default {
     const it = G[0].firstElementChild, out = it.nextElementSibling;
     m.syncs.push(() => { const a = A(m), n = a.model ? a.model.st.iteration | 0 : 0, max = Math.max(1, +mx.value || 1, n); if (+it.max !== max) it.max = max; if (+it.value !== n) it.value = n; const t = String(n); if (out.textContent !== t) out.textContent = t; });
   },
-  ready(m) { tidyReady(m); },
+  ready(m) {
+    tidyReady(m);
+    // the app opens the one section it remembers and closes the others. A drawn group has no section heads to open them
+    // again, so the sections of the group in front are opened here (seen 19 Dec: an empty Test panel after a reload)
+    if (m.group) for (const id of m.group.sections) { const sec = m.$(id); if (sec && sec.tagName === 'DETAILS') sec.open = true; }
+    // the Test panel and Monitor › Test (workspaces/simulate-test.js); weave/?test=<name>#simulate opens the test to play
+    // examples/tests/<name>.test.json in it: its scene and lattice open, the probe knot is fastened and tied to its rope,
+    // and Run plays the test
+    const warn = (e) => { console.error(e); const el = m.$('st-msg'); if (el) { el.textContent = 'test: ' + (e.message || e); el.className = 'st dim warn'; } };
+    import('./simulate-fasten.js').then((F) => F.mount(m)).catch(warn);   // Contact: single knots fixed or swivel
+    import('./simulate-test.js').then((T) => { const panel = T.mount(m); if (panel && new URLSearchParams(m.WS.search || '').has('test')) return T.fromAddress(m, panel); }).catch(warn);
+  },
   file: {
-    open: [{ label: 'Open a scene or a lattice…', sub: 'a scene (.json) with its lattice (.stl, .obj), or a lattice alone', click: 'file-scene' }],
+    open: [{ label: 'Open a scene or a lattice…', sub: 'a scene (.json) with its lattice (.stl, .obj), or a lattice alone', click: 'file-scene' },
+      { label: 'Open values…', sub: 'the values of a test fit (.calibration.json), onto this scene', click: 'tf-values-file' }],
     exports: [
       { label: 'Scene', sub: 'JSON: material, loads, anchors, solver settings', click: 'btn-save' },
       { label: 'Results', sub: 'JSON: displacements, forces, reactions', click: 'btn-export-results' },
@@ -149,7 +170,7 @@ export default {
       { icon: 'zero', label: 'Zero', click: 'btn-zero', title: 'the current state becomes the reference' },
     ] },
     { id: 'joints', name: 'Joints', icon: 'joints', title: 'Discretisation: the lath length, the overlap, where the joints go', sections: ['sec-disc'], bare: true, w: 330, tools: [] },
-    { id: 'test', name: 'Test', icon: 'probe', title: 'Test: a UTM test on a probe, calibration against measured tests', sections: ['sec-utm', 'sec-calib'], bare: true, tools: [] },   // no tool row (Ji, 5 Dec): Pick probe is in the section
+    { id: 'test', name: 'Test', icon: 'probe', title: 'Test: a physical test on a probe knot, and the fit of the values to it', sections: ['sec-testfit', 'sec-utm', 'sec-calib'], bare: true, w: 350, tools: [] },   // no tool row (Ji, 5 Dec). sec-utm and sec-calib: left out here, under All (prepare)
     { id: 'results', name: 'Results', icon: 'diagram', title: 'Results: the strands with their pieces, the joints with their moment', sections: ['sec-results'], bare: true, w: 340, tools: [
       { icon: 'diagram', label: 'Diagram', panel: 'display', focus: 'diag-chips' },
     ] },
@@ -194,6 +215,7 @@ export default {
         app.status(`${done.size} knot${done.size === 1 ? '' : 's'} flipped · ${flips.length} flip(s)`);
       } };
       if (g === 'weave') return [flip]; if (g === 'anchors') return [support]; if (g === 'loads') return [load];
+      if (g === 'contact') return m.fasten ? m.fasten.actions(sel) : [];              // Fix, Swivel, Free: workspaces/simulate-fasten.js
       if (g === 'test') return [probe]; if (g === 'results') return [follow];
       if (g === '*') return [support, load, follow];
       return [];
@@ -205,6 +227,8 @@ export default {
       { main: true, icon: (m) => (A(m).running ? 'pause' : 'run'), title: 'run / pause the solver', click: 'btn-run' },
       { icon: 'step', title: 'step: advance the given number of iterations', click: 'btn-step' },
       { icon: 're-seed', title: 'reset: back to the woven geometry', click: 'btn-reset' },
+      // Replay (Ji, 19 Dec): the test of the Test panel from its start, with the fitted values when there is a fit
+      { icon: 'replay', title: 'replay: the test from its start, with the fitted values, against the UTM record', fn: (m) => m.testfit?.replay?.(), show: (m) => !!(m.testfit && (m.testfit.test || m.testfit.bundle)), off: (m) => !!(m.testfit && m.testfit.busy === 'open') },
     ],
     controls: ['wv-simrun'],                                         // made in prepare: iterations, max, Zero, Step
     /** what the app's status line showed: the iteration and the residual, then strands and knots */
