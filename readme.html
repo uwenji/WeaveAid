@@ -59,7 +59,7 @@ td, th, li, p{ overflow-wrap:anywhere; }
   <table>
     <tr><th style="white-space:nowrap">workspace</th><th>after a click or a window, at the pointer</th></tr>
     <tr><td style="white-space:nowrap">Model</td><td>with Singular in front: <b>Centre here</b> on the surface. A window counts the sites and the singular sites inside</td></tr>
-    <tr><td style="white-space:nowrap">Assemble</td><td>a cell: <b>Start here</b>, <b>Centre here</b>, <b>Marker</b>. A strip: Marker. A window takes the strips woven at the step shown: <b>Lengths of n strips</b></td></tr>
+    <tr><td style="white-space:nowrap">Assemble</td><td>a cell: <b>Woven</b> or <b>Undo woven</b>, <b>Start here</b>, <b>Centre here</b>, <b>Marker</b> (Woven and Marker with every group in front). A strip: Marker. A window takes the strips woven at the step shown: <b>Lengths of n strips</b></td></tr>
     <tr><td style="white-space:nowrap">Simulate</td><td>by the group in front: <b>Add support</b>, <b>Add load</b>, <b>Probe here</b>, <b>Flip over / under</b>, <b>Follow in Monitor</b>; with Material in front and lath groups on, clicks and windows take laths: <b>Assign to group</b></td></tr>
   </table>
 
@@ -242,6 +242,34 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <li>Test: <code>node tools/test_testfit.mjs &lt;folder&gt;</code>, 40 checks with the S26 folder (a swivel probe knot replayed and played on a standing solver, the short sheet, the report). In a headless Chrome: Fix, Swivel, Free, lock all on and off, Reset; the probe choice; Replay to the end with the trial test and with S26; the report with and without pictures. Looked at 1440 × 900, 1180 × 820, 820 × 1180, 390 × 844 and 844 × 390 in light and dark. Not tried: a real iPhone, iPad or trackpad, Safari, Firefox; a swivel knot on the GPU solver beyond its warning; a whole fit with a swivel probe knot.</li>
   </ul>
 
+  <h3>Model · Edit: Move pair</h3>
+  <p>Ji, 24 Dec, on the draft (<code>workspace-plan/move-pair-panel-draft.html</code>): "looks great, please add it". A third tool in Edit, after the freeze: two singular sites step one edge on, together. The row of edges between them, along one lath, flips; the sites inside the row stay as they were. The laths are joined up in another way, and that changes how often a lath crosses itself (the winding).</p>
+  <p>Ji, 25 Dec, on one site alone: "please add it, and I love the current move pair suggestion method. Does it also work on move single, too?" It does. A 5 or a 7 can also step one edge on by itself. The row then ends between two regular sites, which become a new 5 and a new 7, so the lattice has two singular sites more. Where the row runs out at a rim it adds none.</p>
+  <ul>
+    <li><b>Suggested.</b> The tool looks through every such move and shows, one at a time, up to six where neither the twist nor the winding gets worse and one gets better. They are the ones no other beats in both numbers: there is no single score. After the pairs come up to three single sites, by the same rule and only where one is better than every suggested pair in twist or in winding; the card says "5 alone" or "7 alone". Skip, Accept, Undo. Accept is one step of the app's own Undo.</li>
+    <li><b>By hand.</b> A click on a singular site rings the sites it can step with; a click on one of those shows the row and its numbers, worse ones in orange. The dots beside the site are where it can go alone; the new 5 and 7 are drawn with a broken ring. "Other row" where there are several, for one site alone up to six. × or Esc goes back to the suggestions, Esc again ends the tool.</li>
+    <li><b>The two numbers.</b> twist: the turn of the surface normal from knot to knot that only 1 in 20 lath segments goes past. winding: the share of knots where a lath crosses itself. They are measured on the lattice after the smoothing as it is set, so what the card shows is what comes after Accept. A third line, singular, always shows the count of singular sites before and after.</li>
+    <li><b>Corrected on 25 Dec.</b> By hand on the Bunny nearly every pair said "no row holds": its lattice as frozen already has an edge shorter than the limit. The limits are now held against the lattice's own shortest and longest edge.</li>
+    <li><b>Where it says none.</b> At a thin part with too few sites round it the lattice runs into itself (Goose and treeBig at their default edge a); the message line says so, and a smaller edge a helps. Not on a one-sided surface. A lattice with one singular site has no pair to move, but that site can move alone.</li>
+    <li><b>Code.</b> <code>workspaces/model-move.js</code> (the moves, the numbers, the search; no DOM), <code>model-move-worker.js</code> (the search off the page's thread), <code>model-move-panel.js</code> (the card and the row on the view). Five named edits in <code>tools/import_apps.py</code> give the app the tool. On an upright phone the sheet is lower while the tool is on (<code>shell/panels.js · low</code>). Icon 81, <code>move-pair</code>; 80 stays unused.</li>
+    <li>Test: <code>node tools/test_move_pair.mjs</code>, twelve lattices on ten surfaces; twist and winding are held against the weave that Assemble makes of the same lattice, for pairs and for single sites. In Chromium: suggestions, by hand, Accept, Undo back to the same positions, Heal, Flip, Split, Collapse, Heal all, To rim and Patch in between, Unfreeze, another tool group; looked at 1440 × 900, 1180 × 820, 820 × 1180, 390 × 844 and 844 × 390, light at 1180 × 820 only. One site alone (25 Dec): every dot that faces the viewer on the snowman clicked, by mouse and by touch events, with the surface shown and hidden; the same five sizes, light and dark at 1440 × 900. Not tried: a real iPhone, iPad or trackpad, Safari, Firefox.</li>
+  </ul>
+
+  <h3>Model · Singular: the first click on Uniform field</h3>
+  <p>After opening Model the first click on Uniform field ran From curvature: the app starts with one method while its list shows the other. The tools now ask the app and set the method before they start it (<code>workspaces/model.js · method, isMethod</code>). Nothing else in Singular changed. Checked in Chromium from a fresh start, with the three methods one after the other (24 Dec).</p>
+
+  <h3>Assemble: Woven, the plan follows the weaver</h3>
+  <p>Ji, 25 Dec, from weaving the torus: "if the user actually weaves that first and the app suggests in step 200 to weave that. I wonder if we could mark and edit by clicking that cell". On the draft (<code>workspace-plan/woven-draft.html</code>) Ji chose "Build it, later steps keep order".</p>
+  <ul>
+    <li><b>Woven.</b> A click on a cell that is open and lies beside the woven part offers <b>Woven</b> at the pointer (icon 82), before Marker, whatever group is in front. The cell becomes the next step, the bar moves on to it, and all later cells keep the order they had. The step on screen counts as done; in the middle of a cell, the rest of that cell comes after.</li>
+    <li><b>Undo woven.</b> The same cell clicked again goes back to its place in the plan, also when others were woven after it. A short line under a chip marks what the weaver placed.</li>
+    <li><b>What never changes.</b> The steps already woven, the laths as they are cut, their names, the joints. A new plan would cut the laths by the new order, also those in the hands; so the plan is gone on from: its tour with the cells moved, its laths and the way they were threaded (<code>assemble/js/planner.js · planWeave, opts.kept</code>). Simulate has nothing to update.</li>
+    <li><b>Kept.</b> The order stays with its lattice in the browser (<code>sp.woven</code>, the last 20 lattices) with its start, and comes back when the lattice is opened again. The exported plan marks its steps with <code>placed</code>. "reset all settings" forgets it.</li>
+    <li><b>Asked first.</b> Another lath length, overlap, scale, start, method, cut rule or number of weavers makes another plan with other laths. The notice on the view then offers <b>Keep my order</b> (back to the settings it was made with) or <b>New plan</b>. A setting that leaves the plan as it is asks nothing.</li>
+    <li><b>Not offered</b> with Ring to ring, and in the star weave and the hemp leaf: they have laths of their own that are not planned cell by cell.</li>
+    <li>Code: <code>workspaces/assemble-woven.js</code> (the order, no page needed; the notice and the action), named edits "Woven" in <code>tools/import_apps.py</code>, <code>set()</code> in <code>shell/disc-panel.js</code>. Test: <code>node tools/test_woven.cjs</code>, 35 checks. Not tried on a real iPhone, iPad or in Safari.</li>
+  </ul>
+
   <h2>New in the second round</h2>
   <p>Built on Ji's notes of 3 December (<code>UI design.md</code>). The first version carried each app's panels over as they were; this round makes the frame around them one UI.</p>
   <table>
@@ -346,7 +374,7 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <div class="icell"><span class="ic" style="background-image:url(icons/model-option.svg)"></span><b>21</b> model-option</div>
     <div class="icell"><span class="ic" style="background-image:url(icons/undo.svg)"></span><b>22</b> undo</div>
   </div>
-  <h3>Model <span class="tag">24</span></h3>
+  <h3>Model <span class="tag">25</span></h3>
   <div class="igrid">
     <div class="icell"><span class="ic" style="background-image:url(icons/surface.svg)"></span><b>23</b> surface</div>
     <div class="icell"><span class="ic" style="background-image:url(icons/edge-a.svg)"></span><b>24</b> edge-a</div>
@@ -372,8 +400,9 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <div class="icell"><span class="ic" style="background-image:url(icons/pin.svg)"></span><b>73</b> pin</div>
     <div class="icell"><span class="ic" style="background-image:url(icons/freeze.svg)"></span><b>74</b> freeze</div>
     <div class="icell"><span class="ic" style="background-image:url(icons/unfreeze.svg)"></span><b>75</b> unfreeze</div>
+    <div class="icell"><span class="ic" style="background-image:url(icons/move-pair.svg)"></span><b>81</b> move-pair</div>
   </div>
-  <h3>Assemble <span class="tag">15</span></h3>
+  <h3>Assemble <span class="tag">16</span></h3>
   <div class="igrid">
     <div class="icell"><span class="ic" style="background-image:url(icons/pattern.svg)"></span><b>41</b> pattern</div>
     <div class="icell"><span class="ic" style="background-image:url(icons/discretise.svg)"></span><b>54</b> discretise</div>
@@ -390,6 +419,7 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <div class="icell"><span class="ic" style="background-image:url(icons/previous.svg)"></span><b>52</b> previous</div>
     <div class="icell"><span class="ic" style="background-image:url(icons/next.svg)"></span><b>53</b> next</div>
     <div class="icell"><span class="ic" style="background-image:url(icons/step.svg)"></span><b>55</b> step</div>
+    <div class="icell"><span class="ic" style="background-image:url(icons/woven.svg)"></span><b>82</b> woven</div>
   </div>
   <h3>Simulate <span class="tag">14</span></h3>
   <div class="igrid">

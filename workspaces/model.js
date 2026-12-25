@@ -9,14 +9,19 @@
 import { fingerprint, safeName } from '../shared/lattice.js';
 import { examples, examplesBase } from '../shared/examples.js';
 import { optionPanel, rowOf, OPTION, windowTest, sub, leaveOut, drop, relabel, tipOf, switchRow } from './common.js';
+import { movePair } from './model-move-panel.js';
 
 const enc = new TextEncoder();
 const S = (m) => m.WS.app.S;
 const chip = (m, mode) => m.root.querySelector(`#seed-mode [data-mode="${mode}"]`);
-const setSelect = (m, id, v) => { const s = m.$(id); if (s && s.value !== v) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } };
 /** singularity method: 'local' (a centre picked by hand) or the global rotation field with one of its size fields */
-const method = (m, mode, cones) => { const c = chip(m, mode); if (c && !c.classList.contains('on')) c.click(); if (cones) setSelect(m, 'sel-cones', cones); };
-const isMethod = (m, mode, cones) => !!chip(m, mode)?.classList.contains('on') && (!cones || m.$('sel-cones').value === cones);
+/** the app starts with its cones 'greedy' while the list says 'uniform': so the app is asked, not the list, and told before the
+ *  chip starts it, or the first click on Uniform field would run From curvature */
+const method = (m, mode, cones) => {
+  const s = m.$('sel-cones'), c = chip(m, mode); if (cones && s && (s.value !== cones || S(m)?.coneMode !== cones)) { s.value = cones; s.dispatchEvent(new Event('change', { bubbles: true })); }
+  if (c && !c.classList.contains('on')) c.click();
+};
+const isMethod = (m, mode, cones) => !!chip(m, mode)?.classList.contains('on') && (!cones || S(m)?.coneMode === cones);
 const frozen = (m) => !!S(m).frozen;
 const edit = (tool, iconName, label, title) => ({ icon: iconName, label, title, sel: `#tool-chips [data-tool="${tool}"]`, off: (m) => !frozen(m), arm: true });
 const tick = (id, iconName, label) => ({ icon: iconName, label, check: id, fn: (m) => m.$(id).click(), on: (m) => m.$(id).checked });
@@ -70,6 +75,7 @@ function arrange(m) {
       { icon: 'patch', label: 'Patch rim', click: 'btn-patch-rim', title: m.$('btn-patch-rim')?.title },
       { icon: 'heal', label: 'Heal all', click: 'btn-heal-all', title: m.$('btn-heal-all')?.title },
     ], 'wv-in'));
+    m.pair = movePair(m); sm.after(m.pair.card); m.syncs.push(m.pair.sync);                        // Move pair: its card takes the place of these while the tool is on
   }
   // Display: layers, what the surface shows, the laths, the normal as a switch (over / under stays on: no option)
   const db = q('#display > .body');
@@ -152,7 +158,8 @@ export default {
     ] },
     { id: 'edit', name: 'Edit', icon: 'heal', title: 'Edit: heal the lattice in the field; Post Edit freezes it, then sites and edges are edited', sections: ['sec-edit'], bare: true, w: 244, tools: [
       { icon: 'heal', label: 'Heal pairs', click: 'btn-heal', title: 'heal 5-7 pairs in the field', off: (m) => frozen(m) || m.$('btn-heal').disabled },
-      { icon: 'post-edit', label: 'Post Edit', title: 'freeze the lattice: its sites leave the field and can be edited', fn: (m) => { if (!frozen(m)) m.$('btn-freeze').click(); }, on: frozen, off: (m) => !frozen(m) && m.$('btn-freeze').disabled },
+      { icon: 'post-edit', label: 'Post Edit', title: 'freeze the lattice: its sites leave the field and can be edited', fn: (m) => { if (!frozen(m)) m.$('btn-freeze').click(); else if (m.pair?.on()) m.WS.app.api.setTool(null); }, on: (m) => frozen(m) && !m.pair?.on(), off: (m) => !frozen(m) && m.$('btn-freeze').disabled },
+      { icon: 'move-pair', label: 'Move pair', title: 'two singular sites step one edge on, together, or a 5 or a 7 alone: fewer laths that cross themselves, less twist. Freezes the lattice first, as Post Edit does', fn: (m) => m.pair?.toggle(), on: (m) => !!m.pair?.on(), off: (m) => !m.pair || (!frozen(m) && m.$('btn-freeze').disabled) },
     ] },
     { id: 'grow', name: 'Formation', icon: 'formation', title: 'Formation: watch the growth, set the pattern parameters', sections: ['sec-growth', 'sec-solve'], w: 356, tools: [] },   // run, more steps and re-seed are on the play bar only
   ],

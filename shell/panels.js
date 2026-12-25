@@ -21,7 +21,7 @@ export class Panels {
   /** opts: { id, root, host, app, viewport, defs: { <panel>: { el, title, icon, mode, w, closed } }, form(), railZone(), menu(anchor, items), onChange() } */
   constructor(opts) {
     Object.assign(this, opts);
-    this.ids = Object.keys(this.defs); this.P = {}; this.sheet = null; this.tall = false; this.keep = null; this.fresh = true;
+    this.ids = Object.keys(this.defs); this.P = {}; this.sheet = null; this.tall = false; this.low = 0; this.keep = null; this.fresh = true;   // low: a tool that needs little room says how high its sheet is on an upright phone (px)
     let saved = null; try { saved = JSON.parse(localStorage.getItem('weave:panels3:' + this.id) || 'null'); } catch (e) { /* none */ }
     for (const id of this.ids) {
       const d = this.defs[id];
@@ -89,7 +89,7 @@ export class Panels {
         s.left = s.right = s.top = s.bottom = s.width = s.height = s.maxHeight = '';
       }
       if (this.sheet) {
-        if (form === 'phone-p') { const h = Math.round(BH * 0.46), ht = Math.round(BH * 0.84); hs.setProperty('--wv-sheet-h', (this.tall ? ht : h) + 'px'); vb = h; }
+        if (form === 'phone-p') { const h = Math.min(Math.round(BH * 0.46), this.low || Infinity), ht = Math.round(BH * 0.84); hs.setProperty('--wv-sheet-h', (this.tall ? ht : h) + 'px'); vb = h; }
         else vr = Math.round(Math.min(340, BW * 0.56));
       }
       this.inset = { l: Z, r: vr, b: vb };

@@ -237,7 +237,11 @@ export function mount(el, ad) {
 
   const off = discStore.onChange(() => safe(render));
   safe(render);
-  return { update: sync, render, destroy() { off(); stopSuggest(); } };
+  return {
+    update: sync, render, destroy() { off(); stopSuggest(); },
+    /** the settings s, and the joints J when no rule makes them again, as if they were set in the panel */
+    set(s, J = null) { if (!ad.ready()) return; go(clean(s), J, 'edit'); render(); },
+  };
 }
 
 // ------------------------------------------------------------------------------------------------ strands and their pieces

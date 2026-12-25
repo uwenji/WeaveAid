@@ -7,6 +7,7 @@ import { mount as mountDisc, mountStrands } from '../shell/disc-panel.js';
 import { assembleAdapter } from './disc-adapters.js';
 import { assembleShape } from './shape-adapters.js';
 import { remainLabels, barLines, wovenBars } from './assemble-lengths.js';
+import { wovenOrder } from './assemble-woven.js';
 import { landingURL } from '../shared/landing.js';
 import { store } from '../shared/store.js';
 
@@ -87,7 +88,7 @@ export default {
     if (dbody) {
       for (const c of [...dbody.children]) if (c.dataset.wvPart === 'material') { delete c.dataset.wvPart; drop(c); }   // (no part any more: a group's parts are shown and hidden by setGroup)
       const host = document.createElement('div'); host.dataset.wvPart = 'material'; dbody.prepend(host);
-      const panel = mountDisc(host, ad); m.syncs.push(() => panel.update());
+      const panel = m.discPanel = mountDisc(host, ad); m.syncs.push(() => panel.update());
     }
     const rl = m.$('ro-len'); if (rl) { const host = document.createElement('div'); rl.after(host); const map = mountStrands(host, ad); m.syncs.push(() => map.update()); }
     // ---- the panels as Ji drew them (5 Dec, WeaveAid/workspace-plan/panels/weave-panels-assemble.svg)
@@ -113,10 +114,13 @@ export default {
     // ---- Check, the colour of the bars (Ji, 15 Dec): woven at the step the History bar shows, a marked strip in its mark's
     // colour; the drop-down "colour" at the top of Lengths chooses woven (the default) or highlight (as it was)
     const bars = m.woven = wovenBars(m); bars.mount(); m.syncs.push(() => bars.update());
+    // ---- Woven (Ji, 25 Dec): a cell woven earlier than the plan has it, clicked, goes into the History bar there; the later
+    // cells keep their order (workspaces/assemble-woven.js)
+    const order = m.order = wovenOrder(m); order.mount(); m.syncs.push(() => order.update());
     tapTips(m);
   },
   /** the cards carry the short name of the pattern; the labels of the remaining length follow the view from here on */
-  ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); m.remain?.start(); m.woven?.start(); return landAt(m); },
+  ready(m) { for (const n of m.root.querySelectorAll('#pat-grid .pn')) n.textContent = n.textContent.replace(/ weave$/, ''); m.remain?.start(); m.woven?.start(); m.order?.start(); return landAt(m); },
   // the rail as Ji drew it (5 Dec): no tool rows, the controls are in the panel; Marker is a group of its own
   groups: [
     { id: 'pattern', name: 'Pattern', icon: 'pattern', title: 'Pattern: the weave pattern on the lattice and its centre', sections: ['sec-pat'], bare: true, w: 252, tools: [] },
@@ -143,13 +147,17 @@ export default {
       const mark = (h, what) => ({ icon: 'markers', label: 'Marker', title: `mark this ${what} as a reference on the model, or take its mark off`, run: () => { app.setMarkShow(true); app.markAt(h); } });
       if (!hit) { const n = (s.selSet || []).length; return n ? [{ icon: 'lengths', label: `Lengths of ${n} strip${n === 1 ? '' : 's'}`, title: 'show them in the length charts', run: () => { m.setGroup('check'); m.panels.open('setup'); } }] : []; }
       if (hit.kind === 'lath') return [mark(hit, 'strip')];
-      if (hit.kind !== 'cell' || (hit.onSurface && !['pattern', 'plan', 'marker', 'check', '*'].includes(g))) return [];
+      if (hit.kind !== 'cell') return [];
+      const woven = [m.order && m.order.act(hit.cell)].filter(Boolean);   // first, whatever group is in front: the hands are on the weave
+      // a cell can be marked whatever group is in front, as a strip can: with Setup closed nothing on the screen tells which
+      // group that is (Ji, 25 Dec: cells of the torus could not be marked; Discretise and Profile offered nothing on a cell)
+      if (hit.onSurface && !['pattern', 'plan', 'marker', 'check', '*'].includes(g)) return [...woven, mark({ kind: 'cell', cell: hit.cell }, 'cell')];
       const c = hit.cell, pat = app.PATTERNS[s.pattern], cs = s.w && s.w.pattern && s.w.pattern.centres ? s.w.pattern.centres : [];
       const start = { icon: 'starts', label: 'Start here', title: 'the weaving starts at this cell', run: () => app.pickCell(c, false) };
       const centre = pat && pat.centres ? { icon: 'manual-centre', label: cs.includes(c) && pat.centres !== 'one' ? 'Remove centre' : 'Centre here', title: 'the pattern is woven round this cell', run: () => app.toggleCentre(c) } : null;
       const list = [start, centre, mark({ kind: 'cell', cell: c }, 'cell')];
       if (g === 'pattern') list.unshift(...list.splice(1, 1)); else if (g === 'marker') list.unshift(...list.splice(2, 1));
-      return list;
+      return [...woven, ...list];
     },
     box(m, rect, how) {
       const s = S(m), app = m.WS.app, v = app.view; if (!s.plan || !v || !v.layers) return;

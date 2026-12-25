@@ -472,5 +472,17 @@
   "label": "Knot, free",
   "used": "Simulate · Contact, bar at the pointer",
   "no": 79
+ },
+ {
+  "name": "move-pair",
+  "label": "Move pair",
+  "used": "Model · Edit",
+  "no": 81
+ },
+ {
+  "name": "woven",
+  "label": "Woven",
+  "used": "Assemble · bar at the pointer",
+  "no": 82
  }
 ]

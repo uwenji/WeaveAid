@@ -442,7 +442,7 @@ function syncFrozenUI() {
   $('smooth-block').hidden = !f; $('btn-export-frozen').hidden = !f; $('btn-undo').disabled = !S.undo.length;
   for (const ch of WS.root.querySelectorAll('#tool-chips .chip')) ch.classList.toggle('on', ch.dataset.tool === S.tool);
   $('sl-smooth').value = S.smooth.sweeps; $('out-smooth').value = S.smooth.sweeps; $('ck-smooth-len').checked = S.smooth.mu > 0; $('ck-smooth-rim').checked = S.smooth.holdRim; $('ck-smooth-sing').checked = S.smooth.holdSing;
-  renderFrozenReadout();
+  renderFrozenReadout(); S.pair?.sync();
 }
 /** the one line under Freeze: the kink of the laths at their crossings, rms and largest (live: of the read-out, while the section is open) */
 function renderFrozenReadout() {
@@ -463,7 +463,7 @@ function renderFrozenReadout() {
 }
 
 // ------------------------------------------------------------------ edits of the frozen lattice (latedit.js)
-const TOOL_HINT = { heal: 'heal: click a 5 or a 7', rim: 'to rim: click a 5 or a 7', flip: 'flip: click a lattice edge', collapse: 'collapse: click a lattice edge', split: 'split: click a lattice edge', patch: 'patch: click a site of the rim' };
+const TOOL_HINT = { heal: 'heal: click a 5 or a 7', rim: 'to rim: click a 5 or a 7', flip: 'flip: click a lattice edge', collapse: 'collapse: click a lattice edge', split: 'split: click a lattice edge', patch: 'patch: click a site of the rim', pair: 'move pair: accept, or click a 5 or a 7' };
 /** the tool a click on the canvas uses (the same chip again, or Esc: none) */
 function setTool(t) {
   S.tool = S.frozen && t && t !== S.tool ? t : null; syncFrozenUI();
@@ -493,6 +493,7 @@ function patchRimNow() { return edit((c, F) => { const r = patchRim(c, F); if (r
 /** a click on the frozen lattice with a tool on: the 5 or 7, the rim site or the edge nearest to the point hit */
 function editAt(tool, x, y, z, site = -1) {
   const F = S.frozen, a = S.a; if (!F) return false;
+  if (tool === 'pair') return !!S.pair?.pick(site, x, y, z);
   if (tool === 'heal') {
     const sing = (i) => F.interior[i] === 1 && F.valence[i] !== 6, i = site >= 0 && sing(site) ? site : nearestSite(F, x, y, z, sing, 1.5 * a);
     if (i < 0) { setStatus('heal: no 5 or 7 there'); return false; }
@@ -1433,7 +1434,7 @@ function bind() {
   $('nav-proj').addEventListener('click', () => setProjection(S.projection === 'persp' ? 'ortho' : 'persp'));
   $('sl-turn').addEventListener('input', (e) => { S.turnSpeed = +e.target.value; $('out-turn').value = S.turnSpeed; if (S.turntable) view.setTurntable(true, S.turnSpeed); });
   WS.onWindow('keydown', (e) => {
-    if (e.key === 'Escape') { S.armPick = false; if (S.tool) setTool(null); gl.classList.remove('arm'); clearSelection(); return; }
+    if (e.key === 'Escape') { if (S.tool === 'pair' && S.pair?.back()) return; S.armPick = false; if (S.tool) setTool(null); gl.classList.remove('arm'); clearSelection(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
     if (k === 'h') view.home(); else if (k === 'f') view.fit(); else if (k === 't') setTurntable(!S.turntable); else if (k === 'p') setProjection(S.projection === 'persp' ? 'ortho' : 'persp'); else return;
@@ -1612,7 +1613,7 @@ async function main() {
   WS.frame(loop);
   setInterval(tick, 150);                                 // rAF stops in hidden tabs; keep the solver advancing anyway
 }
-window.LocalSH = S; S.api = { setTool, editAt, undoEdit, healAllNow, patchRimNow, selectLath, selectVertex, clearSelection, setTheme, setCentre, updateLaths, setTurntable, setProjection, setRefine, setSide, view, extract, reseedNow, setLayer, updatePrediction, globalField, loadCarrierByName, onDensityChange,
+window.LocalSH = S; S.api = { setTool, editAt, edit, undoEdit, healAllNow, patchRimNow, selectLath, selectVertex, clearSelection, setTheme, setCentre, updateLaths, setTurntable, setProjection, setRefine, setSide, view, extract, reseedNow, setLayer, updatePrediction, globalField, loadCarrierByName, onDensityChange,
   setSeedMode: (m) => WS.root.querySelector(`#seed-mode .chip[data-mode="${m}"]`).click(), setConeMode: (m) => { $('sel-cones').value = m; S.coneMode = m; $('row-cone-flat').hidden = m === 'uniform'; if (S.seedMode === 'global') reseedNow(); },
   setConeFlat: (on) => { $('ck-cone-flat').checked = !!on; $('ck-cone-flat').dispatchEvent(new Event('change')); },
   healNow, setStage, clearPins, findMotifs, pump, run: (target) => { if (lockedHint()) return; S.target = Math.min(S.maxSteps, target); syncStepsUI(); },

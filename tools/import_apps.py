@@ -99,10 +99,39 @@ SIM_DIRECT = """  if (knots?.picking()) { knots.onPick(p, frameAtPick); return; 
     status(`lath ${s} ${next.has(s) ? 'selected' : 'taken off'} · ${next.size} selected · group ${A.scene.strandGroup(s)}`);
     return;
   }"""
+# the strips of a plan that is gone on from, for its planner (PATCHES · assemble · "Woven")
+KEPT_CUT = """/** The strips of an earlier plan, kept as they are cut (opts.kept.cuts, one per strand: { offset, reversed, short,
+ *  pieces: [[lo, hi, ovTail, ovHead, underTail, underHead, nth]] }): a lath in the weaver's hand is not cut again when the
+ *  order changes. What does follow the order is which end of a joint lies beneath: the strip that is there first. */
+function cutKept(w, si, knotCell, C) {
+  const s = w.strands[si], walk = strandWalk(w, si, C.offset, C.reversed), n = C.pieces.length, t = (q) => knotCell[s.knots[walk.knotAt(q)]];
+  const pieces = C.pieces.map(([lo, hi, ovTail, ovHead, underTail, underHead, nth]) => { let born = Infinity; for (let q = lo; q <= hi; q++) born = Math.min(born, t(q)); return { lo, hi, ovTail, ovHead, underTail, underHead, nth, born }; });
+  pieces.forEach((P, j) => { for (const tail of [true, false]) {
+    if (!(tail ? P.ovTail : P.ovHead)) continue;
+    const Q = pieces[(j + (tail ? n - 1 : 1)) % n]; if (Q === P) continue;
+    const mine = t(tail ? P.lo : P.hi), its = t(tail ? Q.hi : Q.lo);
+    if (mine !== its) P[tail ? 'underTail' : 'underHead'] = mine < its; else if (P.born !== Q.born) P[tail ? 'underTail' : 'underHead'] = P.born < Q.born;
+  } });
+  return { offset: C.offset, reversed: C.reversed, pieces, short: C.short, walk };
+}
+
+"""
 PATCHES = {
     'model': [
         ('app.js', "fetch('manifest.json')", "fetch(WS.url('manifest.json'))", 1),
         ('app.js', 'Carrier.fromURL(m.file)', "Carrier.fromURL(WS.url('{big}' + m.file))", 1),
+        # Move pair, a tool of Edit (Ji, 24 Dec): the panel is workspaces/model-move-panel.js. The app keeps which tool is on,
+        # passes it the clicks and Esc, says when the frozen lattice changed, and does its edit as one step of Undo
+        ('app.js', "patch: 'patch: click a site of the rim' };",
+         "patch: 'patch: click a site of the rim', pair: 'move pair: accept, or click a 5 or a 7' };", 1),
+        ('app.js', "$('ck-smooth-sing').checked = S.smooth.holdSing;\n  renderFrozenReadout();\n}",
+         "$('ck-smooth-sing').checked = S.smooth.holdSing;\n  renderFrozenReadout(); S.pair?.sync();\n}", 1),
+        ('app.js', "  const F = S.frozen, a = S.a; if (!F) return false;\n",
+         "  const F = S.frozen, a = S.a; if (!F) return false;\n  if (tool === 'pair') return !!S.pair?.pick(site, x, y, z);\n", 1),
+        ('app.js', "if (e.key === 'Escape') { S.armPick = false;",
+         "if (e.key === 'Escape') { if (S.tool === 'pair' && S.pair?.back()) return; S.armPick = false;", 1),
+        ('app.js', "S.api = { setTool, editAt, undoEdit,",
+         "S.api = { setTool, editAt, edit, undoEdit,", 1),
     ],
     'assemble': [
         ('app.js', 'fetch(m.file)', 'fetch(WS.url(m.file))', 1),
@@ -126,6 +155,44 @@ PATCHES = {
          "try { paintCard(ctx, card.dataset.pat, cv.dataset.v, size, WS.cardStyle ? { ...colours, ...WS.cardStyle(card.dataset.pat, card.getAttribute('aria-checked') === 'true', dark) } : colours); }", 1),
         ('app.js', "for (const b of grid.children) b.setAttribute('aria-checked', String(b.dataset.pat === S.pattern));",
          "for (const b of grid.children) b.setAttribute('aria-checked', String(b.dataset.pat === S.pattern));\n  if (WS.cardStyle && grid.dataset.cur !== S.pattern) { grid.dataset.cur = S.pattern; requestAnimationFrame(drawPatternCards); }", 1),
+        # "Woven" (Ji, 25 Dec): a cell the weaver wove earlier than the plan has it goes into the History bar there. The
+        # order, the storage and the notice are workspaces/assemble-woven.js; the planner takes a plan to go on from
+        # (opts.kept): its tour with the cells moved, its strips as they are cut, their names, the directions already woven.
+        # A tour entry is a cell, or [cell, knots, strips] for a cell the weaver left half woven, with what is done of it: it comes again later in the tour
+        ('planner.js', "/** Everything the viewer and the tutorial need for one weave.\n", KEPT_CUT + "/** Everything the viewer and the tutorial need for one weave.\n", 1),
+        ('planner.js', "  const starts = Array.isArray(opts.starts)", "  const kept = opts.kept || null;                                    // a plan to go on from, its cells in the weaver's order (cutKept)\n  const starts = kept ? (kept.starts.length > 1 ? kept.starts : null) : Array.isArray(opts.starts)", 1),
+        ('planner.js', "const given = Array.isArray(opts.pieces) ?", "const given = !kept && Array.isArray(opts.pieces) ?", 1),
+        ('planner.js', "guard = given ? givenGuard(", "guard = kept ? null : given ? givenGuard(", 1),
+        ('planner.js', "starts.length > 1 ? multiTour(w, nbr, starts, guard) : null;", "starts.length > 1 ? (kept ? { ring: kept.ring, owner: kept.owner } : multiTour(w, nbr, starts, guard)) : null;", 1),
+        ('planner.js', "  const tour = multi ? multi.order :", "  let part = kept ? kept.tour.map(x => (Array.isArray(x) ? { knots: new Set(x[1]), strips: x[2] } : null)) : [];       // per entry of the tour: what is done of a cell left half woven\n  const tour = kept ? kept.tour.map(x => (Array.isArray(x) ? x[0] : x)) : multi ? multi.order :", 1),
+        ('planner.js', "for (const v of list) for (const e of fan[v]) if (knotCell[e] < 0 || cellIdx[v] < knotCell[e]) knotCell[e] = cellIdx[v]; };",
+         "list.forEach((v, k) => { for (const e of fan[v]) if (knotCell[e] < 0 && !(part[k] && !part[k].knots.has(e))) knotCell[e] = k; }); };", 1),
+        ('planner.js', "  const order = skipEmpty ? tour.filter((v, k) => fan[v].some(e => knotCell[e] === k)) : tour;\n",
+         "  const has = tour.map((v, k) => !skipEmpty || fan[v].some(e => knotCell[e] === k) || !!(part[k] && part[k].strips.length)), order = tour.filter((v, k) => has[k]), tourAt = tour.map((v, k) => k).filter(k => has[k]);\n  part = part.filter((x, k) => has[k]);\n  const again = tour.map((v, k) => (kept ? tour.slice(0, k).filter(x => x === v).length : 0)), cellKey = (ci) => `${order[ci]}${again[tourAt[ci]] ? '.' + again[tourAt[ci]] : ''}`;   // names a cell in the keys of its steps: 12, and 12.1 where cell 12 comes again\n", 1),
+        ('planner.js', "  const cuts = given ? ", "  const cuts = kept ? w.strands.map((s, si) => cutKept(w, si, knotCell, kept.cuts[si])) : given ? ", 1),
+        ('planner.js', "strandRank.forEach((si, r) => { label[si] = r + 1; });", "strandRank.forEach((si, r) => { label[si] = r + 1; }); if (kept) label.set(kept.label);", 1),
+        ('planner.js', "born: c.born, underTail: !!c.underTail, underHead: !!c.underHead }))", "born: c.born, underTail: !!c.underTail, underHead: !!c.underHead, nth: c.nth }))", 1),
+        ('planner.js', "byBirth.forEach((k, n) => { nth[k] = n; }); }", "byBirth.forEach((k, n) => { nth[k] = n; }); if (kept) pcs.forEach((c, k) => { nth[k] = c.nth; }); }", 1),
+        ('planner.js', "strand: si, p: k, q0: p.q0,", "strand: si, p: k, nth: nth[k], q0: p.q0,", 1),
+        ('planner.js', "      const P = pieces[pc.strand], other = P.list[Math.max(0, P.pieceOfKnot[pc.knots[zone[0]]])];\n",
+         "      const P = pieces[pc.strand], other = P.list[Math.max(0, P.pieceOfKnot[pc.knots[zone[0]]])], end = zone[0] === 0 ? 1 : 0, laid = kept && kept.laid.get(pc.id);   // laid: this strip was threaded with that end joined first (end 2: neither)\n      if (laid && laid.end === end) pc[end ? 'underTail' : 'underHead'] = !!laid.under;\n", 1),
+        ('planner.js', "      if (mFirst === mEnd && !jointsFirst.has(pc.id) &&", "      if (laid ? laid.end === end : mFirst === mEnd && !jointsFirst.has(pc.id) &&", 1),
+        ('planner.js', "jointsFirst.set(pc.id, [J]);\n", "{ jointsFirst.set(pc.id, [J]); pc.joinFirst = end; }\n", 1),
+        ('planner.js', "  const threadDir = (pc, ms, ci) => {\n", "  const threadDir = (pc, ms, ci) => {\n    const was = kept && kept.dirs.get(`${cellKey(ci)}:${pc.id}`); if (was) return was;               // woven already: the way it was threaded\n", 1),
+        ('planner.js', "${ci}:${march.id}", "${cellKey(ci)}:${march.id}", 2),             # a direction turned by hand stays with its cell when the order changes
+        ('planner.js', "${ci}:${pc.id}", "${cellKey(ci)}:${pc.id}", 2),
+        ('planner.js', "    fresh.sort((a, b) => ((ringRank", "    if (part[ci]) for (const id of part[ci].strips) { const pc = pieceList[id]; if (!inHand[id] && !fresh.includes(pc)) fresh.push(pc); }\n    fresh.sort((a, b) => ((ringRank", 1),
+        ('planner.js', "    if (steps.length === first) pushStep({ ...base, kind: 'close',", "    if (steps.length === first && part[ci]) { cellSteps.push(first - 1); continue; }\n    if (steps.length === first) pushStep({ ...base, kind: 'close',", 1),
+        ('planner.js', "base = { cell: c, cellIdx: ci, ring: ring[c],", "base = { cell: c, cellIdx: ci, at: tourAt[ci], placed: !!kept && kept.placed.has(tourAt[ci]), ring: ring[c],", 1),
+        ('planner.js', "last.closes = true; stepOf[c] = last.k; cellSteps.push(last.k);", "if (!part[ci]) { last.closes = true; stepOf[c] = last.k; } cellSteps.push(last.k);", 1),
+        ('planner.js', "    strips: given ? 'given'", "    strips: kept ? kept.strips : given ? 'given'", 1),
+        ('planner.js', "forced: guard ? guard.forced : 0, twice: cuts && given ?", "forced: kept ? kept.forced : guard ? guard.forced : 0, twice: kept ? kept.twice : cuts && given ?", 1),
+        ('algorithms.js', "pieces: base.pieces,", "pieces: base.pieces, kept: base.kept,", 1),
+        ('algorithms.js', "  if (picks) best = one('half',", "  if (base.kept) best = one(base.kept.rule, base.kept.start, undefined, base.kept.fromLoop ? base.kept.ring : undefined);   // (the weaver's own order: nothing to choose)\n  else if (picks) best = one('half',", 1),
+        ('app.js', "const r = runPlan(w, S.method, base, tuned || {}, S.weights, true), plan = r.plan;", "const r = runPlan(w, S.method, S.woven ? S.woven(base, tuned) : base, tuned || {}, S.weights, true), plan = r.plan;", 1),
+        ('app.js', "direction: st.dir, closesCell:", "direction: st.dir, placed: st.placed || undefined, closesCell:", 1),
+        ('history.js', "if (st.guest) cls.push('guest');", "if (st.guest) cls.push('guest'); if (st.placed) cls.push('placed');", 1),
+        ('history.js', "      return { cls, html: `<span class=\"g1\">", "      if (st.placed) title += ' — woven by you';\n      return { cls, html: `<span class=\"g1\">", 1),
     ],
     'simulate': [
         ('app.js', "'../examples/", "'examples/", '+'),

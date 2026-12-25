@@ -104,7 +104,7 @@ export function runPlan(w, method, base, x = {}, weights = null, view = false) {
   // the cell tour: from the picked cell(s), else from the start rule x.start — or, with none given, the best of the rules
   const maxLength = Lmax > 0 ? Lmax * Math.min(1, X.cut ?? 1) : 0, nbr = K > 1 ? neighbours(w) : null;
   const one = (rule, start, starts, levels) => {
-    const plan = planWeave(w, { start, starts, rule, levels, strategy: 'spiral', maxLength, overlap: base.k, distribution: 'start', hold: base.hold, flip: base.flip, follow: X.follow, strips: base.strips, pieces: base.pieces, finish: Math.floor(X.finish ?? 1) >= 1, rimRing: base.rimRing });
+    const plan = planWeave(w, { start, starts, rule, levels, strategy: 'spiral', maxLength, overlap: base.k, distribution: 'start', hold: base.hold, flip: base.flip, follow: X.follow, strips: base.strips, pieces: base.pieces, kept: base.kept, finish: Math.floor(X.finish ?? 1) >= 1, rimRing: base.rimRing });
     const q = planToSequence(w, plan);
     const m = replay(w, q.pieces, q.order, { G: 1, k: base.k, Lmax, lengths: q.lengths, ends: q.ends, weaverOf: q.weaverOf, weavers: q.weavers, lath: base.lath });
     delete m.seq; delete m.collideSeq; m.complete = true; plan.metrics = m; plan.ruleUsed = rule;
@@ -112,7 +112,8 @@ export function runPlan(w, method, base, x = {}, weights = null, view = false) {
   };
   const picks = base.picks && base.picks.length ? base.picks : null;
   let best = null;
-  if (picks) best = one('half', picks[0], K > 1 ? fillSeeds(w, nbr, picks.map(v => [v]), K).map(sd => sd[0]) : undefined);
+  if (base.kept) best = one(base.kept.rule, base.kept.start, undefined, base.kept.fromLoop ? base.kept.ring : undefined);   // (the weaver's own order: nothing to choose)
+  else if (picks) best = one('half', picks[0], K > 1 ? fillSeeds(w, nbr, picks.map(v => [v]), K).map(sd => sd[0]) : undefined);
   else {
     const hasRim = w.boundary.some(b => b), idx = Math.floor(X.start), rules = idx >= 0 ? [START_RULES[Math.min(3, idx)]] : START_RULES;
     // (the rule "rim" on a shape without one: a closed shape with a handle — a torus — starts from the shortest loop round

@@ -111,7 +111,7 @@ export class History {
     this.lanes.innerHTML = K > 1 ? Array.from({ length: K }, (_, i) => `<label class="lane" style="--wc:${WEAVER_HEX[i % WEAVER_HEX.length]}" title="weaver ${WEAVER[i]}: shown in the view and played"><input type="checkbox" data-w="${i}"${this.show[i] ? ' checked' : ''}><span class="lk">${WEAVER[i]}</span><span class="lbar"></span></label>`).join('') : '';
     // the chips: one per step, on the track of its weaver; the other tracks keep the column empty
     const chip = (st) => {
-      const cls = ['hs', st.kind]; if (st.guest) cls.push('guest'); if (st.closes) cls.push('closes'); if (st.closes && !st.rim && st.valence !== 6) cls.push('sing'); if (st.kind === 'close' && !st.nTicks) cls.push('empty');
+      const cls = ['hs', st.kind]; if (st.guest) cls.push('guest'); if (st.placed) cls.push('placed'); if (st.closes) cls.push('closes'); if (st.closes && !st.rim && st.valence !== 6) cls.push('sing'); if (st.kind === 'close' && !st.nTicks) cls.push('empty');
       const poly = st.closes ? cellGlyph(st.valence, st.rim, 16, plan.kind !== 'sequence' && st.cellIdx === 0 && K === 1 ? START_FILL : null) : '';
       let g1 = '', g2 = '', title;
       if (st.kind === 'add') { g1 = poly; g2 = lathGlyph(st.cont ? 'cont' : 'add', 16, colourOf ? colourOf(st.piece.id)[0] : '#E8C25A'); if (st.cont) cls.push('cont'); title = `${st.k + 1}: ${st.piece.label} · ${st.nNewCross} crossing${st.nNewCross === 1 ? '' : 's'}`; }
@@ -120,6 +120,7 @@ export class History {
       else { g1 = lathGlyph('done'); title = `${st.k + 1}: the weave is complete`; }
       // the weave meets itself in this step (shape.js planTopology): a ring on the chip — a loop round the shape, or round a patch still open
       if (st.loop) { cls.push('loop', st.loop === 'round' ? 'lround' : 'lhole'); title += ` — ${st.loopText}`; }
+      if (st.placed) title += ' — woven by you';
       return { cls, html: `<span class="g1">${g1}</span><span class="g2">${g2}</span>`, title: title.replace(/"/g, '&quot;') };
     };
     const chips = plan.steps.map(chip), rows = [];

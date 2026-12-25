@@ -620,20 +620,36 @@ function cutStrand(w, walk, maxL, overlap, distribution, singularSeg) {
   return pieces;
 }
 
+/** The strips of an earlier plan, kept as they are cut (opts.kept.cuts, one per strand: { offset, reversed, short,
+ *  pieces: [[lo, hi, ovTail, ovHead, underTail, underHead, nth]] }): a lath in the weaver's hand is not cut again when the
+ *  order changes. What does follow the order is which end of a joint lies beneath: the strip that is there first. */
+function cutKept(w, si, knotCell, C) {
+  const s = w.strands[si], walk = strandWalk(w, si, C.offset, C.reversed), n = C.pieces.length, t = (q) => knotCell[s.knots[walk.knotAt(q)]];
+  const pieces = C.pieces.map(([lo, hi, ovTail, ovHead, underTail, underHead, nth]) => { let born = Infinity; for (let q = lo; q <= hi; q++) born = Math.min(born, t(q)); return { lo, hi, ovTail, ovHead, underTail, underHead, nth, born }; });
+  pieces.forEach((P, j) => { for (const tail of [true, false]) {
+    if (!(tail ? P.ovTail : P.ovHead)) continue;
+    const Q = pieces[(j + (tail ? n - 1 : 1)) % n]; if (Q === P) continue;
+    const mine = t(tail ? P.lo : P.hi), its = t(tail ? Q.hi : Q.lo);
+    if (mine !== its) P[tail ? 'underTail' : 'underHead'] = mine < its; else if (P.born !== Q.born) P[tail ? 'underTail' : 'underHead'] = P.born < Q.born;
+  } });
+  return { offset: C.offset, reversed: C.reversed, pieces, short: C.short, walk };
+}
+
 /** Everything the viewer and the tutorial need for one weave.
  *  opts: {start, rule, strategy, maxLength (model units, 0 = no cut), overlap (crossings), distribution ('start' | 'even'), hold (crossings)} */
 export function planWeave(w, opts = {}) {
   const nbr = neighbours(w), nS = w.strands.length;
   const auto = chooseStart(w, nbr, opts.rule || 'half');
   // several weavers (opts.starts, one cell each): every cell to the nearest start, the tours interleaved (multiTour)
-  const starts = Array.isArray(opts.starts) && opts.starts.length > 1 ? opts.starts.filter(v => Number.isInteger(v) && v >= 0 && v < w.nV) : null;
+  const kept = opts.kept || null;                                    // a plan to go on from, its cells in the weaver's order (cutKept)
+  const starts = kept ? (kept.starts.length > 1 ? kept.starts : null) : Array.isArray(opts.starts) && opts.starts.length > 1 ? opts.starts.filter(v => Number.isInteger(v) && v >= 0 && v < w.nV) : null;
   // the strip rule (one woven part per strip): `follow` lattice edges — a strip woven up to closer than that is followed
   // before the cell is woven (0: never wait, always a new strip and a joint); `strips: 'shared'` = the earlier cell tour
   // (opts.pieces: the strips given — the joints set by a rule or by the simulation; the tour weaves every strip in one part)
-  const given = Array.isArray(opts.pieces) ? givenStrands(w, opts.pieces) : null;
+  const given = !kept && Array.isArray(opts.pieces) ? givenStrands(w, opts.pieces) : null;
   const strict = !!given || opts.strips !== 'shared', follow = Number.isFinite(opts.follow) && opts.follow >= 0 ? opts.follow : 4;
-  const fan = cellFans(w), guard = given ? givenGuard(w, fan, given) : strict ? strandGuard(w, fan, Math.round(2 * follow), opts.gap ?? 0) : null;
-  const multi = starts && starts.length > 1 ? multiTour(w, nbr, starts, guard) : null;
+  const fan = cellFans(w), guard = kept ? null : given ? givenGuard(w, fan, given) : strict ? strandGuard(w, fan, Math.round(2 * follow), opts.gap ?? 0) : null;
+  const multi = starts && starts.length > 1 ? (kept ? { ring: kept.ring, owner: kept.owner } : multiTour(w, nbr, starts, guard)) : null;
   const start = multi ? starts[0] : Number.isInteger(opts.start) && opts.start >= 0 && opts.start < w.nV ? opts.start : auto.cell;
   // the rings of the tour: lattice edges from the start cell — from the whole rim when the start lies on one (18 Nov: the
   // tour then goes round the rim first and the weave is a closed band from its first ring on, as ring to ring does; from
@@ -659,24 +675,27 @@ export function planWeave(w, opts = {}) {
   // what is begun is finished — the limbs of the shape (ears, branches) and the holes the weave closes round — unless
   // opts.finish === false (the tour as it was until 17 Nov: the rings from the start only)
   const limbsOf = opts.finish !== false && !multi ? (w._limbs || (w._limbs = limbs(w, nbr))) : null;
-  const tour = multi ? multi.order : cellOrder(w, nbr, start, ring, opts.strategy || 'spiral', provPiece, auto.singular, guard, limbsOf);
+  let part = kept ? kept.tour.map(x => (Array.isArray(x) ? { knots: new Set(x[1]), strips: x[2] } : null)) : [];       // per entry of the tour: what is done of a cell left half woven
+  const tour = kept ? kept.tour.map(x => (Array.isArray(x) ? x[0] : x)) : multi ? multi.order : cellOrder(w, nbr, start, ring, opts.strategy || 'spiral', provPiece, auto.singular, guard, limbsOf);
 
   // --- the fan of every cell: its ring crossings and the opposite crossing of each of its triangles. A crossing is made at
   //     the first cell (in the order) whose fan holds it: building a cell weaves its strips through each other completely,
   //     ring and free ends alike (Design update 3: "it intersects each lath, but it is not woven") ------------------------
   const nE = w.nE, cellIdx = new Int32Array(w.nV).fill(-1), knotCell = new Int32Array(nE).fill(-1), rim = new Uint8Array(nE);
   for (let e = 0; e < nE; e++) if (w.edgeTris[e].length < 2) rim[e] = 1;
-  const assign = (list) => { cellIdx.fill(-1); knotCell.fill(-1); list.forEach((v, k) => { cellIdx[v] = k; }); for (const v of list) for (const e of fan[v]) if (knotCell[e] < 0 || cellIdx[v] < knotCell[e]) knotCell[e] = cellIdx[v]; };
+  const assign = (list) => { cellIdx.fill(-1); knotCell.fill(-1); list.forEach((v, k) => { cellIdx[v] = k; }); list.forEach((v, k) => { for (const e of fan[v]) if (knotCell[e] < 0 && !(part[k] && !part[k].knots.has(e))) knotCell[e] = k; }); };
   assign(tour);
   // a cell whose fan is woven entirely by earlier cells has nothing to do: it is left out of the tour unless asked to
   // stay as a checkpoint (the ownership of the crossings does not change)
   const skipEmpty = opts.skipEmpty !== false;
-  const order = skipEmpty ? tour.filter((v, k) => fan[v].some(e => knotCell[e] === k)) : tour;
+  const has = tour.map((v, k) => !skipEmpty || fan[v].some(e => knotCell[e] === k) || !!(part[k] && part[k].strips.length)), order = tour.filter((v, k) => has[k]), tourAt = tour.map((v, k) => k).filter(k => has[k]);
+  part = part.filter((x, k) => has[k]);
+  const again = tour.map((v, k) => (kept ? tour.slice(0, k).filter(x => x === v).length : 0)), cellKey = (ci) => `${order[ci]}${again[tourAt[ci]] ? '.' + again[tourAt[ci]] : ''}`;   // names a cell in the keys of its steps: 12, and 12.1 where cell 12 comes again
   const skipped = tour.length - order.length;
   if (skipEmpty) assign(order);
   // --- strands numbered by first use; the weaver's walk starts at the first-woven crossing ------------------------------
   const firstCell = new Int32Array(nS).fill(1e9), offset = new Int32Array(nS), reversed = new Uint8Array(nS);
-  const cuts = given ? w.strands.map((s, si) => cutGiven(w, si, knotCell, given[si])) : strict ? w.strands.map((s, si) => cutByTimes(w, si, knotCell, maxL, overlap)) : null;   // the strips as given, or by when the tour makes their crossings
+  const cuts = kept ? w.strands.map((s, si) => cutKept(w, si, knotCell, kept.cuts[si])) : given ? w.strands.map((s, si) => cutGiven(w, si, knotCell, given[si])) : strict ? w.strands.map((s, si) => cutByTimes(w, si, knotCell, maxL, overlap)) : null;   // the strips as given, or by when the tour makes their crossings
   w.strands.forEach((s, si) => {
     let best = 1e9, bestI = 0;
     s.knots.forEach((e, i) => { if (knotCell[e] < best) { best = knotCell[e]; bestI = i; } });
@@ -685,7 +704,7 @@ export function planWeave(w, opts = {}) {
     else if (s.closed) offset[si] = bestI; else reversed[si] = bestI > (s.knots.length - 1) / 2 ? 1 : 0;
   });
   const strandRank = [...Array(nS).keys()].sort((a, b) => firstCell[a] - firstCell[b] || b - a);
-  const label = new Int32Array(nS); strandRank.forEach((si, r) => { label[si] = r + 1; });
+  const label = new Int32Array(nS); strandRank.forEach((si, r) => { label[si] = r + 1; }); if (kept) label.set(kept.label);
   const walks = w.strands.map((s, si) => strandWalk(w, si, offset[si], reversed[si]));
   /** tick number of knot index i of strand si, 1-based, along the weaver's walk */
   const tick = (si, i) => { const s = w.strands[si], K = s.knots.length; return s.closed ? ((i - offset[si] + K) % K) + 1 : (reversed[si] ? K - i : i + 1); };
@@ -697,7 +716,7 @@ export function planWeave(w, opts = {}) {
     const walk = walks[si], K = walk.K;
     // strict: own crossings [lo, hi] and the joint's overlap beyond them (ovTail / ovHead: laid over the strip it is joined
     // to — not woven by this strip); shared: consecutive pieces share the overlap, both woven through it
-    const pcs = cuts ? cuts[si].pieces.map(c => ({ q0: c.lo - c.ovTail, q1: c.hi + c.ovHead, ovTail: c.ovTail, ovHead: c.ovHead, born: c.born, underTail: !!c.underTail, underHead: !!c.underHead }))
+    const pcs = cuts ? cuts[si].pieces.map(c => ({ q0: c.lo - c.ovTail, q1: c.hi + c.ovHead, ovTail: c.ovTail, ovHead: c.ovHead, born: c.born, underTail: !!c.underTail, underHead: !!c.underHead, nth: c.nth }))
       : cutStrand(w, walk, maxL, overlap, distribution, sing(walk)).map(c => ({ q0: c.q0, q1: c.q1, ovTail: 0, ovHead: 0, born: 0 }));
     if (cuts) shortJoints += cuts[si].short;
     const pieceOfKnot = new Int32Array(K).fill(-1), pieceOfKnot2 = new Int32Array(K).fill(-1);   // the strip woven through a knot, and the one laid over it in a joint
@@ -707,13 +726,13 @@ export function planWeave(w, opts = {}) {
     const arcAt = (q) => (s.closed ? Math.floor(q / K) * total + arc[((q % K) + K) % K] : arc[Math.max(0, Math.min(K - 1, q))]);   // arc position of weaver-knot q (wrapping on a closed strand)
     const cutBefore = (q) => arcAt(q) - (s.closed || q > 0 ? walk.segLen(q - 1) / 2 : 0), cutAfter = (q) => arcAt(q) + (s.closed || q < K - 1 ? walk.segLen(q) / 2 : 0);
     // numbered by when they are threaded (strict), along the walk (shared)
-    const nth = pcs.map((c, k) => k); if (cuts) { const byBirth = pcs.map((c, k) => k).sort((x, y) => (pcs[x].born - pcs[y].born) || (pcs[x].q0 - pcs[y].q0)); byBirth.forEach((k, n) => { nth[k] = n; }); }
+    const nth = pcs.map((c, k) => k); if (cuts) { const byBirth = pcs.map((c, k) => k).sort((x, y) => (pcs[x].born - pcs[y].born) || (pcs[x].q0 - pcs[y].q0)); byBirth.forEach((k, n) => { nth[k] = n; }); if (kept) pcs.forEach((c, k) => { nth[k] = c.nth; }); }
     const info = pcs.map((p, k) => {
       const knots = []; for (let q = p.q0; q <= p.q1; q++) knots.push(walk.knotAt(q));
       const a0 = cutBefore(p.q0), a1 = cutAfter(p.q1), len = a1 - a0, n = knots.length;
       let introCell = 1e9; knots.forEach((i, m) => { if (m >= p.ovTail && m < n - p.ovHead) introCell = Math.min(introCell, knotCell[s.knots[i]]); });
       const id = pieceList.length;
-      const rec = { id, strand: si, p: k, q0: p.q0, q1: p.q1, ovTail: p.ovTail, ovHead: p.ovHead, underTail: !!p.underTail, underHead: !!p.underHead, knots, introCell, intro: -1, length: len, label: pcs.length > 1 ? `S${label[si]}.${nth[k] + 1}` : `S${label[si]}`,
+      const rec = { id, strand: si, p: k, nth: nth[k], q0: p.q0, q1: p.q1, ovTail: p.ovTail, ovHead: p.ovHead, underTail: !!p.underTail, underHead: !!p.underHead, knots, introCell, intro: -1, length: len, label: pcs.length > 1 ? `S${label[si]}.${nth[k] + 1}` : `S${label[si]}`,
         edges: knots.map(i => s.knots[i]), overs: knots.map(i => w.over(si, i)),   // the crossing of every knot of the piece, and whether the piece goes over there
         arcOf: (m) => arcAt(p.q0 + m) - a0 };                                   // arc position of the piece's m-th crossing from its start
       pieceList.push(rec); return rec;
@@ -755,11 +774,12 @@ export function planWeave(w, opts = {}) {
     let mFirst = -1; for (let m = pc.ovTail; m < n - pc.ovHead; m++) if (mFirst < 0 || knotCell[s.knots[pc.knots[m]]] < knotCell[s.knots[pc.knots[mFirst]]]) mFirst = m;
     for (const [nOv, zone, mEnd] of [[pc.ovTail, [...Array(pc.ovTail).keys()], pc.ovTail], [pc.ovHead, [...Array(pc.ovHead).keys()].map(x => n - pc.ovHead + x), n - pc.ovHead - 1]]) {
       if (!nOv) continue;
-      const P = pieces[pc.strand], other = P.list[Math.max(0, P.pieceOfKnot[pc.knots[zone[0]]])];
+      const P = pieces[pc.strand], other = P.list[Math.max(0, P.pieceOfKnot[pc.knots[zone[0]]])], end = zone[0] === 0 ? 1 : 0, laid = kept && kept.laid.get(pc.id);   // laid: this strip was threaded with that end joined first (end 2: neither)
+      if (laid && laid.end === end) pc[end ? 'underTail' : 'underHead'] = !!laid.under;
       const J = { piece: pc, other, n: nOv, tail: zone[0] === 0, under: zone[0] === 0 ? !!pc.underTail : !!pc.underHead, e: s.knots[pc.knots[mEnd > zone[0] ? zone[zone.length - 1] : zone[0]]], need: [...zone.map(m => s.knots[pc.knots[m]]), s.knots[pc.knots[mEnd]]] };
       J.ms = J.tail ? zone.slice().reverse() : zone.slice();           // overlap 1 … n: from the other strip's end into its woven part (the way the end is pushed in)
       // (a strip with a single crossing of its own between two joints: one end is threaded in first, the crossing is made, the other end is laid last)
-      if (mFirst === mEnd && !jointsFirst.has(pc.id) && knotCell[J.need[J.need.length - 1]] >= Math.max(...zone.map(m => knotCell[s.knots[pc.knots[m]]]))) jointsFirst.set(pc.id, [J]);
+      if (laid ? laid.end === end : mFirst === mEnd && !jointsFirst.has(pc.id) && knotCell[J.need[J.need.length - 1]] >= Math.max(...zone.map(m => knotCell[s.knots[pc.knots[m]]]))) { jointsFirst.set(pc.id, [J]); pc.joinFirst = end; }
       else jointsLast.push(J);
     }
   }
@@ -780,6 +800,7 @@ export function planWeave(w, opts = {}) {
   /** the threading direction of piece pc for the crossings at indices ms: toward the crossing made next (the side woven
    *  sooner in the order); if both sides are done, the end with less length to pull through */
   const threadDir = (pc, ms, ci) => {
+    const was = kept && kept.dirs.get(`${cellKey(ci)}:${pc.id}`); if (was) return was;               // woven already: the way it was threaded
     const s = w.strands[pc.strand], mFirst = Math.min(...ms), mLast = Math.max(...ms);
     let ahead = 1e9, behind = 1e9;
     pc.knots.forEach((i, m) => { if (!isOwn(pc, m)) return; const kc = knotCell[s.knots[i]]; if (kc <= ci) return; if (m > mLast) ahead = Math.min(ahead, kc); else if (m < mFirst) behind = Math.min(behind, kc); });
@@ -788,12 +809,13 @@ export function planWeave(w, opts = {}) {
   };
   const orderAlong = (pc, es, dir) => es.map(e => ({ e, m: Math.min(...passes(pc, e).map(ps => ps.m)) })).sort((a, b) => dir * (a.m - b.m)).map(x => x.e);
   for (let ci = 0; ci < order.length; ci++) {
-    const c = order[ci], E = fan[c].filter(e => knotCell[e] === ci), base = { cell: c, cellIdx: ci, ring: ring[c], valence: w.valence[c], rim: !!w.boundary[c], weaver: owner ? owner[c] : 0 };
+    const c = order[ci], E = fan[c].filter(e => knotCell[e] === ci), base = { cell: c, cellIdx: ci, at: tourAt[ci], placed: !!kept && kept.placed.has(tourAt[ci]), ring: ring[c], valence: w.valence[c], rim: !!w.boundary[c], weaver: owner ? owner[c] : 0 };
     const first = steps.length, made = new Set();
     // the new strips of this cell, in the order their strands appear around it (pieces of one strand in walk order)
     const ringRank = new Map(); w.cellSegs[c].forEach(([t, kk], j) => { const si = w.segStrand[3 * t + kk]; if (!ringRank.has(si)) ringRank.set(si, j); });
     const fresh = [];
     for (const e of E) for (const pc of knotPieces(e)) if (!inHand[pc.id] && !fresh.includes(pc)) fresh.push(pc);
+    if (part[ci]) for (const id of part[ci].strips) { const pc = pieceList[id]; if (!inHand[id] && !fresh.includes(pc)) fresh.push(pc); }
     fresh.sort((a, b) => ((ringRank.get(a.strand) ?? 99) - (ringRank.get(b.strand) ?? 99)) || (a.strand - b.strand) || (a.p - b.p));
     const inHandE = E.filter(e => knotPieces(e).every(pc => inHand[pc.id]));
     // 1. the marching strip: among the strips whose crossings here continue their woven part, the one most of these
@@ -862,11 +884,11 @@ export function planWeave(w, opts = {}) {
     if (march) {
       const done = madeIndices(march), ms = marchKnots.flatMap(e => passes(march, e).map(ps => ps.m));
       let dir = Math.min(...ms) > Math.max(...done) ? 1 : Math.max(...ms) < Math.min(...done) ? -1 : threadDir(march, ms, ci);
-      if (flip.has(`${ci}:${march.id}`)) dir = -dir;
+      if (flip.has(`${cellKey(ci)}:${march.id}`)) dir = -dir;
       // its crossings outward from its woven part — on both sides of it where the cell lies at both of its ends
       const lo = Math.min(...done), hi = Math.max(...done), away = (e) => Math.min(...passes(march, e).map(ps => (ps.m > hi ? ps.m - hi : ps.m < lo ? lo - ps.m : 0)));
       const both = ms.some(m => m > hi) && ms.some(m => m < lo), ordered = both ? orderAlong(march, marchKnots, dir).map((e, k) => ({ e, k, d: away(e) })).sort((x, y) => (x.d - y.d) || (x.k - y.k)).map(x => x.e) : orderAlong(march, marchKnots, dir);
-      pushStep({ ...base, kind: 'add', cont: true, piece: march, newPieces: [], dir, closes: false, flipKey: `${ci}:${march.id}`, layIds: new Set(layLead) }, weave(march, ordered, layLead));
+      pushStep({ ...base, kind: 'add', cont: true, piece: march, newPieces: [], dir, closes: false, flipKey: `${cellKey(ci)}:${march.id}`, layIds: new Set(layLead) }, weave(march, ordered, layLead));
       layLead = [];
       for (const e of ordered) made.add(e);
     }
@@ -876,16 +898,17 @@ export function planWeave(w, opts = {}) {
       inHand[pc.id] = 1; pc.intro = steps.length; pc.weaver = base.weaver;
       const ms = mine.flatMap(e => passes(pc, e).map(ps => ps.m));
       let dir = ms.length ? threadDir(pc, ms, ci) : 1;
-      if (flip.has(`${ci}:${pc.id}`)) dir = -dir;
+      if (flip.has(`${cellKey(ci)}:${pc.id}`)) dir = -dir;
       const ordered = orderAlong(pc, mine, dir);
-      pushStep({ ...base, kind: 'add', cont: false, piece: pc, newPieces: [pc], dir, closes: false, flipKey: `${ci}:${pc.id}`, layIds: new Set(layLead) }, [...(jointsFirst.get(pc.id) || []).filter(J => { const ready = J.need.slice(0, -1).every(e => knotStep[e] >= 0); if (!ready) jointsLast.push(J); return ready; }).flatMap(overlapTicks), ...weave(pc, ordered, layLead)]);   // the joint first — unless the strip it lies on is still being woven there in this cell: then when that is done
+      pushStep({ ...base, kind: 'add', cont: false, piece: pc, newPieces: [pc], dir, closes: false, flipKey: `${cellKey(ci)}:${pc.id}`, layIds: new Set(layLead) }, [...(jointsFirst.get(pc.id) || []).filter(J => { const ready = J.need.slice(0, -1).every(e => knotStep[e] >= 0); if (!ready) jointsLast.push(J); return ready; }).flatMap(overlapTicks), ...weave(pc, ordered, layLead)]);   // the joint first — unless the strip it lies on is still being woven there in this cell: then when that is done
       layLead = [];
       for (const e of ordered) made.add(e);
     }
     if (made.size !== E.length) throw new Error(`cell ${c}: ${E.length - made.size} crossings of the fan not made`);
     // 4. a cell already woven by its neighbours (kept in the tour as a checkpoint) gets an empty closing sub-step
+    if (steps.length === first && part[ci]) { cellSteps.push(first - 1); continue; }
     if (steps.length === first) pushStep({ ...base, kind: 'close', piece: null, newPieces: [], closes: true }, []);
-    const last = steps[steps.length - 1]; last.closes = true; stepOf[c] = last.k; cellSteps.push(last.k);
+    const last = steps[steps.length - 1]; if (!part[ci]) { last.closes = true; stepOf[c] = last.k; } cellSteps.push(last.k);
     for (let k = first; k < steps.length; k++) { steps[k].first = first; steps[k].groupNew = fresh; steps[k].last = last.k; }
   }
   // 5. the finished weave: every strip in its full colour
@@ -969,7 +992,7 @@ export function planWeave(w, opts = {}) {
   return { start, starts: multi ? starts : [start], K, owner, paths, autoStart: auto.cell, startScores: auto.scores, k: auto.k, ring, maxRing, ringSize, order, tour, skipped, cellIdx, stepOf, cellSteps, knotStep, knotCell, lockStep, rim, fan, steps, nSteps,
     label, tick, pieces, pieceList, pieceLabel, pieceAt, firstCell, offset, reversed, strandRank, singular, ang, nbr, totalLen, nPiecesAll: pieceList.length,
     maxLength: maxL, overlap, distribution, hold, strategy: opts.strategy || 'spiral', jumps, maxClips, newStripEvents,
-    strips: given ? 'given' : strict ? 'own' : 'shared', follow, limbs: limbsOf, fromRim: !!fromRim, fromLoop: !!levels, forced: guard ? guard.forced : 0, twice: cuts && given ? cuts.reduce((x, c) => x + (c.twice || 0), 0) : 0, shortJoints, joints: steps.reduce((n, st) => n + (st.nJoin || 0), 0) };
+    strips: kept ? kept.strips : given ? 'given' : strict ? 'own' : 'shared', follow, limbs: limbsOf, fromRim: !!fromRim, fromLoop: !!levels, forced: kept ? kept.forced : guard ? guard.forced : 0, twice: kept ? kept.twice : cuts && given ? cuts.reduce((x, c) => x + (c.twice || 0), 0) : 0, shortJoints, joints: steps.reduce((n, st) => n + (st.nJoin || 0), 0) };
 }
 
 const dir3 = (M, e0, e1) => { const d = [M[3 * e1] - M[3 * e0], M[3 * e1 + 1] - M[3 * e0 + 1], M[3 * e1 + 2] - M[3 * e0 + 2]], l = Math.hypot(...d) || 1; return d.map(x => x / l); };
