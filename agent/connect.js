@@ -4,13 +4,15 @@
 // time, then a key kept in this browser), and carries out the commands of commands.json that come in. The person sees
 // a chip in the top bar for as long as the line is open, with what is being done; the panel under it ends it.
 import * as awake from './awake.js';
+import { icon } from '../shell/icons.js';
 
 const PORT = +(localStorage.getItem('weave:claude:port') || 8791), V = 1, APP = 'weaveaid';
 const KEY = 'weave:claude:key', ON = 'weave:claude:on';                 // the key stays in this browser; "on" only in this tab, so that a reload comes back
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const store = (s, k, v) => { try { if (v === undefined) return s.getItem(k); if (v === null) s.removeItem(k); else s.setItem(k, v); } catch { /* private mode */ } return null; };
 // The key is sent once, by the server, for the right code. Later both sides sign two fresh numbers with it, so that a
-// program that only sits on the port learns nothing and is not obeyed.
+// program that only sits on the port gets no key and is not obeyed. (Not proof against a program made for this that stands
+// between a real server and the page: whoever can run one on this computer can do more than that.)
 const text = (s) => new TextEncoder().encode(s), b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function signs(key, mine, theirs) {
   const print = b64(await crypto.subtle.digest('SHA-256', text(key))), k = await crypto.subtle.importKey('raw', text(print), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -27,11 +29,11 @@ function disconnect() { store(sessionStorage, ON, null); close(); }
 function open(again = false) {
   clearTimeout(S.timer); if (S.ws) return; if (!again) { S.tries = 0; set('looking'); }
   let ws; try { ws = new WebSocket(`ws://127.0.0.1:${PORT}/page`); } catch { return close('', 'none'); }
-  S.ws = ws; const say = (d) => { if (ws.readyState === 1) ws.send(JSON.stringify(d)); }, key = store(localStorage, KEY), salt = key ? b64(crypto.getRandomValues(new Uint8Array(24))) : null; let opened = false, want = null; S.code = false;
+  S.ws = ws; const say = (d) => { if (ws.readyState === 1) ws.send(JSON.stringify(d)); }, key = store(localStorage, KEY), salt = key ? b64(crypto.getRandomValues(new Uint8Array(24))) : null; let opened = false, want = null, quiet = 0; S.code = false;
   const slow = setTimeout(() => { if (!opened) ws.close(); }, 60e3);                                  // the browser may be asking the person for permission
-  ws.onopen = () => { opened = true; clearTimeout(slow); say({ t: 'hello', v: V, app: APP, ...(salt ? { salt } : {}) }); };
+  ws.onopen = () => { opened = true; clearTimeout(slow); quiet = setTimeout(() => ws.close(), 6e3); say({ t: 'hello', v: V, app: APP, ...(salt ? { salt } : {}) }); };
   ws.onmessage = ({ data }) => {
-    let d; try { d = JSON.parse(data); } catch { return; } if (S.ws !== ws) return;
+    let d; try { d = JSON.parse(data); } catch { return; } if (S.ws !== ws) return; if (d.t !== 'key?') clearTimeout(quiet);
     if (d.t === 'key?' && salt && typeof d.salt === 'string') { signs(key, salt, d.salt).then(([mine, theirs]) => { want = theirs; say({ t: 'proof', mac: mine }); }, () => ws.close()); return; }
     if (d.t === 'on') {
       const fresh = S.code && typeof d.key === 'string'; if (!fresh && !(want && d.mac === want)) { store(sessionStorage, ON, null); return close('Another program answers in place of the WeaveAid server.', 'none'); }
@@ -45,7 +47,7 @@ function open(again = false) {
     if (d.t === 'do' && S.at === 'on') doit(d, say);
   };
   ws.onclose = () => {
-    clearTimeout(slow); if (S.ws !== ws) return; S.ws = null; for (const s of S.stops.values()) s.gone = true; S.stops.clear();
+    clearTimeout(slow); clearTimeout(quiet); if (S.ws !== ws) return; S.ws = null; for (const s of S.stops.values()) s.gone = true; S.stops.clear();
     if (store(sessionStorage, ON) && S.tries < 40) { set('back'); S.timer = setTimeout(() => open(true), Math.min(5000, 300 * 1.6 ** S.tries++)); }   // the Claude window with the hub was closed: another one takes over
     else { awake.stop(); store(sessionStorage, ON, null); set(S.at === 'back' ? 'off' : 'none'); }
   };
@@ -58,7 +60,7 @@ async function doit({ id, cmd, args }, say) {
   try {
     const R = await import('./run.js'), r = await R.run(cmd, args, ctx); say({ t: 'done', id, ok: r.out }); row.said = r.said;
   } catch (e) { if (!(e instanceof Error) || /^(Type|Reference|Range)Error$/.test(e.name)) console.error(e); say({ t: 'done', id, error: e?.message || String(e) }); row.said = 'not done'; }
-  S.stops.delete(id); if (cmd !== 'look') { S.log = [...S.log, row].slice(-5); draw(); }
+  if (S.stops.get(id) === me) S.stops.delete(id); if (cmd !== 'look') { S.log = [...S.log, row].slice(-5); draw(); }
 }
 awake.watch(() => !!S.doing || Object.values(window.weave.M).some((m) => { try { return m.id === 'model' ? m.WS.app.S.solver.steps < m.WS.app.S.target && !m.WS.app.S.frozen : m.def.running?.(m); } catch { return false; } }));
 
@@ -69,8 +71,8 @@ function draw() {
   if (chip) {
     if ((S.doing || S.at === 'back') && !chip.querySelector('.d')) chip.classList.toggle('tight', document.getElementById('wv-slot').offsetWidth < 450);   // a narrow bar: the dot alone, so that nothing beside it moves
     chip.hidden = !live; chip.classList.toggle('busy', !!S.doing);
-    const h = `<span class="wv-dot${S.at === 'back' ? ' stale' : ''}"></span><span class="n">Claude</span>${S.doing || S.at === 'back' ? `<span class="d">${esc(S.doing || 'connecting')}</span>` : ''}`;
-    if (chip.dataset.h !== h) { chip.dataset.h = h; chip.innerHTML = h; } chip.title = live ? 'Claude can work in this page. Click to see what it did, or to disconnect' : '';
+    const h = `<span class="wv-dot${S.at === 'back' ? ' stale' : ''}"></span>${icon('connect', 'sm')}<span class="n">Claude</span>${S.doing || S.at === 'back' ? `<span class="d">${esc(S.doing || 'connecting')}</span>` : ''}`;
+    if (chip.dataset.h !== h) { chip.dataset.h = h; chip.innerHTML = h; } chip.setAttribute('aria-label', `Claude${S.doing ? `: ${S.doing}` : ''}`); chip.title = live ? 'Claude can work in this page. Click to see what it did, or to disconnect' : '';
   }
   if (box?.isConnected) fill();
 }
@@ -83,7 +85,7 @@ function fill() {
     looking: '<p class="dim">Looking for the WeaveAid server on this computer…</p>',
     none: `${note || (SAFARI && !LOCAL ? '<p>Safari does not allow this from the web address. Open WeaveAid on your Mac (localhost), or use Chrome.</p>' : '<p>There is no WeaveAid server on this computer. Open Claude with WeaveAid installed, then try again.</p>')}${b('go', 'Try again', true)} ${b('help', 'How to install')}`,
     code: `${note}<p>${S.waiting ? 'Type the code Claude gave you.' : 'Ask Claude to connect to WeaveAid, and type the code it gives you.'}</p><form><input name="code" inputmode="numeric" autocomplete="off" maxlength="9" aria-label="code" placeholder="000 000"><button class="wv-btn primary">Connect</button></form>`,
-    on: `<p>Connected. Claude can work in this page.</p>${S.log.length ? `<table>${S.log.map((r) => `<tr><td>${r.time}</td><td>${esc(r.title)}${r.said ? ` <small>${esc(r.said)}</small>` : ''}</td></tr>`).join('')}</table>` : ''}${b('off', 'Disconnect')}`,
+    on: `<p>Connected. Claude can work in this page.</p>${S.doing ? `<p class="dim">Now: ${esc(S.doing)}</p>` : ''}${S.log.length ? `<table>${S.log.map((r) => `<tr><td>${r.time}</td><td>${esc(r.title)}${r.said ? ` <small>${esc(r.said)}</small>` : ''}</td></tr>`).join('')}</table>` : ''}${b('off', 'Disconnect')}`,
     back: `<p class="dim">The line to Claude broke. Looking for it…</p>${b('off', 'Disconnect')}`,
   }[S.at];
   if (box.dataset.h === h) return; const typed = box.querySelector('input')?.value; box.dataset.h = h; box.innerHTML = h;

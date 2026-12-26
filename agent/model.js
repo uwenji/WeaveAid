@@ -48,10 +48,11 @@ async function density(m, { edge_a_cm, sites }, ctx) {
   const h = S.baseCarrier?.h || S.carrier.h, want = edge_a_cm ? edge_a_cm / S.scale : Math.sqrt(S.carrier.area / (Math.sqrt(3) / 2 * sites)), most = [3, 2, 1, 0].find((l) => (S.baseCarrier?.n || 0) * 4 ** l <= 1.2e6) ?? 0, level = Math.min(most, Math.max(0, Math.ceil(Math.log2(6 * h / want) - 1e-9)));   // no finer than the app lets the person go
   if (level !== S.refine) await api.setRefine(level); await seeded(S, ctx); api.onDensityChange(want); return Math.abs(S.a - want) < 1e-6 * want ? null : `the surface allows an edge a between ${cm(6 * S.carrier.h * S.scale)} and ${cm(14 * S.carrier.h * S.scale)} cm here, so ${cm(S.a * S.scale)} cm was taken`;
 }
+let held = null;                                                       // the limit of steps before the last stop
 /** the growth stops where it stands. The limit of steps comes back with the next growth, whoever starts it */
 function hold(m) {
-  const { S, api, syncRun } = m.WS.app, was = S.target, s = S.solver, at = s.steps; S.playing = false; api.run(at); syncRun(); if (!(was > at)) return;
-  const t = setInterval(() => { if (S.target !== at) return clearInterval(t); if (S.solver && !S.seedPending && (S.solver !== s || S.solver.steps < at)) { clearInterval(t); api.run(was); } }, 300);
+  const { S, api, syncRun } = m.WS.app, was = held && S.target === held.at ? held.was : S.target, s = S.solver, at = s.steps; if (held) clearInterval(held.t); held = null; S.playing = false; api.run(at); syncRun(); if (!(was > at)) return;
+  const t = setInterval(() => { if (S.target !== at) { clearInterval(t); held = null; } else if (S.solver && !S.seedPending && (S.solver !== s || S.solver.steps < at)) { clearInterval(t); held = null; api.run(was); } }, 300); held = { t, was, at };
 }
 async function settle(m, seconds, ctx) {
   const { S } = m.WS.app, t0 = performance.now(); let told = 0;
@@ -60,7 +61,7 @@ async function settle(m, seconds, ctx) {
   return { ok: !!ok, seconds: Math.round((performance.now() - t0) / 1000) };
 }
 async function grown(m, t, picture) {
-  const S = S_(m); return { data: { ...summary(m), ...(t.ok ? { state: S.frozen ? 'frozen' : 'grown, stands still' } : { state: `still growing after ${t.seconds} s: call weaveaid_grow without values to wait on, or freeze it as it is` }), ...(t.ok ? lathCount(S) : {}) }, picture: picture === false ? null : await shot(m) };
+  const S = S_(m); return { data: { ...summary(m), ...(t.ok ? { state: S.frozen ? 'frozen' : !count(S) ? 'only seeded, no lattice yet: call weaveaid_grow without values to let it grow' : t.stopped ? 'stopped' : 'grown, stands still' } : { state: `still growing after ${t.seconds} s: call weaveaid_grow without values to wait on, or freeze it as it is` }), ...(t.ok ? lathCount(S) : {}) }, picture: picture === false ? null : await shot(m) };
 }
 
 async function grow(args, ctx) {
@@ -69,7 +70,7 @@ async function grow(args, ctx) {
   if (args.edge_a_cm != null && args.sites != null) throw new Error('Give edge_a_cm or sites, not both.');
   if (args.height_cm != null && args.width_cm != null) throw new Error('Give height_cm or width_cm, not both: the other sizes follow.');
   if (args.valence != null && method !== 'local centre' && !(method == null && S.seedMode === 'local')) throw new Error('valence belongs to the method local centre.');
-  if (args.stop) { hold(m); await sleep(200); return { ...(await grown(m, { ok: true }, args.picture)), said: 'stopped' }; }
+  if (args.stop) { await seeded(S, ctx); hold(m); await sleep(200); return { ...(await grown(m, { ok: true, stopped: true }, args.picture)), said: 'stopped' }; }
   if (!M0) await until(() => S.lat, 20, ctx);
   const before = { ...summary(m) }, again = surface != null || method != null || dense || args.valence != null;
   let name = null;
@@ -98,7 +99,7 @@ async function grow(args, ctx) {
   if (sized && !again) made.at = Date.now();
   const t = await settle(m, args.wait_s ?? 80, ctx), r = await grown(m, t, args.picture);
   if (again || sized) r.data.before = before; if (notes.length) r.data.notes = notes;
-  r.said = again || sized ? `${S.carrier.name}, ${count(S)} sites` : 'waited'; return r;
+  r.said = again || sized ? `${S.carrier.name}${count(S) ? `, ${count(S)} sites` : ''}` : 'waited'; return r;
 }
 
 async function freeze({ on = true, smoothing, replace, picture }, ctx) {
@@ -110,10 +111,10 @@ async function freeze({ on = true, smoothing, replace, picture }, ctx) {
     unfreeze(); api.run(10000); made.at = Date.now(); await sleep(300);
     return { data: { ...summary(m), state: 'growing again', ...(k ? { notes: [`the edited lattice is kept as ${k}`] } : {}) }, picture: picture === false ? null : await shot(m), said: 'growing again' };
   }
-  const was = !!S.frozen, early = !was && !still(S) && growing(S);
+  const was = !!S.frozen, sweeps = S.smooth.sweeps, early = !was && !still(S) && growing(S);
   await until(() => !S.seedPending && !S.healing, 60, ctx); if (!was) await freezeNow(); if (!S.frozen) throw new Error(S.msg || 'There is nothing to freeze yet: grow a lattice first.');
   if (smoothing != null) { api.setSmooth({ sweeps: smoothing }); await sleep(200); }
-  made.at = Date.now();
+  if (!was || S.smooth.sweeps !== sweeps) made.at = Date.now();                                      // called again only to read it: nothing new
   return { data: { ...summary(m), ...lathCount(S), ...(await hard(S)), ...(S.frozen.now?.shape?.folded ? { folded_triangles: S.frozen.now.shape.folded } : {}), ...(was && smoothing == null ? { note: 'it was frozen already' } : {}), ...(early ? { note: 'it was still growing: this is the lattice of that moment' } : {}) }, picture: picture === false ? null : await shot(m), said: `${count(S)} sites` };
 }
 

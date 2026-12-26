@@ -39,21 +39,32 @@ function waiting() {
   const w = W(), m = w.M.model, L = w.store.lattice; if (!m?.ready || !(made.at || L?.source === 'model') || (L && L.source !== 'model' && made.at <= L.time)) return null;
   let cur = null; try { cur = w.DEFS.model.lattice.current(m); } catch { /* growing */ } return cur && (cur.key !== m.latKey || m.dirty || L?.source !== 'model') ? cur : null;
 }
+/** another lattice in Model while the shared one is newer and comes from elsewhere: it is only taken when it is asked for */
+export function apart() {
+  const w = W(), m = w.M.model, L = w.store.lattice; if (!m?.ready || !L || L.source === 'model' || waiting()) return null;
+  try { return w.DEFS.model.lattice.current(m); } catch { return null; }
+}
+export const apartNote = (cur, id = 'assemble') => `Model holds another lattice (${cur.name}, ${cur.sites} sites), which is not the shared one: weaveaid_open with in: ${id} and model_lattice: true takes it`;
 const broken = new Set();
 /** the workspace shows the newest lattice; { taken: its name, half: it was still growing } when it changed.
- *  guard(m, lat) throws when work there would be lost; before(m, lat) runs after it; force: also over "Keep this one" */
-export async function newest(id, ctx, { guard, before, force } = {}) {
-  const w = W(), M = w.M, model = M.model, half = !!waiting() && made.half(model);
-  if (waiting()) { model.share = true; w.publish(model, 'grown'); }
+ *  guard(m, lat) throws when work there would be lost, and keeps it otherwise; before(m, lat) runs after it; fits(lat): a
+ *  width that before() sets goes with it; force: also over "Keep this one"; own: the lattice of Model, whatever is shared */
+export async function newest(id, ctx, { guard, before, fits, force, own } = {}) {
+  const w = W(), M = w.M, model = M.model, L = w.store.lattice, half = !!model?.ready && (!!waiting() || w.state.ws === 'model') && made.half(model);
+  const stay = !force && !!L && M[id]?.ready && M[id].seen === L.version && w.store.held[id] !== L.version && made.at <= L.time;   // "Keep this one", and nothing was grown by a command since
+  if ((waiting() && !stay) || (own && apart())) { model.share = true; w.publish(model, 'grown'); }
   const was = !!M[id], m = await front(id, ctx), lat = w.store.lattice; if (!lat || w.store.held[id] === lat.version) return { m, taken: was ? null : lat?.name || null, half: !was && half };
   const no = new Error(`${NAME[id]} could not take the lattice ${lat.name}.`), nr = `${id} ${lat.version}`;
   if (m.seen === lat.version && !force) { if (broken.has(nr)) throw no; return { m, taken: null, kept: true }; }   // the person chose "Keep this one"
-  guard?.(m, lat); if (before) { before(m, lat); await until(() => !(id === 'simulate' && m.WS.app.A.busy), 20, ctx); }
-  const q = w.DEFS[id].lattice.check?.(m, lat); if (q) throw new Error(`The newest lattice (${lat.name}, ${lat.sites} sites) ${q.text} Give the lath a width that fits with weaveaid_set_lath, or grow the lattice at its real size.`);
+  const wide = () => { const q = w.DEFS[id].lattice.check?.(m, lat), most = widest(lat); if (q) throw new Error(`The newest lattice (${lat.name}, ${lat.sites} sites) ${q.text} Call weaveaid_set_lath with a width_mm that fits${most ? ` (${most} at most)` : ''}: it takes the lattice in the same call. Or grow the lattice at its real size.`); };
+  if (!fits?.(lat)) wide(); guard?.(m, lat);                                                         // nothing is changed or kept for a lattice that cannot come in
+  if (before) { before(m, lat); await until(() => !(id === 'simulate' && m.WS.app.A.busy), 20, ctx); wide(); }
   await w.take(m, {});
   if (!await until(() => w.store.held[id] === lat.version && !m.busy, 60, ctx)) { broken.add(nr); throw no; }
   await sleep(320); return { m, taken: lat.name, half };                                             // the shell and the shared joints follow within a quarter of a second
 }
+/** the widest lath in mm that can be woven on a lattice: half its edge a. null when it does not say how large it is */
+export const widest = (lat) => (lat.a > 0 && lat.scale > 0 ? Math.floor(50 * lat.a * lat.scale) / 10 : null);
 /** what a command says that reads an earlier lattice than the newest one: nothing when there is no newer one */
 export function older(id) {
   const w = W(), m = w.M[id], L = w.store.lattice; if (!m?.ready || id === 'model') return {};

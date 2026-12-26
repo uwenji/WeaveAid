@@ -76,7 +76,7 @@ export function mount(m) {
     }
     if (cur.length) sc.extra[KEY] = cur; else delete sc.extra[KEY];
     if (how === 'fixed' && !sc.contact.rot_friction) { const r = $('ck-rotf'); if (r && !r.checked) { r.click(); note = ' · rotational friction is switched on: a fixed knot holds against turning through it (Contact › knot mechanics)'; } }
-    apply(); render();
+    apply(); render(); if (A.model) A.model.converged = false;       // a knot that is held or let go: what was converged was of before
     app.status(`${done.size} knot${done.size === 1 ? '' : 's'} ${how === 'fixed' ? 'fixed: no slide, no turn' : how === 'swivel' ? 'set to swivel: no slide, free to turn' : 'let go'}${note}`);
   }
   /** what the bar at the pointer offers for a selection of knots while Contact is in front */

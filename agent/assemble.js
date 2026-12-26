@@ -1,5 +1,5 @@
 // Commands 8 to 11: Assemble. Plan, compare cut lengths, go to a step, mark.
-import { W, front, newest, older, keepLattice, some, shot, cm, mm, until, sleep, Yes } from './run.js';
+import { W, front, newest, older, apart, apartNote, keepLattice, some, shot, cm, mm, until, sleep, Yes } from './run.js';
 import { discStore } from '../shared/disc-store.js';
 import { statsOf } from '../shared/discretisation.js';
 
@@ -30,7 +30,7 @@ export function pieces(m) {
 }
 export function marks(m) {
   const S = S_(m), label = (x) => S.plan.pieceList.find((p) => p.strand === x.strand && p.knots.includes(x.knot))?.label;
-  return { shown: S.markShow, marks: S.markers.slice(0, 300).map((x) => ({ ...(x.kind === 'cell' ? { cell: x.cell } : { piece: label(x) }), name: x.name, colour: x.colour })), woven_early: m.order?.record ? m.order.record.edits.map((e) => e.cell) : [] };
+  return { shown: S.markShow, ...(S.markers.length > 300 ? { cut: `only the first 300 of ${S.markers.length}` } : {}), marks: S.markers.slice(0, 300).map((x) => ({ ...(x.kind === 'cell' ? { cell: x.cell } : { piece: label(x) }), name: x.name, colour: x.colour })), woven_early: m.order?.record ? m.order.record.edits.map((e) => e.cell) : [] };
 }
 const plain = (m) => { m.discPanel.update(); return until(() => S_(m).plan && !S_(m).tuning, 60); };
 
@@ -58,10 +58,11 @@ async function plan(args, ctx) {
     m.discPanel.set(n); await plain(m);
   }
   if (args.start_cell != null && S.plan.start !== args.start_cell) { A.pickCell(args.start_cell, false); await plain(m); }
-  if (m.order?.state === 'ask' && args.replace) { m.order.answer(false); await plain(m); }
+  if (m.order?.state === 'ask' && args.replace && !keptAs) {                                     // (the record hangs on the lattice that was just kept: at another size the person is asked on the screen)
+    m.order.answer(false); await plain(m); }
   await sleep(320); const data = summary(m);
   const notes = []; if (args.start_cell != null && S.plan.start !== args.start_cell) notes.push(`this pattern begins at cell ${S.plan.start} whatever start is asked`);
-  if (taken) data.took_lattice = taken; if (half) notes.push(HALF); if (keptAs) notes.push(`the lattice that was here is kept as ${keptAs}`); if (kept) notes.push('the person chose to keep this lattice here, though a newer one exists');
+  if (taken) data.took_lattice = taken; if (half) notes.push(HALF); if (keptAs) notes.push(`the lattice that was here is kept as ${keptAs}`); if (kept) notes.push('the person chose to keep this lattice here, though a newer one exists'); const other = taken ? null : apart(); if (other) notes.push(apartNote(other));
   if (notes.length) data.notes = notes;
   if (change) { const keys = ['pattern', 'lath_cm', 'cut_cm', 'overlap', 'cut_rule', 'start_cell', 'step', 'pieces', 'laths_to_buy', 'waste_percent']; data.before = Object.fromEntries(keys.map((k) => [k, before[k]])); } else if (taken && had) data.before = { lattice: had.lattice, cells: had.cells };
   return { data, picture: args.picture === false ? null : await shot(m), said: `${data.pieces} pieces, ${data.steps} steps` };
@@ -110,7 +111,8 @@ async function mark(args, ctx) {
     if (!args.woven) { if (!noted()) throw new Error(`Cell ${c} is not marked as woven early.`); history.go(S.plan.stepOf[c]); const a = m.order.act(c); if (a?.label !== 'Undo woven') throw new Error(`Cell ${c} could not be put back.`); a.run(); }
     else { if (S.plan.stepOf[c] <= S.step) throw new Error(`Cell ${c} is woven already at step ${S.plan.stepOf[c] + 1}; the bar stands at step ${S.step + 1}.`); if (S.plan.kind === 'sequence' || S.plan.guests || !S.plan.fan) throw new Error('With this pattern a cell cannot be woven out of turn.');
       const a = m.order.act(c); if (a?.label !== 'Woven') throw new Error(`Cell ${c} has no woven neighbour at step ${S.step + 1}. Go to the step the person has reached first (weaveaid_go_to_step), and ask for it if you do not know it.`); a.run(); }
-    await sleep(200); return end({ cell: c, woven: noted(), cells_marked_woven: early(m), step: S.step + 1, before: { step: was } }, args.woven ? `cell ${c} woven` : `cell ${c} back`);
+    await sleep(200); const next = args.woven && !noted() && S.plan.stepOf[c] <= S.step;           // the plan had it next: the bar went on to it, and there is nothing to note
+    return end({ cell: c, woven: noted() || next, ...(next ? { note: 'the plan weaves this cell next anyway: the History bar went on to it' } : {}), cells_marked_woven: early(m), step: S.step + 1, before: { step: was } }, args.woven ? `cell ${c} woven` : `cell ${c} back`);
   }
   const at = () => S.markers.findIndex((x) => (p ? x.kind === 'strip' && x.strand === p.strand && p.knots.indexOf(x.knot) >= p.ovTail && p.knots.indexOf(x.knot) < p.knots.length - p.ovHead : x.kind === 'cell' && x.cell === c));
   const had = at(), old = had >= 0 ? { name: S.markers[had].name, colour: S.markers[had].colour } : 'no mark', on = !args.remove;

@@ -90,7 +90,7 @@ function strandHeightFn(sc) { return sc.hybrid.enabled ? (s) => sc.heightOfStran
 function setScene(sc, meshBytes, meshName, opts = {}) {
   const mesh = Mesh.fromBytes(meshBytes, meshName, sc.mesh.scale); if (!mesh.nF) throw new Error(`${meshName} has no triangles`);
   stopRun();
-  A.scene = sc; A.meshBytes = meshBytes; A.meshName = meshName; A.sceneName = sc.name || 'scene';
+  A.scene = sc; A.meshBytes = meshBytes; A.meshName = meshName; A.sceneName = WS.plain(sc.name || 'scene');
   A.mesh = mesh;
   A.selection = []; A.lathSel = new Set(); A.pieceSel = new Set(); A.utm = A.utm || null; A.probeTrace = [];
   sc.discretize = discretizeParams(sc.discretize);

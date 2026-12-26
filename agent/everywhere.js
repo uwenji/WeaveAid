@@ -1,5 +1,5 @@
 // Commands 1 to 4: say what is open, a picture, open, export.
-import { W, front, newest, older, shot, view, kept, b64, bytes, cm, round, until, NAME, sleep } from './run.js';
+import { W, front, newest, older, apart, apartNote, keepLattice, shot, view, kept, b64, bytes, cm, round, until, NAME, sleep } from './run.js';
 import { examples } from '../shared/examples.js';
 import { describe } from '../shared/lattice.js';
 import * as model from './model.js';
@@ -22,6 +22,7 @@ async function look({ about = 'overview' }) {
   }
   const data = { in_front: NAME[w.state.ws], shared_lattice: shared() };
   for (const id of ['model', 'assemble', 'simulate']) { const m = w.M[id]; try { data[id] = m?.ready && m.WS.app ? { ...PARTS[id].summary(m), ...older(id) } : 'not opened yet'; } catch { data[id] = 'opening'; } }
+  const own = apart(); if (own && data.model?.surface) data.model.not_shared = apartNote(own);
   if (kept.length) data.kept = kept.map((k) => ({ name: k.name, kind: k.kind, at: k.time }));
   return { data };
 }
@@ -46,11 +47,11 @@ async function lattice({ name, fileName, data, scale, height_cm }, to, ctx, repl
   const w = W(), before = shared(), notes = [], D = (() => { try { return describe(fileName, data); } catch { return null; } })();
   if (height_cm) { if (!(D?.size[2] > 1e-9)) throw new Error(`${fileName} is flat, so a height cannot give its size.`); scale = height_cm / D.size[2]; }
   else if (D && !(scale > 0) && !(D.scale > 0)) { scale = 1; notes.push('the file does not say how large it is: 1 unit was taken as 1 cm. Tell the person the size, and open it again with height_cm if it is wrong'); }
-  const k = guarded(to, replace, 'Another lattice'); if (k) notes.push(`what was in ${NAME[to]} is kept as ${k}`);
+  if (!replace) guarded(to, false, 'Another lattice');                                                 // asks before anything changes; what is there is kept once the new one fits
   try { w.store.set({ name, fileName, bytes: data, scale, sourceKind: 'file' }, null); } catch { throw new Error(`${fileName} is not a lattice WeaveAid can read (OBJ or STL).`); }
   if (!w.store.lattice.triangles) throw new Error(`${fileName} has no triangles: a lattice is a triangle mesh.`);
   if (w.M.model) w.M.model.share = false;
-  const { m } = await newest(to, ctx, {}); return { m, before, notes };
+  let k = null; const { m } = await newest(to, ctx, { guard: (x) => { k = PARTS[to].guard(x, true); } }); if (k) notes.push(`what was in ${NAME[to]} is kept as ${k}`); return { m, before, notes };
 }
 async function open(args, ctx) {
   const w = W(), to = args.in || 'assemble', ex = await examples();
@@ -90,8 +91,8 @@ async function open(args, ctx) {
     return { data: { opened: f.name, in: NAME[to], lattice: shared(), ...more(o) }, picture: await shot(o.m), said: f.name };
   }
   if (args.in) {
-    let k = null; const { m, taken } = await newest(to, ctx, { force: true, guard: (x) => { k = PARTS[to].guard(x, args.replace, 'The newest lattice'); } });   // asked for by name: also over "Keep this one"
-    return { data: { in: NAME[to], lattice: shared(), ...(taken ? { taken } : { note: `${NAME[to]} shows the newest lattice already` }), ...(k ? { kept_as: k } : {}) }, picture: await shot(m), said: `newest lattice in ${NAME[to]}` };
+    let k = null; const own = args.model_lattice ? apart() : null, { m, taken } = await newest(to, ctx, { force: true, own: !!own, guard: (x) => { k = PARTS[to].guard(x, args.replace, 'The newest lattice') || (own && to === 'assemble' ? keepLattice(x) : null); } }), left = taken ? null : apart();   // asked for by name: also over "Keep this one"
+    return { data: { in: NAME[to], lattice: shared(), ...(taken ? { taken } : { note: `${NAME[to]} shows the ${left ? 'shared' : 'newest'} lattice already${left ? `. ${apartNote(left, to)}` : ''}` }), ...(k ? { kept_as: k } : {}) }, picture: await shot(m), said: `newest lattice in ${NAME[to]}` };
   }
   return { data: { surfaces: ex.surfaces.map((x) => x.name), lattices: ex.lattices.map((x) => (x.note ? `${x.name}: ${x.note}` : x.name)), scenes: ex.scenes.map((x) => x.name), kept: kept.map((k) => `${k.name} (${k.kind})`), use: 'surfaces: weaveaid_grow with surface and height_cm. lattices and scenes: this command with example.' } };
 }

@@ -210,6 +210,7 @@ PATCHES = {
         ('calib_ui.js', 'const calib = JSON.parse(await cf.text());', 'const calib = WS.plain(JSON.parse(await cf.text()), true);', 1),
         ('calib_ui.js', 'Scene.fromJSON(JSON.parse(sceneText),', 'Scene.fromJSON(WS.plain(JSON.parse(sceneText)),', 1),
         ('calib_ui.js', 'applySet(JSON.parse(await f.text()));', 'applySet(WS.plain(JSON.parse(await f.text())));', 1),
+        ('app.js', "A.sceneName = sc.name || 'scene';", "A.sceneName = WS.plain(sc.name || 'scene');", 1),
         # a mesh that cannot be read leaves the scene that is open as it is
         ('app.js', '  stopRun();\n  A.scene = sc; A.meshBytes = meshBytes;', '  const mesh = Mesh.fromBytes(meshBytes, meshName, sc.mesh.scale); if (!mesh.nF) throw new Error(`${meshName} has no triangles`);\n  stopRun();\n  A.scene = sc; A.meshBytes = meshBytes;', 1),
         ('app.js', '  A.mesh = Mesh.fromBytes(meshBytes, meshName, sc.mesh.scale);\n', '  A.mesh = mesh;\n', 1),
