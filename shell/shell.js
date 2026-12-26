@@ -118,6 +118,7 @@ function moreMenu(anchor) {
     ...(m ? Object.entries(m.panels.defs).filter(([, p]) => p.rail !== false).map(([pid, p]) => ({ icon: p.icon, label: p.title + ' panel', cur: m.panels.visible(pid), run: () => (m.panels.visible(pid) ? m.panels.close(pid) : m.panels.open(pid)) })) : []),
     { icon: 'setup', label: 'Reset the panels', sub: 'of this workspace, to where they started', off: !m, run: () => { m.panels.reset(); syncRail(); } },
     { icon: 'pick-knots', label: 'Mouse and touch', sub: 'how to select, turn, pan and zoom', run: () => openNav() },
+    ...window.weave.more.map((f) => f()),                            // agent/connect.js: Connect to Claude
     '-',
     ...docs.map(d => ({ icon: 'info', label: d.label, sub: d.sub, run: () => window.open(d.href, '_blank', 'noopener') })),
     ...(docs.length ? ['-'] : []),
@@ -532,6 +533,7 @@ function boot() {
   renderLattice();
   switchTo(h ? h.ws : 'model');
   setInterval(tick, 250);
-  window.weave = { M, state, store, switchTo, DEFS };                // for the console
+  Object.assign(window.weave, { M, state, store, switchTo, DEFS, tick, take, publish, toast, openMenu, closeMenu });   // for the console, and for agent/ (Connect to Claude)
 }
+window.weave = { more: [] };
 boot();

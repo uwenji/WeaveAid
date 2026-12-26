@@ -1,0 +1,192 @@
+// Commands 12 to 15: Simulate. The lath, supports and loads, run, results. A scene has units of its own: here everything
+// is turned into cm, mm, N, GPa on the way in and out.
+import { W, front, newest, shot, keep, cm, round, until, sleep, Yes, NAME } from './run.js';
+import { discStore } from '../shared/disc-store.js';
+
+const A_ = (m) => m.WS.app.A, U = (m) => A_(m).scene.units;
+const toCm = (m) => 100 * U(m).L, toN = (m) => U(m).F;                                  // scene length → cm, scene force → N
+const fire = (e, t = 'change') => e.dispatchEvent(new Event(t, { bubbles: true }));
+const bind = (m, path, v) => { const e = m.root.querySelector(`[data-bind="${path}"]`); if (e.type === 'checkbox') e.checked = !!v; else e.value = v; fire(e, e.type === 'range' ? 'input' : 'change'); };
+const redraw = (m) => { m.WS.app.refreshOverlays(); m.WS.app.updateSummaries(); };
+
+// ------------------------------------------------------------------ what a scene holds that a new one would drop
+const first = new WeakMap();                                                            // scene object → its supports and loads when a command saw it first
+const work = (A) => JSON.stringify([A.scene.anchors, A.scene.loads, A.scene.floor, A.scene.weave.flip_knots, A.scene.extra?.fastened || []]);
+const files = new Map();                                                                // the same of the example with this name
+async function seen(m) {
+  const A = A_(m); if (first.has(A.scene)) return; first.set(A.scene, work(A));
+  if (!files.has(A.sceneName)) { files.set(A.sceneName, null); try { const { examples } = await import('../shared/examples.js'), x = (await examples()).scenes.find((s) => s.file.split('/').pop() === `${A.sceneName}.json`); if (x) { const sc = m.WS.app.Scene.fromJSON(await (await fetch(x.url)).json(), A.sceneName); files.set(A.sceneName, JSON.stringify([sc.anchors, sc.loads, sc.floor, sc.weave.flip_knots, sc.extra?.fastened || []])); } } catch { /* not an example */ } }
+  if (files.get(A.sceneName)) first.set(A.scene, files.get(A.sceneName));                // changes made by hand before Claude was connected count as well
+}
+const touched = (m) => { const A = A_(m); return first.has(A.scene) ? first.get(A.scene) !== work(A) : A.scene.loads.point.length > 0; };
+const snapshot = (m) => { const A = A_(m); return { name: `${A.sceneName}.json`, scene: A.scene.toJSON(), meshName: A.meshName, meshBytes: A.meshBytes.slice() }; };
+/** work in Simulate is kept before it goes; without a yes the command stops here */
+export function guard(m, replace, what) {
+  const A = A_(m); if (!A.scene || !touched(m)) return null;
+  if (!replace) throw new Yes(`${what} replaces the scene in Simulate, with the supports and loads that were set there.`, { would_lose: { scene: A.sceneName, ...supportsAndLoads(m) } });
+  return keep('scene', A.sceneName, { snapshot: snapshot(m) });
+}
+export function restore(m, { name, scene, meshName, meshBytes }) { const app = m.WS.app; app.setScene(app.Scene.fromJSON(scene, name.replace(/\.json$/, '')), meshBytes, meshName, { keepCamera: true }); first.set(app.A.scene, '-'); }
+export async function example(m, url) { const A = A_(m), was = A.scene; await m.WS.app.loadExample(url); if (A.scene === was) throw new Error('The scene could not be opened.'); await seen(m); }
+export async function filesIn(m, list) {
+  const A = A_(m), was = A.scene; try { await m.WS.app.readFileList(list); } catch { throw new Error('This file is not a scene WeaveAid can read.'); }
+  if (A.scene === was) throw new Error('The scene could not be opened. Its lattice file has to lie beside it, with the name the scene gives.'); await seen(m);
+}
+export { filesIn as files };
+
+/** Simulate in front, with the newest lattice and the joints of Assemble */
+async function ready(ctx) {
+  const w = W(); if (w.M.simulate?.ready) await seen(w.M.simulate);
+  const { m, taken, kept } = await newest('simulate', ctx, { guard: (x) => { if (touched(x)) throw new Error(`Simulate still shows ${A_(x).sceneName} with the supports and loads that were set there, and there is a newer lattice (${w.store.lattice.name}). Ask the person which one to use. For the newer one: weaveaid_open with in: simulate and replace: true. For this one: the person presses "Keep this one" in Simulate.`); } });
+  if (!A_(m).model) throw new Error('Simulate has no lattice it can calculate.'); await seen(m);
+  if (discStore.stale('simulate') && discStore.record?.source !== 'simulate') { const b = m.root.querySelector('#sec-disc [data-act="update"]'); if (b) { b.click(); await sleep(300); } }
+  return { m, extra: { ...(taken ? { took_lattice: taken } : {}), ...(kept ? { note: 'the person chose to keep this lattice here, though a newer one exists' } : {}) } };
+}
+
+// ------------------------------------------------------------------ reading
+const at = (m, i) => { const st = A_(m).model.st, k = toCm(m); return [0, 1, 2].map((c) => cm(st.X[3 * i + c] * k)); };
+export function lath(m) {
+  const sc = A_(m).scene, Pa = U(m).stress, mm = 1000 * U(m).L;
+  return { E_GPa: round(sc.material.E * Pa / 1e9), G_GPa: round(sc.material.G * Pa / 1e9), density_kg_m3: round(sc.material.density), width_mm: round(sc.section.width * mm), thickness_mm: round(sc.section.height * mm), friction: round(sc.contact.mu), knots_locked: !!sc.contact.locked };
+}
+const WHERE = { boundary: 'rim', all_ends: 'lath ends', all_start: 'lath ends (starts)', all_end: 'lath ends (ends)', strand: 'one lath', frame: 'one knot', region: 'knots around a point' };
+const frames = (m) => { const st = A_(m).model.st, fs = m.WS.app.fsplit; return [...st.nodeFrameIds].map(([k, i]) => ({ frame: fs(k), i, p: [st.X[3 * i], st.X[3 * i + 1], st.X[3 * i + 2]] })); };
+const nothing = (m, type) => { const T = A_(m).topo; return type === 'all_start' ? !T.startFrames().length : type === 'all_end' ? !T.endFrames().length : type === 'all_ends' ? !T.startFrames().length && !T.endFrames().length : type === 'boundary' ? !T.boundaryFrames().length : false; };
+export function supportsAndLoads(m) {
+  const sc = A_(m).scene, F = toN(m), all = frames(m), place = (f) => { const x = all.find((q) => q.frame[0] === f[0] && q.frame[1] === f[1]); return x ? at(m, x.i) : null; }, L = sc.loads;
+  return {
+    supports: sc.anchors.map((a, i) => ({ n: i + 1, where: a.name || WHERE[a.select.type] || (a.select.type === 'knots' ? `${a.select.ids.length} knots` : a.select.type), ...(a.select.type === 'knots' ? { knots: a.select.ids.length } : {}), ...(a.select.type === 'frame' ? { at_cm: place(a.select.id) } : {}), fix: a.fix.slice(3).some(Boolean) ? 'fixed' : 'pinned', ...(nothing(m, a.select.type) ? { holds: 'nothing: this shape has none' } : {}) })),
+    loads: L.point.map((q, i) => { const f = q.frame || q.id, v = (q.F || q.force || [0, 0, 0]).map((x) => x * F), n = Math.hypot(...v); return { n: i + 1, at_cm: f ? place(f) : null, newton: round(n), direction: v.map((x) => round(x / (n || 1), 2)) }; }),
+    self_weight: !!L.gravity.enabled, spread_kN_m2: L.udl.enabled ? round(Math.hypot(...(L.udl.q || [0, 0, 0])) * U(m).stress / 1000) : 0, ground: !!sc.floor.enabled,
+  };
+}
+function balance(m) {
+  const A = A_(m), r = A.model.results(), F = toN(m), L = [0, 0, 0], S = [0, 0, 0], G = r.floor ? [...r.floor.sum] : [0, 0, 0]; A.model.loads.total.forEach((v, i) => { L[i % 3] += v; });
+  let big = 0, bi = null; for (const [k, v] of r.reactions) { for (let c = 0; c < 3; c++) S[c] += v[c]; const f = Math.hypot(v[0], v[1], v[2]); if (f > big) { big = f; bi = k; } }
+  const un = L.map((v, c) => v + S[c] + G[c]), total = Math.hypot(...L);
+  return { loads_N: L.map((v) => round(v * F)), supports_N: S.map((v) => round(v * F)), ...(r.floor ? { ground_N: G.map((v) => round(v * F)) } : {}), largest_support_N: round(big * F), at_cm: bi != null ? (() => { const x = A.model.st.nodeFrameIds.get(bi); return x != null ? at(m, x) : null; })() : null, held_knots: r.reactions.size, unbalanced_percent: total > 0 ? round(100 * Math.hypot(...un) / total) : null };
+}
+function movement(m) {
+  const A = A_(m), st = A.model.st, r = A.model.results(), k = toCm(m); let best = 0, b = 0; for (let i = 0; i < st.n; i++) { const d = Math.hypot(r.disp[3 * i], r.disp[3 * i + 1], r.disp[3 * i + 2]); if (d > best) { best = d; b = i; } }
+  const all = frames(m), loads = A.scene.loads.point.map((q, i) => { const f = q.frame || q.id, x = f && all.find((y) => y.frame[0] === f[0] && y.frame[1] === f[1]); return x ? { load: i + 1, moved_cm: [0, 1, 2].map((c) => cm(r.disp[3 * x.i + c] * k)), down_cm: cm(-r.disp[3 * x.i + 2] * k) } : null; }).filter(Boolean), zero = A.protocol?.last;
+  return { measured_from: zero ? `the shape at iteration ${zero.end}, taken as zero` : 'the woven shape as drawn: this includes how the weave settles by itself, not only what the loads do', largest_cm: cm(best * k), vector_cm: [0, 1, 2].map((c) => cm(r.disp[3 * b + c] * k)), at_cm: at(m, b), lath: st.nodeStrand[b], ...(loads.length ? { at_the_loads: loads } : {}) };
+}
+function moments(m) {
+  const A = A_(m), st = A.model.st, s = A.model.results().segment, Ncm = toN(m) * toCm(m), F = toN(m);
+  const top = (key, f, unit) => { let j = 0; s[key].forEach((v, i) => { if (Math.abs(v) > Math.abs(s[key][j])) j = i; }); return { [unit]: round(s[key][j] * f), lath: st.segStrand[j], at_cm: at(m, st.segI0[j]) }; };
+  return { bending_flat: top('Mx', Ncm, 'N_cm'), bending_edgewise: top('My', Ncm, 'N_cm'), torsion: top('T', Ncm, 'N_cm'), pull_or_push: { ...top('N', F, 'N'), sign: 'plus pulls, minus pushes' } };
+}
+function knots(m) { const A = A_(m), k = A.model.results().knot, mx = (a) => a.reduce((q, v) => Math.max(q, Math.abs(v)), 0), F = toN(m); return { largest_press_N: round(mx(k.Fn) * F), largest_friction_N: round(mx(k.Ft) * F), largest_slide_cm: cm(mx(k.slip) * toCm(m)), sliding_now: k.state.reduce((n, v) => n + (v > 0), 0), of: k.state.length }; }
+function joints(m) {
+  const M = m.disc.moments?.('Mx'); if (!M || !M.rows.length) return { joints: 0, note: 'no joints: plan the weaving in Assemble first (weaveaid_plan), the joints come from there' };
+  const f = toN(m) * toCm(m); return { joints: M.rows.length, solved: M.solved, ...(M.solved ? { largest_bending_in_structure_N_cm: round(M.top * f), hardest: M.rows.slice(0, 8).map((r) => ({ joint: r.id, lath: r.lath, along_lath_cm: cm(r.s * toCm(m)), bending_N_cm: round(r.peak * f), percent_of_largest: Math.round(100 * r.share) })) } : {}) };
+}
+const progress = (m) => { const A = A_(m), st = A.model.st; return { running: !!A.running, iteration: st.iteration, converged: !!A.model.converged && !stale.has(A.model), residual: Number.isFinite(st.residual) ? round(st.residual, 2) : null, tolerance: round(A.scene.solver.tol, 2) }; };
+const stale = new WeakSet();                                                            // models changed since their last run: "converged" is of before the change
+export function summary(m) {
+  const A = A_(m), L = supportsAndLoads(m);
+  return { scene: A.sceneName, lattice: A.meshName.split('/').pop(), sites: A.mesh.nV, laths: A.model.st.S, knots: A.model.st.K, size_cm: (() => { const b = A.mesh.bbox(); return b.hi.map((v, i) => cm((v - b.lo[i]) * toCm(m))); })(), lath: lath(m), supports: L.supports.length, loads: L.loads.length, self_weight: L.self_weight, ...progress(m) };
+}
+
+// ------------------------------------------------------------------ 12 the lath
+async function setLath(args, ctx) {
+  const w = W(), given = Object.keys(args).length, put = (m) => {
+    const u = U(m); if (args.E_GPa != null) bind(m, 'material.E', args.E_GPa * 1e9 / u.stress); if (args.G_GPa != null) bind(m, 'material.G', args.G_GPa * 1e9 / u.stress); if (args.density_kg_m3 != null) bind(m, 'material.density', args.density_kg_m3);
+    if (args.width_mm != null) bind(m, 'section.width', args.width_mm / 1000 / u.L); if (args.thickness_mm != null) bind(m, 'section.height', args.thickness_mm / 1000 / u.L);
+    if (args.friction != null) bind(m, 'contact.mu', args.friction); if (args.knots_locked != null) bind(m, 'contact.locked', args.knots_locked);
+  };
+  let before = null, early = false;
+  if (args.width_mm != null) { const m = await front('simulate', ctx); await seen(m); before = lath(m); put(m); early = true; await until(() => !A_(m).busy, 20); }   // the width first: a lattice is only taken when the laths fit it
+  const { m, extra } = await ready(ctx); before ??= lath(m); if (!early && given) put(m);
+  await until(() => !A_(m).busy, 30, ctx); await sleep(120); if (given) stale.add(A_(m).model);
+  const a = A_(m).mesh ? (w.store.lattice?.a || 0) * (w.store.lattice?.scale || 0) : 0, now = lath(m), notes = [];
+  if (a > 0 && now.width_mm / 10 > 0.5 * a) notes.push(`the lath is ${now.width_mm} mm wide and the edge a is ${cm(a)} cm: too wide to weave`);
+  if (args.E_GPa != null && args.G_GPa == null) notes.push(`G stays at ${now.G_GPa} GPa: give it as well if the material changed`);
+  return { data: { lath: now, lattice: A_(m).meshName.split('/').pop(), ...extra, ...(given ? { before } : {}), ...(notes.length ? { notes } : {}) }, said: given ? `${now.width_mm} × ${now.thickness_mm} mm` : 'read' };
+}
+
+// ------------------------------------------------------------------ 13 supports and loads
+function find(m, { place, at_cm, within_cm }, edge) {
+  const F = frames(m), k = toCm(m), low = F.reduce((a, b) => (b.p[2] < a.p[2] ? b : a)), high = F.reduce((a, b) => (b.p[2] > a.p[2] ? b : a));
+  if (at_cm) {
+    const d = (q) => Math.hypot(...at_cm.map((v, c) => q.p[c] * k - v)), near = F.reduce((a, b) => (d(b) < d(a) ? b : a)); if (d(near) > 3 * edge) throw new Error(`There is no knot near ${at_cm.join(', ')} cm: the nearest is at ${at(m, near.i).join(', ')} cm. weaveaid_look about: cells lists positions.`);
+    return within_cm ? F.filter((q) => d(q) <= within_cm).concat(near).filter((q, i, L) => L.indexOf(q) === i) : [near];
+  }
+  if (place === 'top') return [high]; if (place === 'lowest') return [low];
+  if (place === 'ground ring') { const h = within_cm ?? 0.5 * edge; return F.filter((q) => (q.p[2] - low.p[2]) * k <= h); }
+  return null;
+}
+async function supports(args, ctx) {
+  const { m, extra } = await ready(ctx), app = m.WS.app, A = app.A, sc = A.scene, u = U(m), F = toN(m), $ = m.$, before = supportsAndLoads(m), given = Object.keys(args).filter((k) => k !== 'picture');
+  const lat = W().store.lattice, edge = lat?.a > 0 && lat.scale > 0 ? lat.a * lat.scale : 100 * U(m).L * (A.mesh.bbox().hi[2] - A.mesh.bbox().lo[2]) / 10, bad = [];
+  const plan = (args.add_supports || []).map((x) => {                                    // everything is checked before anything changes
+    if (!x.place === !x.at_cm) throw new Error('Give each support a place or at_cm.');
+    const fix = x.fix === 'fixed' ? [1, 1, 1, 1, 1, 1] : [1, 1, 1, 0, 0, 0];
+    if (x.place === 'rim') { if (!A.topo.boundaryFrames().length) throw new Error('This shape is closed: it has no rim. Use the ground ring.'); return [{ type: 'boundary' }, fix, 'rim']; }
+    if (x.place === 'lath ends') { if (!A.topo.startFrames().length && !A.topo.endFrames().length) throw new Error('The laths of this shape are rings: there are no lath ends. Use the ground ring.'); return [{ type: 'all_ends' }, fix, 'lath ends']; }
+    const L = find(m, x, edge); return [{ type: 'knots', ids: L.map((q) => q.frame) }, fix, x.place || `near ${x.at_cm.join(', ')} cm`];
+  });
+  const loads = (args.add_loads || []).map((x) => { if (!x.place === !x.at_cm) throw new Error('Give each load a place or at_cm.'); const d = x.direction || [0, 0, -1], n = Math.hypot(...d); if (!(n > 0)) throw new Error('The direction of a load cannot be 0, 0, 0.'); return [find(m, { place: x.place, at_cm: x.at_cm }, edge)[0].frame, d.map((v) => v / n * x.newton / F)]; });
+  const off = (what, list) => { if (what == null) return; if (what === 'all') { list.splice(0); return; } for (const i of what) if (i > list.length) throw new Error(`There is no number ${i}: the list has ${list.length}.`); for (const i of [...new Set(what)].sort((a, b) => b - a)) list.splice(i - 1, 1); };
+  for (const [w, L] of [[args.remove_supports, sc.anchors], [args.remove_loads, sc.loads.point]]) if (Array.isArray(w)) for (const i of w) if (i > L.length) throw new Error(`There is no number ${i}: the list has ${L.length}.`);
+  off(args.remove_supports, sc.anchors); off(args.remove_loads, sc.loads.point);
+  for (const [sel, fix, name] of plan) { sc.addAnchor(sel, fix, name); try { redraw(m); } catch { sc.anchors.pop(); redraw(m); bad.push(name); } }
+  for (const [f, v] of loads) sc.addPointLoad(f, v, 'world');
+  if (args.self_weight != null || args.spread_kN_m2 != null) {
+    if (args.self_weight != null) $('ck-grav').checked = args.self_weight;
+    if (args.spread_kN_m2 != null) { $('ck-udl').checked = args.spread_kN_m2 > 0; if (args.spread_kN_m2 > 0) { $('nb-qx').value = 0; $('nb-qy').value = 0; $('nb-qz').value = -args.spread_kN_m2 * 1000 / u.stress; $('sel-udlper').value = 'area'; } }
+    fire($('ck-grav'));
+  }
+  if (args.ground != null) { if ($('ck-floor').checked !== args.ground) { $('ck-floor').checked = args.ground; fire($('ck-floor')); } if (args.ground) { await until(() => !A.busy, 20); $('btn-floorlow').click(); } }
+  if (given.length) { redraw(m); stale.add(A.model); await until(() => !A.busy, 20, ctx); await sleep(150); }
+  const data = { ...supportsAndLoads(m), ...extra }, notes = bad.map((b) => `the support ${b} could not be set`);
+  if (!data.supports.some((x) => !x.holds) && !data.ground) notes.push('nothing holds the structure: add a support, or the ground'); if (!data.loads.length && !data.self_weight && !data.spread_kN_m2) notes.push('there is no load yet');
+  if (notes.length) data.notes = notes; if (given.length) data.before = before;
+  return { data, picture: args.picture === false ? null : await shot(m), said: `${data.supports.length} supports, ${data.loads.length} loads` };
+}
+
+// ------------------------------------------------------------------ 14 run
+async function run(args, ctx) {
+  const { m, extra } = await ready(ctx), app = m.WS.app, A = app.A, idle = () => until(() => !A.busy, 30, ctx, 20), before = { iteration: A.model.st.iteration, tolerance: round(A.scene.solver.tol, 2) }, notes = [];
+  if (args.pause) { app.stopRun(); await idle(); return { data: { ...progress(m), paused: true }, picture: args.picture === false ? null : await shot(m), said: `paused at ${A.model.st.iteration}` }; }
+  if (args.from === 'start' || args.from === 'here') {
+    app.stopRun(); await idle(); if (args.from === 'start') m.$('btn-reset').click();
+    else { if (!(A.model.st.iteration > 0)) throw new Error('Nothing is calculated yet, so there is no shape to take as zero: run first.'); m.$('nb-zero-steps').value = 0; m.$('btn-zero').click(); await sleep(80); await until(() => !A.busy && !A.running && !A.protocol?.phase, 60, ctx); }
+    stale.add(A.model); await sleep(80);
+  }
+  const L = supportsAndLoads(m); if (!L.supports.some((x) => !x.holds) && !L.ground) throw new Error('Nothing holds the structure: set a support or the ground first (weaveaid_supports_and_loads).');
+  const tol = args.accuracy === 'quick' ? 2e-3 : 1e-4, model = A.model;
+  if (Math.abs(A.scene.solver.tol - tol) > 1e-9 && (args.accuracy || !A.running) && !(args.accuracy == null && A.scene.solver.tol < tol)) { bind(m, 'solver.tol', tol); if (model.st.residual > tol) model.converged = false; }
+  const go = !A.running && !(model.converged && !stale.has(model) && model.st.iteration > 0); if (go) { await idle(); app.startRun(); stale.delete(model); }
+  const t0 = performance.now(), i0 = model.st.iteration, wait = args.wait_s ?? 80; let told = 0;
+  // without a graphics card to solve on, the app counts 14 ms in every picture it draws; while Claude waits, more is counted in between
+  const more = () => { if (A.gpu || !A.running || A.busy || A.runFirst || A.protocol?.phase || A.model !== model) return; const every = Math.max(1, A.scene.solver.live_every | 0), t = performance.now(); while (performance.now() - t < 60 && !model.converged && model.st.iteration < A.runUntil) model.step(Math.min(every, A.runUntil - model.st.iteration)); };
+  await until(() => { more(); if (performance.now() - told > 4000) { told = performance.now(); ctx.far?.(`iteration ${A.model.st.iteration}, residual ${round(A.model.st.residual, 2)}`); } return !A.running && !A.busy; }, wait, ctx, 25);
+  const s = Math.round((performance.now() - t0) / 1000), p = progress(m); if (A.running) await until(() => !A.busy, 5, null, 10);
+  const data = { ...p, seconds: s, iterations_done: A.model.st.iteration - i0, ...extra };
+  if (A.model !== model) notes.push('the scene was changed while it ran');
+  if (A.model.st.iteration > 0) { try { data.unbalanced_percent = balance(m).unbalanced_percent; data.largest_movement_cm = movement(m).largest_cm; } catch { /* between two blocks */ } }
+  if (p.running) data.next = 'it goes on in WeaveAid: call weaveaid_run without values to wait on, or with pause: true';
+  else if (!p.converged) notes.push(`it stopped before it converged (limit ${A.scene.solver.max_iter} iterations, or the person paused it)`);
+  else if (data.unbalanced_percent > 5) notes.push('converged, but a part of the load is not balanced yet: do not trust the numbers; run with accuracy: good, or go on');
+  if (args.from !== 'here' && !A.protocol?.last && L.loads.length && !p.running && p.converged) notes.push('the movement counts how the weave settles by itself too. For what a load does alone: run without it, add it, then run with from: here');
+  if (args.from) data.before = before; if (notes.length) data.notes = notes;
+  return { data, picture: args.picture === false ? null : await shot(m), said: p.running ? `running, ${p.iteration}` : p.converged ? 'converged' : `stopped at ${p.iteration}` };
+}
+
+// ------------------------------------------------------------------ 15 results
+const COLOUR = { movement: 'disp', bending: 'Mx', 'edgewise bending': 'My', torsion: 'T', 'pull and push': 'N', sliding: 'slip', 'lath families': 'family' };
+async function results({ about = 'summary', colour, exaggerate, picture }, ctx) {
+  const m = await front('simulate', ctx), app = m.WS.app, A = app.A, only = colour === 'lath families'; await seen(m);
+  if (!(A.model.st.iteration > 0) && !only) throw new Error('Nothing is calculated yet: call weaveaid_run first.'); await until(() => !A.busy, 10, ctx, 10);
+  const data = { scene: A.sceneName, ...progress(m) }; if (A.model.st.iteration > 0) {
+    const b = balance(m); data.unbalanced_percent = b.unbalanced_percent;
+    if (stale.has(A.model)) data.warning = 'something was changed since the last run: these numbers are of before. Run again.'; else if (!data.converged || b.unbalanced_percent > 5) data.warning = 'not settled yet: take the numbers as a first look only';
+    if (about === 'summary' || about === 'movement') data.movement = movement(m); if (about === 'summary' || about === 'moments') data.moments = moments(m); if (about === 'summary' || about === 'knots') data.knots = knots(m);
+    if (about === 'summary' || about === 'supports') data.supports = b; if (about === 'joints') data.joints = joints(m); else if (about === 'summary') { const j = joints(m); data.joints = j.hardest ? { joints: j.joints, hardest: j.hardest[0] } : j; }
+  }
+  if (colour) { const s = m.$('sel-colour'); s.value = COLOUR[colour]; fire(s); await sleep(120); data.colours = { of: m.$('legend-title').textContent, from: m.$('legend-lo').textContent, to: m.$('legend-hi').textContent }; if (only) delete data.colours; }
+  if (exaggerate) { const e = m.$('sl-deform'); e.max = Math.max(+e.max || 0, exaggerate); e.value = exaggerate; fire(e, 'input'); data.drawn = `movement ${app.view.deform} times larger`; await sleep(120); }
+  return { data, picture: picture ?? !!(colour || exaggerate) ? await shot(m) : null, said: about };
+}
+export const commands = { set_lath: setLath, supports_and_loads: supports, run, read_results: results };
