@@ -6,3 +6,5 @@ node_modules/
 *.pem
 mcp/node_modules/
 mcp/dist/bundle/
+mcp/online/trial/
+mcp/online/.wrangler/

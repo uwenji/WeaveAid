@@ -24,9 +24,10 @@ let titles = {}, box = null, chip = null;
 
 function set(at, note = '') { S.at = at; S.note = note; draw(); }
 function close(note = '', at = 'off') { clearTimeout(S.timer); const w = S.ws; S.ws = null; for (const s of S.stops.values()) s.gone = true; S.stops.clear(); try { w?.close(1000); } catch { /* closed */ } awake.stop(); set(at, note); }
-function disconnect() { store(sessionStorage, ON, null); close(); }
+function disconnect() { if (online() && S.ws?.readyState === 1) S.ws.send('{"t":"bye"}'); store(sessionStorage, ON, null); store(sessionStorage, PAGE, null); S.met = false; close(); }
 
 function open(again = false) {
+  if (online()) return far(again);
   clearTimeout(S.timer); if (S.ws) return; if (!again) { S.tries = 0; set('looking'); }
   let ws; try { ws = new WebSocket(`ws://127.0.0.1:${PORT}/page`); } catch { return close('', 'none'); }
   S.ws = ws; const say = (d) => { if (ws.readyState === 1) ws.send(JSON.stringify(d)); }, key = store(localStorage, KEY), salt = key ? b64(crypto.getRandomValues(new Uint8Array(24))) : null; let opened = false, want = null, quiet = 0; S.code = false;
@@ -53,12 +54,49 @@ function open(again = false) {
   };
 }
 
+// ------------------------------------------------------------------ over the internet
+// The same commands, through the small link server (mcp/online), for a page that is not on Claude's own computer: on an
+// iPad, an iPhone, or the published page anywhere. The page makes a code and shows it; who has the code can work here,
+// until Disconnect. The server gets a fingerprint of the code as the address, and the page's own secret (token), so that
+// after a sleep or a reload only this page comes back to it.
+const PAGE = 'weave:claude:page', ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+let relay = '', HERE = false; const at = () => given?.link || (LOCAL && store(localStorage, 'weave:claude:relay')) || relay, online = () => !!at() && (!!given || !LOCAL || HERE || !!store(localStorage, 'weave:claude:relay'));
+const hex = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', text(t)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+let own = null, given = null;                                                           // { code, token } of this page, also when the browser keeps nothing
+function mine() {
+  if (given) return given;
+  if (!store(sessionStorage, PAGE) && !S.ws && S.at !== 'back') own = null; try { own ||= JSON.parse(store(sessionStorage, PAGE)); } catch { /* none */ }
+  own ||= { code: [...crypto.getRandomValues(new Uint8Array(10))].map((b) => ABC[b & 31]).join(''), token: b64(crypto.getRandomValues(new Uint8Array(32))) }; store(sessionStorage, PAGE, JSON.stringify(own)); return own;
+}
+const spoken = () => { const c = mine().code; return `${c.slice(0, 5)}-${c.slice(5)}`; };
+const unsent = []; let pulse = 0;
+async function far(again) {
+  clearTimeout(S.timer); if (S.ws) return; if (!again) { S.tries = 0; set('looking'); } const me = mine(), url = `${at()}/page/${await hex(`${APP} ${me.code}`)}`; if (S.ws || (given || own) !== me) return;
+  let ws; try { ws = new WebSocket(url); } catch { return close('', 'none'); } S.ws = ws; const slow = setTimeout(() => { if (S.at !== 'on') ws.close(); }, 12e3);
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', v: V, app: APP, token: me.token })); const beat = setInterval(() => { if (ws.readyState === 1) ws.send('ping'); }, 40e3);   // a quiet line is closed on the way
+  ws.onmessage = ({ data }) => {
+    let d; try { d = JSON.parse(data); } catch { return; } if (S.ws !== ws) return; clearTimeout(pulse);
+    if (d.t === 'on') { clearTimeout(slow); store(sessionStorage, ON, '1'); S.tries = 0; awake.start(); for (const u of unsent.splice(0)) ws.send(u); if (document.hidden && TOUCH) ws.send('{"t":"away"}'); return set('on'); }
+    if (d.t === 'version') { store(sessionStorage, ON, null); return close('This page is older than the link. Reload it.', 'none'); }
+    if (d.t === 'replaced') { store(sessionStorage, ON, null); store(sessionStorage, PAGE, null); own = null; return close('A copy of this page took over.'); }
+    if (d.t === 'do' && S.at === 'on') { S.met = true; doit(d, tell); }
+  };
+  ws.onclose = () => { clearTimeout(slow); clearTimeout(pulse); clearInterval(beat); if (S.ws !== ws) return; S.ws = null; if (store(sessionStorage, ON) || S.at === 'on') { set('back'); S.timer = setTimeout(() => far(true), Math.min(15e3, 300 * 1.6 ** S.tries++)); } else { awake.stop(); set('none'); } };
+}
+/** an answer that finds the line broken waits for the next one */
+const tell = (d) => { const m = JSON.stringify(d); if (S.ws?.readyState === 1 && S.at === 'on') S.ws.send(m); else if (d.t === 'done') unsent.push(m); };
+document.addEventListener('visibilitychange', () => {
+  if (!online() || !store(sessionStorage, ON) || !TOUCH) return;          // a phone stops a page that is not in front; a computer does not
+  if (document.hidden) return tell({ t: 'away' });
+  if (S.ws?.readyState === 1) { const w = S.ws; S.ws.send('{"t":"here"}'); clearTimeout(pulse); pulse = setTimeout(() => { if (S.ws === w) { w.onclose(); w.close(); } }, 2500); } else { clearTimeout(S.timer); S.tries = 0; if (!S.ws) far(true); }
+});
+
 async function doit({ id, cmd, args }, say) {
   const me = { gone: false }; S.stops.set(id, me);
   const row = { time: new Date().toTimeString().slice(0, 5), title: titles[cmd] || cmd, said: '' };
   const ctx = { gone: () => me.gone, far: (text) => say({ t: 'far', id, text }), begin: () => { if (cmd !== 'look') { me.title = row.title; draw(); } } };
   try {
-    const R = await import('./run.js'), r = await R.run(cmd, args, ctx); say({ t: 'done', id, ok: r.out }); row.said = r.said;
+    const R = await import('./run.js'), r = await R.run(cmd, args, ctx); if (online() && r.out?.files?.length) { S.files = r.out.files; r.out = { ...r.out, files: undefined, data: { ...r.out.data, to_save: r.out.files.map((f) => f.name) } }; panel(chip); } say({ t: 'done', id, ok: r.out }); row.said = r.said;
   } catch (e) { if (!(e instanceof Error) || /^(Type|Reference|Range)Error$/.test(e.name)) console.error(e); say({ t: 'done', id, error: e?.message || String(e) }); row.said = 'not done'; }
   if (S.stops.get(id) === me) S.stops.delete(id); if (cmd !== 'look') { S.log = [...S.log, row].slice(-5); draw(); }
 }
@@ -80,26 +118,34 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), TOUCH = /iPa
 const SIX = 'The code has six digits.';
 function fill() {
   const b = (id, label, main) => `<button type="button" class="wv-btn${main ? ' primary' : ''}" data-c="${id}">${label}</button>`, note = S.note ? `<p class="warn" role="alert">${esc(S.note)}</p>` : '';
-  const h = TOUCH ? '<p>This works on the computer that Claude runs on, not on a phone or tablet.</p>' : {
+  const h = !online() && TOUCH ? '<p>This works on the computer that Claude runs on, not on a phone or tablet.</p>' : {
     off: `${note}<p>Claude can grow, plan and calculate in this page. You see every step.</p>${b('go', 'Connect', true)}`,
-    looking: '<p class="dim">Looking for the WeaveAid server on this computer…</p>',
-    none: `${note || (SAFARI && !LOCAL ? '<p>Safari does not allow this from the web address. Open WeaveAid on your Mac (localhost), or use Chrome.</p>' : '<p>There is no WeaveAid server on this computer. Open Claude with WeaveAid installed, then try again.</p>')}${b('go', 'Try again', true)} ${b('help', 'How to install')}`,
+    looking: `<p class="dim">${online() ? 'Connecting…' : 'Looking for the WeaveAid server on this computer…'}</p>`,
+    none: `${note || (online() ? '<p>The link to Claude cannot be reached. Is this device online?</p>' : SAFARI && !LOCAL ? '<p>Safari does not allow this from the web address. Open WeaveAid on your Mac (localhost), or use Chrome.</p>' : '<p>There is no WeaveAid server on this computer. Open Claude with WeaveAid installed, then try again.</p>')}${b('go', 'Try again', true)} ${b('help', 'How to install')}`,
     code: `${note}<p>${S.waiting ? 'Type the code Claude gave you.' : 'Ask Claude to connect to WeaveAid, and type the code it gives you.'}</p><form><input name="code" inputmode="numeric" autocomplete="off" maxlength="9" aria-label="code" placeholder="000 000"><button class="wv-btn primary">Connect</button></form>`,
-    on: `<p>Connected. Claude can work in this page.</p>${S.doing ? `<p class="dim">Now: ${esc(S.doing)}</p>` : ''}${S.log.length ? `<table>${S.log.map((r) => `<tr><td>${r.time}</td><td>${esc(r.title)}${r.said ? ` <small>${esc(r.said)}</small>` : ''}</td></tr>`).join('')}</table>` : ''}${b('off', 'Disconnect')}`,
+    on: `${online() && !S.met ? `<p>Give Claude this code. It can then work in this page.</p><p class="code">${spoken()}</p>${b('copy', S.copied ? 'Copied' : 'Copy for Claude', true)} ` : '<p>Connected. Claude can work in this page.</p>'}${S.files ? S.files.map((f, i) => b(`save ${i}`, `Save ${esc(f.name)}`, true)).join(' ') : ''}${S.doing ? `<p class="dim">Now: ${esc(S.doing)}</p>` : ''}${S.log.length ? `<table>${S.log.map((r) => `<tr><td>${r.time}</td><td>${esc(r.title)}${r.said ? ` <small>${esc(r.said)}</small>` : ''}</td></tr>`).join('')}</table>` : ''}${b('off', 'Disconnect')}`,
     back: `<p class="dim">The line to Claude broke. Looking for it…</p>${b('off', 'Disconnect')}`,
   }[S.at];
   if (box.dataset.h === h) return; const typed = box.querySelector('input')?.value; box.dataset.h = h; box.innerHTML = h;
   const f = box.querySelector('form'); if (f) { if (typed && (!S.note || S.note === SIX)) f.code.value = typed; f.code.focus({ preventScroll: true }); f.addEventListener('submit', (e) => { e.preventDefault(); const code = f.code.value.replace(/\D/g, ''); if (code.length !== 6) return set('code', SIX); if (S.ws?.readyState === 1) { S.code = true; S.ws.send(JSON.stringify({ t: 'code', code })); } }); }
 }
+function save(f) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0))])); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30e3);
+  S.files = S.files.filter((x) => x !== f); if (!S.files.length) S.files = null; draw();
+}
 function panel(anchor) {
   const menu = window.weave.openMenu(anchor, [{ head: 'Claude' }, { html: '<div class="wv-conn"></div>' }], { width: 300 }); if (!menu) return;
   box = menu.querySelector('.wv-conn');
-  box.addEventListener('click', (e) => { const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'go') open(); else if (c === 'off') { disconnect(); window.weave.closeMenu(); } else if (c === 'help') window.open('mcp/readme.html', '_blank', 'noopener'); });
-  if (S.at === 'none') S.at = 'off'; if (S.at === 'off' && store(localStorage, KEY) && !S.note && !TOUCH) open(); fill();
+  box.addEventListener('click', (e) => { const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'go') open(); else if (c === 'off') { disconnect(); window.weave.closeMenu(); } else if (c === 'copy') { navigator.clipboard?.writeText(`Connect to WeaveAid. The code of my page is ${spoken()}.`).then(() => { S.copied = true; draw(); setTimeout(() => { S.copied = false; draw(); }, 2500); }, () => {}); } else if (c?.startsWith('save ')) save(S.files[+c.slice(5)]); else if (c === 'help') window.open('mcp/readme.html', '_blank', 'noopener'); });
+  if (S.at === 'none') S.at = 'off'; if (S.at === 'off' && !S.note && (online() || (store(localStorage, KEY) && !TOUCH))) open(); fill();
 }
 
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('connect.css', import.meta.url).href; document.head.append(css);
 window.weave.more.push(() => ({ icon: 'connect', label: S.at === 'on' ? 'Claude is connected' : 'Connect to Claude', cur: S.at === 'on', run: () => panel(document.getElementById('wv-more')) }));
-fetch(new URL('commands.json', import.meta.url)).then((r) => r.json()).then((d) => { titles = Object.fromEntries(d.commands.map((c) => [c.name, c.title])); }).catch(() => {});
+const back = store(sessionStorage, ON) && store(sessionStorage, PAGE) && performance.getEntriesByType('navigation')[0]?.type === 'reload';
 // a reload comes back by itself; a copy of the tab does not, or it would take the line from the first one
-if (store(sessionStorage, ON) && store(localStorage, KEY) && performance.getEntriesByType('navigation')[0]?.type === 'reload') open(true); else store(sessionStorage, ON, null);
+if (store(sessionStorage, ON) && store(localStorage, KEY) && performance.getEntriesByType('navigation')[0]?.type === 'reload' && !online()) open(true); else if (!back) store(sessionStorage, ON, null);
+fetch(new URL('commands.json', import.meta.url)).then((r) => r.json()).then((d) => { titles = Object.fromEntries(d.commands.map((c) => [c.name, c.title])); HERE = d.app.relay === 'here'; relay = HERE ? location.origin.replace(/^http/, 'ws') : d.app.relay || '';   // here: the page and the link come from one address (the trial)
+  if (back && online()) open(true); }).catch(() => {});
+// inside a conversation of Claude the code comes with the page (mcp/online/view.mjs)
+window.weaveLink?.then(({ code, link }) => { given = { code: code.replace(/[^0-9A-Z]/g, ''), token: b64(crypto.getRandomValues(new Uint8Array(32))), link }; S.met = true; open(); });
