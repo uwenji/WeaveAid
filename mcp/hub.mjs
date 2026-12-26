@@ -6,8 +6,9 @@
 // takes the port is the hub; the others hand their calls to it (peers) and one of them takes the port when it goes.
 //
 // Who may come in
-//   page   the address of the page has to be in the list of its app (commands.json · origins), and the page has to show
-//          a key. It gets the key once, for the code that Claude tells the person and the person types into the page.
+//   page   the address of the page has to be in the list of its app (commands.json · origins), and the page needs a key.
+//          It gets the key once, for the code that Claude tells the person and the person types into the page. After that
+//          the key is never sent again: page and server show each other that they hold it.
 //   peer   no page can be one (a browser always names its origin), and both sides prove that they can read a secret in
 //          the folder of this user, without sending it.
 import http from 'node:http';
@@ -28,7 +29,7 @@ const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 /** a problem that is told as it is, without the word "error" of the code */
 export class Told extends Error {}
 
-/** the folder of this user: the secret of the servers, and which pages hold a key (only its fingerprint is kept) */
+/** the folder of this user: the secret of the servers, and which pages hold a key (its fingerprint, which both sides sign with) */
 export class Box {
   constructor(dir) { this.dir = dir; mkdirSync(dir, { recursive: true, mode: 0o700 }); try { chmodSync(dir, 0o700); } catch { /* Windows */ } }
   secret() {
@@ -45,10 +46,10 @@ export class Box {
   keys() { try { const L = JSON.parse(readFileSync(join(this.dir, 'pages.json'), 'utf8')); return (Array.isArray(L) ? L : []).filter((k) => k && Date.now() - k.used < KEY_MS); } catch { return []; } }
   save(L) { const file = join(this.dir, 'pages.json'), tmp = `${file}.${process.pid}`; writeFileSync(tmp, JSON.stringify(L.slice(-40), null, 1), { mode: 0o600 }); renameSync(tmp, file); }
   newKey(app, origin) { const key = randomBytes(32).toString('base64url'); this.save([...this.keys(), { app, origin, print: sha(key).toString('base64url'), made: Date.now(), used: Date.now() }]); return key; }
-  knows(app, origin, key) {
-    if (typeof key !== 'string' || key.length < 32) return false;
-    const L = this.keys(), print = sha(key).toString('base64url'), k = L.find((x) => x.app === app && x.origin === origin && same(x.print, print)); if (!k) return false;
-    if (Date.now() - k.used > 36e5) { k.used = Date.now(); try { this.save(L); } catch { /* read only */ } } return true;
+  /** which key signed this? its fingerprint, or null */
+  signed(app, origin, text, sign) {
+    const L = this.keys(), k = L.find((x) => x.app === app && x.origin === origin && typeof x.print === 'string' && same(mac(x.print, text), sign)); if (!k) return null;
+    if (Date.now() - k.used > 36e5) { k.used = Date.now(); try { this.save(L); } catch { /* read only */ } } return k.print;
   }
 }
 
@@ -97,29 +98,35 @@ export class Hub {
     });
   }
   #page(s, origin) {
-    let app = null, page = null; const say = (d) => { if (s.readyState === 1) s.send(JSON.stringify(d)); };
+    let app = null, page = null, theirs = ''; const mine = randomBytes(24).toString('base64url'), say = (d) => { if (s.readyState === 1) s.send(JSON.stringify(d)); };
     s.on('pong', () => { s.quiet = 0; }); s.on('error', () => {});
     const late = setTimeout(() => s.close(4000, 'no hello'), 10e3); late.unref();
-    const accept = (key) => {
+    const accept = (more) => {
       const old = this.pages.get(app); page = { s, app, origin, since: Date.now(), say };
       this.pages.set(app, page); if (old && old.s !== s) { old.say({ t: 'replaced' }); old.s.close(4001, 'replaced'); this.#drop(old, 'WeaveAid was connected from another window'); }
-      this.codes.delete(app); say({ t: 'on', ...(key ? { key } : {}) }); this.log('page on', app, origin);
+      this.codes.delete(app); say({ t: 'on', ...more }); this.log('page on', app, origin);
     };
     s.on('message', (b) => {
       const d = parse(b); s.quiet = 0;
       if (!app) {
-        if (d.t !== 'hello') return s.close(4000, 'no hello');
+        if (d.t !== 'hello' || typeof d.app !== 'string') return s.close(4000, 'no hello');
         clearTimeout(late); const A = Object.hasOwn(this.apps, d.app) ? this.apps[d.app] : null;
         if (!A || !A.origins.includes(origin)) return s.close(4003, 'not this app');
         if (d.v !== PROTOCOL) { say({ t: 'version', want: PROTOCOL }); return s.close(4002, 'version'); }
         app = d.app;
-        if (d.key && this.box.knows(app, origin, d.key)) return accept();
-        say({ t: 'code?', waiting: !!this.#live(app) }); return;
+        if (typeof d.salt === 'string' && d.salt.length >= 16 && d.salt.length < 200) { theirs = d.salt; return say({ t: 'key?', salt: mine }); }   // the page has a key: it shows it by signing both salts
+        return say({ t: 'code?', waiting: !!this.#live(app) });
       }
-      if (!page) { if (d.t === 'code') this.#try(app, origin, String(d.code || ''), say, accept); return; }
-      const w = d.id != null ? this.wait.get(d.id) : null; if (!w || w.page !== page) return;
-      if (d.t === 'far') w.far?.(String(d.text || '').slice(0, 300));
-      else if (d.t === 'done') { this.wait.delete(d.id); d.error != null ? w.no(new Told(String(d.error).slice(0, 4000))) : w.ok(d.ok); }
+      if (!page) {
+        if (d.t === 'proof' && theirs && typeof d.mac === 'string') {
+          const salts = `${theirs}|${mine}`, print = this.box.signed(app, origin, `page|${salts}`, d.mac); theirs = '';
+          return print ? accept({ mac: mac(print, `hub|${salts}`) }) : say({ t: 'code?', waiting: !!this.#live(app) });
+        }
+        if (d.t === 'code' && typeof d.code === 'string') this.#try(app, origin, d.code, say, (key) => accept({ key })); return;
+      }
+      const w = typeof d.id === 'number' ? this.wait.get(d.id) : null; if (!w || w.page !== page) return;
+      if (d.t === 'far') { if (typeof d.text === 'string') w.far?.(d.text.slice(0, 300)); }
+      else if (d.t === 'done') { this.wait.delete(d.id); d.error != null ? w.no(new Told(typeof d.error === 'string' ? d.error.slice(0, 4000) : 'WeaveAid could not do this.')) : w.ok(d.ok); }
     });
     s.on('close', () => { clearTimeout(late); if (page && this.pages.get(app) === page) { this.pages.delete(app); this.log('page off', app); } if (page) this.#drop(page, 'the WeaveAid page was closed or disconnected while it worked'); });
   }
@@ -178,7 +185,7 @@ export class Hub {
   // ------------------------------------------------------------------ a peer
   #peer() {
     return new Promise((done) => {
-      let s, over = false; const salt = randomBytes(24).toString('base64url'), end = (r) => { if (over) return; over = true; clearTimeout(t); if (r !== true) { try { s.terminate(); } catch { /* */ } } done(r); };
+      let s, over = false, proved = false; const salt = randomBytes(24).toString('base64url'), end = (r) => { if (over) return; over = true; clearTimeout(t); if (r !== true) { try { s.terminate(); } catch { /* */ } } done(r); };
       const foreign = (why) => { this.why = why; end('foreign'); };
       const t = setTimeout(() => foreign(`the port ${this.port} on this computer is taken by another program`), 4e3);
       try { s = new WebSocket(`ws://127.0.0.1:${this.port}/peer`, { maxPayload: MAX, perMessageDeflate: false, handshakeTimeout: 3500 }); } catch { return end(false); }
@@ -188,12 +195,13 @@ export class Hub {
         const d = parse(b);
         if (d.t === 'proof' && !over) {
           if (d.v !== PROTOCOL) return foreign('another Claude window still runs an older WeaveAid server: quit Claude and open it again');
-          if (typeof d.salt !== 'string' || !same(d.mac, mac(this.secret, `hub|${salt}|${d.salt}`))) return foreign(`the port ${this.port} on this computer is taken by a program that is not this server`);
-          s.send(JSON.stringify({ t: 'proof', mac: mac(this.secret, `peer|${d.salt}|${salt}`) })); return;
+          if (typeof d.salt !== 'string' || typeof d.mac !== 'string' || !same(d.mac, mac(this.secret, `hub|${salt}|${d.salt}`))) return foreign(`the port ${this.port} on this computer is taken by a program that is not this server`);
+          proved = true; s.send(JSON.stringify({ t: 'proof', mac: mac(this.secret, `peer|${d.salt}|${salt}`) })); return;
         }
+        if (!proved) { if (!over) foreign(`the port ${this.port} on this computer is taken by a program that is not this server`); return; }   // whatever it says before it showed the secret
         if (d.t === 'on' && !over) { this.up = s; this.role = 'peer'; this.why = ''; this.log('peer'); return end(true); }
         const w = this.wait.get(d.id); if (!w) return;
-        if (d.t === 'far') w.far?.(d.text); else if (d.t === 'done') { this.wait.delete(d.id); d.error != null ? w.no(new Told(d.error)) : w.ok(d.ok); }
+        if (d.t === 'far') w.far?.(d.text); else if (d.t === 'done') { this.wait.delete(d.id); d.error != null ? w.no(new Told(String(d.error))) : w.ok(d.ok); }
       });
       s.on('close', () => {
         if (!over) return end(false); if (this.up !== s) return;

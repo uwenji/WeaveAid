@@ -155,9 +155,9 @@ var require_buffer_util = __commonJS({
         if (buffer.length < 24) _unmask(buffer, mask);
         else websocketUnmask(buffer, mask);
       };
-    } else if (!process.env.WS_NO_BUFFER_UTIL) {
+    } else if (false) {
       try {
-        const bufferUtil = __require("bufferutil");
+        const bufferUtil = null;
         module.exports.mask = function(source, mask, output, offset, length) {
           if (length < 48) _mask(source, mask, output, offset, length);
           else bufferUtil.mask(source, mask, output, offset, length);
@@ -799,9 +799,9 @@ var require_validation2 = __commonJS({
       module.exports.isValidUTF8 = function(buf) {
         return buf.length < 24 ? _isValidUTF8(buf) : isUtf8(buf);
       };
-    } else if (!process.env.WS_NO_UTF_8_VALIDATE) {
+    } else if (false) {
       try {
-        const isValidUTF8 = __require("utf-8-validate");
+        const isValidUTF8 = null;
         module.exports.isValidUTF8 = function(buf) {
           return buf.length < 32 ? _isValidUTF8(buf) : isValidUTF8(buf);
         };
@@ -33749,10 +33749,10 @@ var Box = class {
     this.save([...this.keys(), { app, origin, print: sha(key).toString("base64url"), made: Date.now(), used: Date.now() }]);
     return key;
   }
-  knows(app, origin, key) {
-    if (typeof key !== "string" || key.length < 32) return false;
-    const L = this.keys(), print = sha(key).toString("base64url"), k = L.find((x) => x.app === app && x.origin === origin && same(x.print, print));
-    if (!k) return false;
+  /** which key signed this? its fingerprint, or null */
+  signed(app, origin, text2, sign) {
+    const L = this.keys(), k = L.find((x) => x.app === app && x.origin === origin && typeof x.print === "string" && same(mac3(x.print, text2), sign));
+    if (!k) return null;
     if (Date.now() - k.used > 36e5) {
       k.used = Date.now();
       try {
@@ -33760,7 +33760,7 @@ var Box = class {
       } catch {
       }
     }
-    return true;
+    return k.print;
   }
 };
 var Hub = class {
@@ -33845,8 +33845,8 @@ var Hub = class {
     });
   }
   #page(s, origin) {
-    let app = null, page = null;
-    const say = (d) => {
+    let app = null, page = null, theirs = "";
+    const mine = randomBytes(24).toString("base64url"), say = (d) => {
       if (s.readyState === 1) s.send(JSON.stringify(d));
     };
     s.on("pong", () => {
@@ -33856,7 +33856,7 @@ var Hub = class {
     });
     const late = setTimeout(() => s.close(4e3, "no hello"), 1e4);
     late.unref();
-    const accept = (key) => {
+    const accept = (more) => {
       const old = this.pages.get(app);
       page = { s, app, origin, since: Date.now(), say };
       this.pages.set(app, page);
@@ -33866,14 +33866,14 @@ var Hub = class {
         this.#drop(old, "WeaveAid was connected from another window");
       }
       this.codes.delete(app);
-      say({ t: "on", ...key ? { key } : {} });
+      say({ t: "on", ...more });
       this.log("page on", app, origin);
     };
     s.on("message", (b) => {
       const d = parse3(b);
       s.quiet = 0;
       if (!app) {
-        if (d.t !== "hello") return s.close(4e3, "no hello");
+        if (d.t !== "hello" || typeof d.app !== "string") return s.close(4e3, "no hello");
         clearTimeout(late);
         const A = Object.hasOwn(this.apps, d.app) ? this.apps[d.app] : null;
         if (!A || !A.origins.includes(origin)) return s.close(4003, "not this app");
@@ -33882,20 +33882,28 @@ var Hub = class {
           return s.close(4002, "version");
         }
         app = d.app;
-        if (d.key && this.box.knows(app, origin, d.key)) return accept();
-        say({ t: "code?", waiting: !!this.#live(app) });
-        return;
+        if (typeof d.salt === "string" && d.salt.length >= 16 && d.salt.length < 200) {
+          theirs = d.salt;
+          return say({ t: "key?", salt: mine });
+        }
+        return say({ t: "code?", waiting: !!this.#live(app) });
       }
       if (!page) {
-        if (d.t === "code") this.#try(app, origin, String(d.code || ""), say, accept);
+        if (d.t === "proof" && theirs && typeof d.mac === "string") {
+          const salts = `${theirs}|${mine}`, print = this.box.signed(app, origin, `page|${salts}`, d.mac);
+          theirs = "";
+          return print ? accept({ mac: mac3(print, `hub|${salts}`) }) : say({ t: "code?", waiting: !!this.#live(app) });
+        }
+        if (d.t === "code" && typeof d.code === "string") this.#try(app, origin, d.code, say, (key) => accept({ key }));
         return;
       }
-      const w = d.id != null ? this.wait.get(d.id) : null;
+      const w = typeof d.id === "number" ? this.wait.get(d.id) : null;
       if (!w || w.page !== page) return;
-      if (d.t === "far") w.far?.(String(d.text || "").slice(0, 300));
-      else if (d.t === "done") {
+      if (d.t === "far") {
+        if (typeof d.text === "string") w.far?.(d.text.slice(0, 300));
+      } else if (d.t === "done") {
         this.wait.delete(d.id);
-        d.error != null ? w.no(new Told(String(d.error).slice(0, 4e3))) : w.ok(d.ok);
+        d.error != null ? w.no(new Told(typeof d.error === "string" ? d.error.slice(0, 4e3) : "WeaveAid could not do this.")) : w.ok(d.ok);
       }
     });
     s.on("close", () => {
@@ -34030,7 +34038,7 @@ var Hub = class {
   // ------------------------------------------------------------------ a peer
   #peer() {
     return new Promise((done) => {
-      let s, over = false;
+      let s, over = false, proved = false;
       const salt = randomBytes(24).toString("base64url"), end = (r) => {
         if (over) return;
         over = true;
@@ -34059,8 +34067,13 @@ var Hub = class {
         const d = parse3(b);
         if (d.t === "proof" && !over) {
           if (d.v !== PROTOCOL) return foreign("another Claude window still runs an older WeaveAid server: quit Claude and open it again");
-          if (typeof d.salt !== "string" || !same(d.mac, mac3(this.secret, `hub|${salt}|${d.salt}`))) return foreign(`the port ${this.port} on this computer is taken by a program that is not this server`);
+          if (typeof d.salt !== "string" || typeof d.mac !== "string" || !same(d.mac, mac3(this.secret, `hub|${salt}|${d.salt}`))) return foreign(`the port ${this.port} on this computer is taken by a program that is not this server`);
+          proved = true;
           s.send(JSON.stringify({ t: "proof", mac: mac3(this.secret, `peer|${d.salt}|${salt}`) }));
+          return;
+        }
+        if (!proved) {
+          if (!over) foreign(`the port ${this.port} on this computer is taken by a program that is not this server`);
           return;
         }
         if (d.t === "on" && !over) {
@@ -34075,7 +34088,7 @@ var Hub = class {
         if (d.t === "far") w.far?.(d.text);
         else if (d.t === "done") {
           this.wait.delete(d.id);
-          d.error != null ? w.no(new Told(d.error)) : w.ok(d.ok);
+          d.error != null ? w.no(new Told(String(d.error))) : w.ok(d.ok);
         }
       });
       s.on("close", () => {
@@ -34161,7 +34174,7 @@ var commands_default = {
     open: ["http://localhost:8090/WeaveAid/", "https://uwenji.github.io/WeaveAid/"],
     origins: ["http://localhost:8090", "http://127.0.0.1:8090", "http://localhost:8091", "http://127.0.0.1:8091", "https://uwenji.github.io"],
     connect: 'the \u22EF menu at the top right, then "Connect to Claude"',
-    instructions: 'WeaveAid designs woven lattice structures. It has three workspaces on one lattice: Model grows the lattice on a surface, Assemble cuts the laths and plans the weaving, Simulate calculates how the weave bends. These commands work on the WeaveAid page that the person has open; the person sees every change as it happens, and can change things by hand between two commands.\n\nHow to work with it\n- Begin with weaveaid_look. If it says WeaveAid is not connected, pass on the steps and the code it gives, then look again.\n- The usual order: weaveaid_grow, weaveaid_freeze, weaveaid_lower_winding if wanted, weaveaid_plan, weaveaid_go_to_step, then weaveaid_set_lath, weaveaid_supports_and_loads, weaveaid_run, weaveaid_read_results. Assemble and Simulate take the newest lattice by themselves.\n- Say every size you used or got back to the person, in cm. If they gave no size, say which one you took.\n- If a command answers "needs_yes", something would be lost. Do not go on by yourself: tell the person what would be lost, and call again with replace: true only after they said yes.\n- A change gives back "before": the values as they were. Use them to take the change back.\n- Growing and running can take minutes. The command gives back how far it is; call it again without new values to wait on.\n- Simulate gives movement, forces and moments. It does not say whether the structure is strong enough; say that when it matters. It has no material names: when you turn "oak" or "bamboo" into numbers, say which numbers you took.\n- Trust a result of Simulate only when converged is true and unbalanced_percent is small (a few percent at most).\n\nWords: site, a point of the lattice (Assemble calls it a cell); knot, where two laths cross; strand, a line of the lattice before it is cut; piece, a strand cut to length, named like S4.1; lath, the material; edge a, the distance between two sites; frozen, a lattice that no longer grows and can be edited; singular site, a site with other than 6 neighbours; winding, the share of knots where a lath crosses itself (lower is easier to weave); twist, how much a lath has to turn about its own length.'
+    instructions: 'WeaveAid designs woven lattice structures. It has three workspaces on one lattice: Model grows the lattice on a surface, Assemble cuts the laths and plans the weaving, Simulate calculates how the weave bends. These commands work on the WeaveAid page that the person has open; the person sees every change as it happens, and can change things by hand between two commands.\n\nHow to work with it\n- Begin with weaveaid_look. If it says WeaveAid is not connected, pass on the steps and the code it gives, then look again.\n- The usual order: weaveaid_grow, weaveaid_freeze, weaveaid_lower_winding if wanted, weaveaid_plan, weaveaid_go_to_step, then weaveaid_set_lath, weaveaid_supports_and_loads, weaveaid_run, weaveaid_read_results. Assemble and Simulate take the newest lattice by themselves.\n- Say every size you used or got back to the person, in cm. If they gave no size, say which one you took.\n- If a command answers "needs_yes", something would be lost. Do not go on by yourself: tell the person what would be lost, and call again with replace: true only after they said yes.\n- A change gives back "before": the values as they were. Use them to take the change back.\n- "older_lattice" in an answer means that this workspace still shows an earlier lattice than Model or Assemble has now. Say so before you go on with its numbers.\n- A list is cut when it is long, and says how many there are; cells and sites then also name the highest and the lowest.\n- Growing and running can take minutes. The command gives back how far it is; call it again without new values to wait on.\n- Simulate gives movement, forces and moments. It does not say whether the structure is strong enough; say that when it matters. It has no material names: when you turn "oak" or "bamboo" into numbers, say which numbers you took.\n- Trust a result of Simulate only when converged is true and unbalanced_percent is small (a few percent at most).\n\nWords: site, a point of the lattice (Assemble calls it a cell); knot, where two laths cross; strand, a line of the lattice before it is cut; piece, a strand cut to length, named like S4.1; lath, the material (Simulate numbers its laths by itself, and "in_assemble" gives the name Assemble has for the same one); edge a, the distance between two sites; frozen, a lattice that no longer grows and can be edited; singular site, a site with other than 6 neighbours; winding, the share of knots where a lath crosses itself (lower is easier to weave); twist, how much a lath has to turn about its own length.'
   },
   commands: [
     {
@@ -34195,7 +34208,7 @@ var commands_default = {
         as: { type: "string", enum: ["lattice", "surface", "scene"], description: "what the file is; default: a lattice for a mesh, a scene for .json" },
         in: { type: "string", enum: ["assemble", "simulate"], description: "where a lattice opens, default assemble. With no example, file or kept: takes the newest lattice there" },
         up: { type: "string", enum: ["+z", "-z", "+y", "-y", "+x", "-x"], description: "for a surface: the axis of the file that points up, default +z" },
-        height_cm: { type: "number", exclusiveMinimum: 0, maximum: 1e5, description: "for a surface: how high it is in reality" },
+        height_cm: { type: "number", exclusiveMinimum: 0, maximum: 1e5, description: "how high it is in reality: for a surface, and for a lattice whose file does not say how large it is" },
         replace: { type: "boolean", description: "true only after the person said yes to what would be lost" }
       },
       reads: { field: "file", ends: [".obj", ".stl", ".ply", ".off", ".lshc", ".json"], beside: { ".json": [".obj", ".stl"] } }
@@ -34271,8 +34284,7 @@ var commands_default = {
     {
       name: "compare_cut_lengths",
       title: "Compare cut lengths",
-      read: true,
-      description: "Assemble: tries about ten cut lengths at or below the lath and gives for each the pieces, the laths to buy, the waste, the shortest piece and the number of saw cuts. It changes nothing: to use one, call weaveaid_plan with cut_cm. It takes 2 to 10 seconds.",
+      description: "Assemble: tries about ten cut lengths at or below the lath and gives for each the pieces, the laths to buy, the waste, the shortest piece and the number of saw cuts. It changes no setting: to use one, call weaveaid_plan with cut_cm. Like the plan it takes the newest lattice first. It takes 2 to 10 seconds.",
       input: {}
     },
     {
@@ -34290,7 +34302,7 @@ var commands_default = {
     {
       name: "mark",
       title: "Mark a cell or a piece",
-      description: "Assemble: with woven: true it notes that a cell is woven already, earlier than planned; the later steps keep their order. Woven: false takes that back. Otherwise it puts a coloured mark with a name on a cell or a piece, for example on the first lath to pick up, or takes it off. Marks are kept in the browser with the lattice.",
+      description: "Assemble: with woven: true it notes that a cell is woven already, earlier than planned; the later steps keep their order. Bring the History bar to the step the person has reached first (weaveaid_go_to_step). Woven: false takes that back. Otherwise it puts a coloured mark with a name on a cell or a piece, for example on the first lath to pick up, or takes it off. Marks are kept in the browser with the lattice.",
       input: {
         cell: { type: "integer", minimum: 0, maximum: 1e5 },
         piece: { type: "string", maxLength: 20, description: "for example S19 or S4.2" },
@@ -34318,7 +34330,7 @@ var commands_default = {
     {
       name: "supports_and_loads",
       title: "Set supports and loads",
-      description: "Simulate: adds or removes supports and loads and gives the whole list back. A place is a word or a point in cm: top, lowest, ground ring (every knot near the lowest one), rim (the open edge), lath ends, or at_cm [x, y, z] for the nearest knot. A closed shape such as the snowman has no rim and no lath ends: hold it at the ground ring, and take the supports it came with off by remove_supports: all, in the same call. Without values it gives the list. Run again after a change.",
+      description: "Simulate: adds or removes supports and loads and gives the whole list back. A place is a word or a point in cm: top, lowest, ground ring (every knot near the lowest one), rim (the open edge), lath ends, or at_cm [x, y, z] for the nearest knot. A closed shape such as the snowman has no rim and no lath ends: hold it at the ground ring, and take the supports it came with off by remove_supports: all, in the same call. Without values it gives the list. A support set by hand at single knots is listed with the places of its knots. Run again after a change.",
       input: {
         add_supports: {
           type: "array",
@@ -34364,7 +34376,7 @@ var commands_default = {
       input: {
         from: { type: "string", enum: ["now", "start", "here"], description: "now (default) goes on from the present state" },
         pause: { type: "boolean" },
-        accuracy: { type: "string", enum: ["quick", "good"], description: "good (default) is needed for numbers; quick is for a first look at the shape" },
+        accuracy: { type: "string", enum: ["quick", "good"], description: "good (default) is needed for numbers; quick is for a first look at the shape. When it has converged and unbalanced_percent is still high, call again: it then calculates finer" },
         wait_s: { type: "integer", minimum: 0, maximum: 100, description: "the longest wait in seconds, default 80" },
         picture: { type: "boolean", description: "a small picture with the answer, default true" }
       }
@@ -34373,7 +34385,7 @@ var commands_default = {
       name: "read_results",
       title: "Read the results",
       read: true,
-      description: "Simulate: reads what the calculation gave. movement: the largest and where, and how far each loaded knot moved. moments: bending, torsion and pull or push in the laths. joints: the moment at each joint between two pieces, the hardest first. knots: pressing, friction and sliding where laths cross. supports: what the supports carry, and how much of the load is not balanced yet. Without values it gives the largest of each. colour colours the view by one result.",
+      description: "Simulate: reads what the calculation gave. movement: the largest and where, and how far each loaded knot moved. moments: bending, torsion and pull or push in the laths. joints: the moment at each joint between two pieces and where it is, the hardest first. knots: pressing, friction and sliding where laths cross. supports: what the supports carry, and how much of the load is not balanced yet. Without values it gives the largest of each. colour colours the view by one result.",
       input: {
         about: { type: "string", enum: ["summary", "movement", "moments", "joints", "knots", "supports"] },
         colour: { type: "string", enum: ["movement", "bending", "edgewise bending", "torsion", "pull and push", "sliding", "lath families"], description: "colour the laths by this and send a picture" },
@@ -34422,14 +34434,15 @@ async function read(rule, given) {
   if (kin) {
     let named = "";
     try {
-      const m = JSON.parse(Buffer.from(files[0].data, "base64").toString("utf8")).mesh;
-      named = basename(String(m?.path || "").replace(/\\/g, "/"));
+      const m = JSON.parse(Buffer.from(files[0].data, "base64").toString("utf8"))?.mesh;
+      if (typeof m?.path === "string") named = basename(m.path.replace(/\\/g, "/"));
     } catch {
       throw new Told(`${basename(path)} is not a file this command can read.`);
     }
-    if (named && kin.includes(extname(named).toLowerCase())) for (const dir of [dirname(path), join2(dirname(path), "meshes")]) {
+    if (!kin.includes(extname(named).toLowerCase())) throw new Told(`${basename(path)} is not a scene: it names no lattice file (${kin.join(" ")}).`);
+    for (const p of [dirname(path), join2(dirname(path), "meshes")].flatMap((dir) => [named, tidy(named).join("")].map((n) => join2(dir, n)))) {
       try {
-        files.push(await one(join2(dir, named)));
+        files.push(await one(p));
         break;
       } catch {
       }

@@ -17,6 +17,8 @@ export async function until(test, seconds = 30, ctx = null, every = 60) {
 export class Yes extends Error { constructor(what, extra = {}) { super(what); this.extra = extra; } }
 
 export const round = (v, n = 3) => (Number.isFinite(v) ? +(+v).toPrecision(n) : null);
+/** lengths that something is cut to: always with the tenth */
+export const mm = (v) => (Number.isFinite(v) ? +(+v).toFixed(1) : null);
 export const cm = (v) => (Number.isFinite(v) ? +(+v).toFixed(Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2) : null);
 export const NAME = { model: 'Model', assemble: 'Assemble', simulate: 'Simulate' };
 
@@ -29,23 +31,37 @@ export async function front(id, ctx) {
   if (said()) throw new Error(said()); if (!ok) throw new Error(`${NAME[id]} did not open in WeaveAid. The person can open it by hand and look for a message there.`);
   return w.M[id];
 }
-/** which lattice the next workspace works on: 'model' after a change in Model through a command, else what the app shares */
-export const made = { by: null };
-/** the workspace shows the newest lattice; { taken: its name } when it changed. guard(): throws when work there would be lost */
-export async function newest(id, ctx, { guard, fit } = {}) {
-  const w = W(), M = w.M, model = M.model;
-  if (made.by === 'model' && model?.ready) {
-    const cur = w.DEFS.model.lattice.current(model);
-    if (cur && (cur.key !== model.latKey || model.dirty || w.store.lattice?.source !== 'model')) { model.share = true; w.publish(model, 'grown'); }
-  }
-  const was = !!M[id], m = await front(id, ctx), lat = w.store.lattice; if (!lat || w.store.held[id] === lat.version) return { m, taken: was ? null : lat?.name || null };
-  if (m.seen === lat.version && made.by !== 'model') return { m, taken: null, kept: true };       // the person chose "Keep this one"
-  guard?.(m, lat);
-  const q = w.DEFS[id].lattice.check?.(m, lat); if (q && !fit) throw new Error(`The newest lattice (${lat.name}, ${lat.sites} sites) ${q.text} Give the lath a width that fits with weaveaid_set_lath, or grow the lattice at its real size.`);
-  await w.take(m, {});
-  if (!await until(() => w.store.held[id] === lat.version && !m.busy, 60, ctx)) throw new Error(`${NAME[id]} could not take the lattice ${lat.name}.`);
-  await sleep(320); return { m, taken: lat.name };                                                   // the shell and the shared joints follow within a quarter of a second
+/** when a command last changed the lattice in Model (0: never). half(m): it is still growing. Both are set by model.js */
+export const made = { at: 0, half: () => false };
+/** the lattice of Model, when it is newer than the shared one: Claude changed it after the last lattice was shared, or the
+ *  shared one is Model's own and it went on since. What the person opened or resized elsewhere later on stays the newest. */
+function waiting() {
+  const w = W(), m = w.M.model, L = w.store.lattice; if (!m?.ready || !(made.at || L?.source === 'model') || (L && L.source !== 'model' && made.at <= L.time)) return null;
+  let cur = null; try { cur = w.DEFS.model.lattice.current(m); } catch { /* growing */ } return cur && (cur.key !== m.latKey || m.dirty || L?.source !== 'model') ? cur : null;
 }
+const broken = new Set();
+/** the workspace shows the newest lattice; { taken: its name, half: it was still growing } when it changed.
+ *  guard(m, lat) throws when work there would be lost; before(m, lat) runs after it; force: also over "Keep this one" */
+export async function newest(id, ctx, { guard, before, force } = {}) {
+  const w = W(), M = w.M, model = M.model, half = !!waiting() && made.half(model);
+  if (waiting()) { model.share = true; w.publish(model, 'grown'); }
+  const was = !!M[id], m = await front(id, ctx), lat = w.store.lattice; if (!lat || w.store.held[id] === lat.version) return { m, taken: was ? null : lat?.name || null, half: !was && half };
+  const no = new Error(`${NAME[id]} could not take the lattice ${lat.name}.`), nr = `${id} ${lat.version}`;
+  if (m.seen === lat.version && !force) { if (broken.has(nr)) throw no; return { m, taken: null, kept: true }; }   // the person chose "Keep this one"
+  guard?.(m, lat); if (before) { before(m, lat); await until(() => !(id === 'simulate' && m.WS.app.A.busy), 20, ctx); }
+  const q = w.DEFS[id].lattice.check?.(m, lat); if (q) throw new Error(`The newest lattice (${lat.name}, ${lat.sites} sites) ${q.text} Give the lath a width that fits with weaveaid_set_lath, or grow the lattice at its real size.`);
+  await w.take(m, {});
+  if (!await until(() => w.store.held[id] === lat.version && !m.busy, 60, ctx)) { broken.add(nr); throw no; }
+  await sleep(320); return { m, taken: lat.name, half };                                             // the shell and the shared joints follow within a quarter of a second
+}
+/** what a command says that reads an earlier lattice than the newest one: nothing when there is no newer one */
+export function older(id) {
+  const w = W(), m = w.M[id], L = w.store.lattice; if (!m?.ready || id === 'model') return {};
+  const cur = waiting(), next = cur ? { name: cur.name, sites: cur.sites } : L && w.store.stale(id) && m.seen !== L.version ? L : null; if (!next) return {};
+  const here = w.DEFS[id].lattice.current(m); return { older_lattice: `${NAME[id]} still shows the earlier lattice (${here?.sites ?? '?'} sites). The newest is ${next.name} with ${next.sites} sites${cur ? ', in Model' : ''}: ${id === 'assemble' ? 'weaveaid_plan' : 'weaveaid_set_lath without values'} takes it.` };
+}
+/** the first rows of a long list, and how many there are when it is cut */
+export const some = (rows, n = 700) => ({ count: rows.length, ...(rows.length > n ? { cut: `only the first ${n} of ${rows.length}` } : {}), rows: rows.slice(0, n) });
 
 // ------------------------------------------------------------------ pictures
 const bytes64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
@@ -60,11 +76,14 @@ export async function shot(m, width = 720) {
 }
 
 // ------------------------------------------------------------------ kept: a copy of what a command replaced
+const nth = new Map();
 export const kept = [];
-export function keep(kind, name, what) { const n = kept.filter((k) => k.base === name).length; kept.push({ kind, base: name, name: n ? `${name} (${n + 1})` : name, time: new Date().toTimeString().slice(0, 5), ...what }); while (kept.length > 8) kept.shift(); return kept.at(-1)?.name; }
+export function keep(kind, name, what) { const n = (nth.get(name) || 0) + 1; nth.set(name, n); kept.push({ kind, base: name, name: n > 1 ? `${name} (${n})` : name, time: new Date().toTimeString().slice(0, 5), ...what }); while (kept.length > 8) kept.shift(); return kept.at(-1).name; }
+/** the lattice a workspace shows, kept with its own name: marks and the woven order hang on that name */
+export function keepLattice(m) { const o = W().DEFS[m.id].lattice.export(m); return o ? keep('lattice', o.fileName, { fileName: o.fileName, lattice: o.name, bytes: o.bytes, scale: o.scale }) : null; }
 
 // ------------------------------------------------------------------ one after the other
-let list = null, tail = Promise.resolve(), waiting = 0;
+let list = null, tail = Promise.resolve(), queue = 0;
 const load = async () => (list ??= Object.assign({}, ...(await Promise.all(['./everywhere.js', './model.js', './assemble.js', './simulate.js'].map((f) => import(f)))).map((x) => x.commands)));
 export async function run(name, args, ctx) {
   const all = await load(), f = Object.hasOwn(all, name) ? all[name] : null; if (!f) throw new Error(`This WeaveAid page has no command ${name}: it may be an older version than the server. Reload the page.`);
@@ -78,6 +97,6 @@ export async function run(name, args, ctx) {
     } catch (e) { if (e instanceof Yes) return { out: { data: { needs_yes: e.message, ...e.extra, then: 'Ask the person. Call this command again with replace: true only after they said yes.' }, pictures: [] }, said: 'asks first' }; throw e; }
   };
   if (name === 'look') return go();                                                                 // reading what is open does not wait for a run
-  if (waiting > 6) throw new Error('WeaveAid is still busy with earlier commands. Look again in a moment.');
-  waiting++; const mine = tail.then(go); tail = mine.then(() => {}, () => {}); try { return await mine; } finally { waiting--; }
+  if (queue > 6) throw new Error('WeaveAid is still busy with earlier commands. Look again in a moment.');
+  queue++; const mine = tail.then(go); tail = mine.then(() => {}, () => {}); try { return await mine; } finally { queue--; }
 }

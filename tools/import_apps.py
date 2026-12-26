@@ -205,6 +205,16 @@ PATCHES = {
         ('app.js', "  if (knots?.picking()) { knots.onPick(p, frameAtPick); return; }", SIM_DIRECT, 1),
         ('app.js', "if (!f) { if (!ev.shiftKey) select([]); return; }", "if (!f) { if (!ev.shiftKey && !ev.metaKey && !ev.ctrlKey) select([]); return; }", 1),
         ('app.js', "select([f], ev.shiftKey);", "select([f], ev.shiftKey || ev.metaKey || ev.ctrlKey);", 1),
+        # a file is somebody else's text, and its names reach innerHTML in lists and legends (shell/ws.js · plain)
+        ('app.js', 'const f = scenes[0], d = JSON.parse(await f.text());', 'const f = scenes[0], d = WS.plain(JSON.parse(await f.text()));', 1),
+        ('calib_ui.js', 'const calib = JSON.parse(await cf.text());', 'const calib = WS.plain(JSON.parse(await cf.text()), true);', 1),
+        ('calib_ui.js', 'Scene.fromJSON(JSON.parse(sceneText),', 'Scene.fromJSON(WS.plain(JSON.parse(sceneText)),', 1),
+        ('calib_ui.js', 'applySet(JSON.parse(await f.text()));', 'applySet(WS.plain(JSON.parse(await f.text())));', 1),
+        # a mesh that cannot be read leaves the scene that is open as it is
+        ('app.js', '  stopRun();\n  A.scene = sc; A.meshBytes = meshBytes;', '  const mesh = Mesh.fromBytes(meshBytes, meshName, sc.mesh.scale); if (!mesh.nF) throw new Error(`${meshName} has no triangles`);\n  stopRun();\n  A.scene = sc; A.meshBytes = meshBytes;', 1),
+        ('app.js', '  A.mesh = Mesh.fromBytes(meshBytes, meshName, sc.mesh.scale);\n', '  A.mesh = mesh;\n', 1),
+        # locking or freeing the knots ends "converged", like every other edit (this one is not in the goal signature)
+        ('protocol_ui.js', '    if (on) m.lockContacts(); else m.unlockContacts();\n', '    if (on) m.lockContacts(); else m.unlockContacts();\n    m.converged = false;\n', 1),
     ],
 }
 # ------------------------------------------------------------------------------------------------ the words of Simulate
@@ -275,7 +285,7 @@ PATCHES['simulate'] += WORDS
 HOOKS = {
     'model': "WS.app = { S, view, api: S.api, openFile, exportLattice, setCarrier, setStatus, loadCarrierByName, setTheme, syncRun, unfreeze, freezeNow, setCentre, nearestCarrierVertex, selectLath, selectVertex, clearSelection, lockedHint };",
     'assemble': "WS.app = { S, get view() { return view; }, get history() { return history; }, parseMesh, setLattice, loadCase, replan, planBase, runPlan, setScale, status, saveSettings: () => saveSettings(), exportPlan, exportTapes, patternExport, MODELS, SYNTHETIC, pickCell, toggleCentre, markAt, setMarkShow, setLengthSel, selectPiece, clearLengthSel, PATTERNS, get charts() { return charts; } };",
-    'simulate': "WS.app = { A, get view() { return view; }, Scene, setScene, readFileList, loadExample, status, startRun, stopRun, export3dm, EXAMPLES, select, boxSelect, mergeSelection, setLathSelection, setPieceSelection, setMode, refreshOverlays, updateUtmReadout, rebuildTopology, updateWeaveReadout, fsplit, updateSummaries, get disc() { return disc; }, get display() { return display; } };",
+    'simulate': "WS.app = { A, get view() { return view; }, Scene, setScene, readFileList, loadExample, status, startRun, stopRun, pending: () => goalSignature() !== A.goalSig || paramSignature() !== A.paramSig, export3dm, EXAMPLES, select, boxSelect, mergeSelection, setLathSelection, setPieceSelection, setMode, refreshOverlays, updateUtmReadout, rebuildTopology, updateWeaveReadout, fsplit, updateSummaries, get disc() { return disc; }, get display() { return display; } };",
 }
 
 

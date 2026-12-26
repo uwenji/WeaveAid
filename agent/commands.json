@@ -7,7 +7,7 @@
     "open": ["http://localhost:8090/WeaveAid/", "https://uwenji.github.io/WeaveAid/"],
     "origins": ["http://localhost:8090", "http://127.0.0.1:8090", "http://localhost:8091", "http://127.0.0.1:8091", "https://uwenji.github.io"],
     "connect": "the ⋯ menu at the top right, then \"Connect to Claude\"",
-    "instructions": "WeaveAid designs woven lattice structures. It has three workspaces on one lattice: Model grows the lattice on a surface, Assemble cuts the laths and plans the weaving, Simulate calculates how the weave bends. These commands work on the WeaveAid page that the person has open; the person sees every change as it happens, and can change things by hand between two commands.\n\nHow to work with it\n- Begin with weaveaid_look. If it says WeaveAid is not connected, pass on the steps and the code it gives, then look again.\n- The usual order: weaveaid_grow, weaveaid_freeze, weaveaid_lower_winding if wanted, weaveaid_plan, weaveaid_go_to_step, then weaveaid_set_lath, weaveaid_supports_and_loads, weaveaid_run, weaveaid_read_results. Assemble and Simulate take the newest lattice by themselves.\n- Say every size you used or got back to the person, in cm. If they gave no size, say which one you took.\n- If a command answers \"needs_yes\", something would be lost. Do not go on by yourself: tell the person what would be lost, and call again with replace: true only after they said yes.\n- A change gives back \"before\": the values as they were. Use them to take the change back.\n- Growing and running can take minutes. The command gives back how far it is; call it again without new values to wait on.\n- Simulate gives movement, forces and moments. It does not say whether the structure is strong enough; say that when it matters. It has no material names: when you turn \"oak\" or \"bamboo\" into numbers, say which numbers you took.\n- Trust a result of Simulate only when converged is true and unbalanced_percent is small (a few percent at most).\n\nWords: site, a point of the lattice (Assemble calls it a cell); knot, where two laths cross; strand, a line of the lattice before it is cut; piece, a strand cut to length, named like S4.1; lath, the material; edge a, the distance between two sites; frozen, a lattice that no longer grows and can be edited; singular site, a site with other than 6 neighbours; winding, the share of knots where a lath crosses itself (lower is easier to weave); twist, how much a lath has to turn about its own length."
+    "instructions": "WeaveAid designs woven lattice structures. It has three workspaces on one lattice: Model grows the lattice on a surface, Assemble cuts the laths and plans the weaving, Simulate calculates how the weave bends. These commands work on the WeaveAid page that the person has open; the person sees every change as it happens, and can change things by hand between two commands.\n\nHow to work with it\n- Begin with weaveaid_look. If it says WeaveAid is not connected, pass on the steps and the code it gives, then look again.\n- The usual order: weaveaid_grow, weaveaid_freeze, weaveaid_lower_winding if wanted, weaveaid_plan, weaveaid_go_to_step, then weaveaid_set_lath, weaveaid_supports_and_loads, weaveaid_run, weaveaid_read_results. Assemble and Simulate take the newest lattice by themselves.\n- Say every size you used or got back to the person, in cm. If they gave no size, say which one you took.\n- If a command answers \"needs_yes\", something would be lost. Do not go on by yourself: tell the person what would be lost, and call again with replace: true only after they said yes.\n- A change gives back \"before\": the values as they were. Use them to take the change back.\n- \"older_lattice\" in an answer means that this workspace still shows an earlier lattice than Model or Assemble has now. Say so before you go on with its numbers.\n- A list is cut when it is long, and says how many there are; the list of cells also names the highest and the lowest.\n- Growing and running can take minutes. The command gives back how far it is; call it again without new values to wait on.\n- Simulate gives movement, forces and moments. It does not say whether the structure is strong enough; say that when it matters. It has no material names: when you turn \"oak\" or \"bamboo\" into numbers, say which numbers you took.\n- Trust a result of Simulate only when converged is true and unbalanced_percent is small (a few percent at most).\n\nWords: site, a point of the lattice (Assemble calls it a cell); knot, where two laths cross; strand, a line of the lattice before it is cut; piece, a strand cut to length, named like S4.1; lath, the material (Simulate numbers its laths by itself, and \"in_assemble\" gives the name Assemble has for the same one); edge a, the distance between two sites; frozen, a lattice that no longer grows and can be edited; singular site, a site with other than 6 neighbours; winding, the share of knots where a lath crosses itself (lower is easier to weave); twist, how much a lath has to turn about its own length."
   },
   "commands": [
     {
@@ -36,7 +36,7 @@
         "as": { "type": "string", "enum": ["lattice", "surface", "scene"], "description": "what the file is; default: a lattice for a mesh, a scene for .json" },
         "in": { "type": "string", "enum": ["assemble", "simulate"], "description": "where a lattice opens, default assemble. With no example, file or kept: takes the newest lattice there" },
         "up": { "type": "string", "enum": ["+z", "-z", "+y", "-y", "+x", "-x"], "description": "for a surface: the axis of the file that points up, default +z" },
-        "height_cm": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000, "description": "for a surface: how high it is in reality" },
+        "height_cm": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000, "description": "how high it is in reality: for a surface, and for a lattice whose file does not say how large it is" },
         "replace": { "type": "boolean", "description": "true only after the person said yes to what would be lost" }
       },
       "reads": { "field": "file", "ends": [".obj", ".stl", ".ply", ".off", ".lshc", ".json"], "beside": { ".json": [".obj", ".stl"] } }
@@ -105,8 +105,8 @@
       }
     },
     {
-      "name": "compare_cut_lengths", "title": "Compare cut lengths", "read": true,
-      "description": "Assemble: tries about ten cut lengths at or below the lath and gives for each the pieces, the laths to buy, the waste, the shortest piece and the number of saw cuts. It changes nothing: to use one, call weaveaid_plan with cut_cm. It takes 2 to 10 seconds.",
+      "name": "compare_cut_lengths", "title": "Compare cut lengths",
+      "description": "Assemble: tries about ten cut lengths at or below the lath and gives for each the pieces, the laths to buy, the waste, the shortest piece and the number of saw cuts. It changes no setting: to use one, call weaveaid_plan with cut_cm. Like the plan it takes the newest lattice first. It takes 2 to 10 seconds.",
       "input": {}
     },
     {
@@ -122,7 +122,7 @@
     },
     {
       "name": "mark", "title": "Mark a cell or a piece",
-      "description": "Assemble: with woven: true it notes that a cell is woven already, earlier than planned; the later steps keep their order. Woven: false takes that back. Otherwise it puts a coloured mark with a name on a cell or a piece, for example on the first lath to pick up, or takes it off. Marks are kept in the browser with the lattice.",
+      "description": "Assemble: with woven: true it notes that a cell is woven already, earlier than planned; the later steps keep their order. Bring the History bar to the step the person has reached first (weaveaid_go_to_step). Woven: false takes that back. Otherwise it puts a coloured mark with a name on a cell or a piece, for example on the first lath to pick up, or takes it off. Marks are kept in the browser with the lattice.",
       "input": {
         "cell": { "type": "integer", "minimum": 0, "maximum": 100000 },
         "piece": { "type": "string", "maxLength": 20, "description": "for example S19 or S4.2" },
@@ -148,7 +148,7 @@
     },
     {
       "name": "supports_and_loads", "title": "Set supports and loads",
-      "description": "Simulate: adds or removes supports and loads and gives the whole list back. A place is a word or a point in cm: top, lowest, ground ring (every knot near the lowest one), rim (the open edge), lath ends, or at_cm [x, y, z] for the nearest knot. A closed shape such as the snowman has no rim and no lath ends: hold it at the ground ring, and take the supports it came with off by remove_supports: all, in the same call. Without values it gives the list. Run again after a change.",
+      "description": "Simulate: adds or removes supports and loads and gives the whole list back. A place is a word or a point in cm: top, lowest, ground ring (every knot near the lowest one), rim (the open edge), lath ends, or at_cm [x, y, z] for the nearest knot. A closed shape such as the snowman has no rim and no lath ends: hold it at the ground ring, and take the supports it came with off by remove_supports: all, in the same call. Without values it gives the list. A support set by hand at single knots is listed with the places of its knots. Run again after a change.",
       "input": {
         "add_supports": {
           "type": "array", "maxItems": 40, "items": {
@@ -186,14 +186,14 @@
       "input": {
         "from": { "type": "string", "enum": ["now", "start", "here"], "description": "now (default) goes on from the present state" },
         "pause": { "type": "boolean" },
-        "accuracy": { "type": "string", "enum": ["quick", "good"], "description": "good (default) is needed for numbers; quick is for a first look at the shape" },
+        "accuracy": { "type": "string", "enum": ["quick", "good"], "description": "good (default) is needed for numbers; quick is for a first look at the shape. When it has converged and unbalanced_percent is still high, call again: it then calculates finer" },
         "wait_s": { "type": "integer", "minimum": 0, "maximum": 100, "description": "the longest wait in seconds, default 80" },
         "picture": { "type": "boolean", "description": "a small picture with the answer, default true" }
       }
     },
     {
       "name": "read_results", "title": "Read the results", "read": true,
-      "description": "Simulate: reads what the calculation gave. movement: the largest and where, and how far each loaded knot moved. moments: bending, torsion and pull or push in the laths. joints: the moment at each joint between two pieces, the hardest first. knots: pressing, friction and sliding where laths cross. supports: what the supports carry, and how much of the load is not balanced yet. Without values it gives the largest of each. colour colours the view by one result.",
+      "description": "Simulate: reads what the calculation gave. movement: the largest and where, and how far each loaded knot moved. moments: bending, torsion and pull or push in the laths. joints: the moment at each joint between two pieces and where it is, the hardest first. knots: pressing, friction and sliding where laths cross. supports: what the supports carry, and how much of the load is not balanced yet. Without values it gives the largest of each. colour colours the view by one result.",
       "input": {
         "about": { "type": "string", "enum": ["summary", "movement", "moments", "joints", "knots", "supports"] },
         "colour": { "type": "string", "enum": ["movement", "bending", "edgewise bending", "torsion", "pull and push", "sliding", "lath families"], "description": "colour the laths by this and send a picture" },

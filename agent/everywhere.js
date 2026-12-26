@@ -1,6 +1,7 @@
 // Commands 1 to 4: say what is open, a picture, open, export.
-import { W, front, newest, made, shot, view, kept, keep, b64, bytes, cm, round, until, NAME, sleep } from './run.js';
+import { W, front, newest, older, shot, view, kept, b64, bytes, cm, round, until, NAME, sleep } from './run.js';
 import { examples } from '../shared/examples.js';
+import { describe } from '../shared/lattice.js';
 import * as model from './model.js';
 import * as assemble from './assemble.js';
 import * as simulate from './simulate.js';
@@ -17,10 +18,10 @@ async function look({ about = 'overview' }) {
   const w = W();
   if (about !== 'overview') {
     const [ws, what] = LISTS[about], m = w.M[ws]; if (!m?.ready) throw new Error(`${NAME[ws]} is not open yet: nothing to list.`);
-    return { data: { [about.replace(' ', '_')]: PARTS[ws][what](m) } };
+    return { data: { ...older(ws), [about.replace(' ', '_')]: PARTS[ws][what](m) } };
   }
   const data = { in_front: NAME[w.state.ws], shared_lattice: shared() };
-  for (const id of ['model', 'assemble', 'simulate']) { const m = w.M[id]; try { data[id] = m?.ready && m.WS.app ? PARTS[id].summary(m) : 'not opened yet'; } catch { data[id] = 'opening'; } }
+  for (const id of ['model', 'assemble', 'simulate']) { const m = w.M[id]; try { data[id] = m?.ready && m.WS.app ? { ...PARTS[id].summary(m), ...older(id) } : 'not opened yet'; } catch { data[id] = 'opening'; } }
   if (kept.length) data.kept = kept.map((k) => ({ name: k.name, kind: k.kind, at: k.time }));
   return { data };
 }
@@ -33,32 +34,46 @@ async function picture({ workspace, from, width = 720 }, ctx) {
 
 // ------------------------------------------------------------------ open
 const stem = (f) => f.replace(/\.[^.]+$/, '');
-const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase(), called = (x, n) => same(x.name, n) || (x.note && same(`${x.name}: ${x.note}`, n)) || (x.id && same(x.id, n));   // the name, the line of the list, or the id
-async function lattice({ name, fileName, data, scale }, to, ctx, replace) {
-  const w = W(), before = shared();
-  if (to === 'simulate' && w.M.simulate?.ready) simulate.guard(w.M.simulate, replace, 'Another lattice');
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase(), of = (x) => stem((x.file || '').split('/').pop());
+/** an example by its name, the line of the list, its id, its file, or the first words of its name when only one has them */
+function called(list, n) {
+  const all = list.find((x) => same(x.name, n) || (x.note && same(`${x.name}: ${x.note}`, n)) || (x.id && same(x.id, n)) || same(of(x), n)); if (all) return all;
+  const L = list.filter((x) => same(x.name.split(',')[0], n)); return L.length === 1 ? L[0] : undefined;
+}
+const guarded = (to, replace, what) => { const m = W().M[to]; return m?.ready ? PARTS[to].guard(m, replace, what) : null; };
+const more = (o) => ({ ...(o.notes?.length ? { notes: o.notes } : {}), before: o.before });
+async function lattice({ name, fileName, data, scale, height_cm }, to, ctx, replace) {
+  const w = W(), before = shared(), notes = [], D = (() => { try { return describe(fileName, data); } catch { return null; } })();
+  if (height_cm) { if (!(D?.size[2] > 1e-9)) throw new Error(`${fileName} is flat, so a height cannot give its size.`); scale = height_cm / D.size[2]; }
+  else if (D && !(scale > 0) && !(D.scale > 0)) { scale = 1; notes.push('the file does not say how large it is: 1 unit was taken as 1 cm. Tell the person the size, and open it again with height_cm if it is wrong'); }
+  const k = guarded(to, replace, 'Another lattice'); if (k) notes.push(`what was in ${NAME[to]} is kept as ${k}`);
   try { w.store.set({ name, fileName, bytes: data, scale, sourceKind: 'file' }, null); } catch { throw new Error(`${fileName} is not a lattice WeaveAid can read (OBJ or STL).`); }
   if (!w.store.lattice.triangles) throw new Error(`${fileName} has no triangles: a lattice is a triangle mesh.`);
-  if (w.M.model) w.M.model.share = false; made.by = 'file';
-  const { m } = await newest(to, ctx, {}); return { m, before };
+  if (w.M.model) w.M.model.share = false;
+  const { m } = await newest(to, ctx, {}); return { m, before, notes };
 }
 async function open(args, ctx) {
   const w = W(), to = args.in || 'assemble', ex = await examples();
   const n = [args.example, args.file, args.kept].filter((x) => x != null).length; if (n > 1) throw new Error('Give one of example, file or kept.');
+  const H = args.height_cm, scene = async (name, what, load) => {                                      // a scene brings its own size
+    if (H != null) throw new Error('height_cm is for a surface or a lattice: a scene has its own size.');
+    const m = await front('simulate', ctx), k = simulate.guard(m, args.replace, what); await load(m); await sleep(400);
+    return { data: { opened: name, simulate: simulate.summary(m), ...(k ? { notes: [`the scene that was here is kept as ${k}`] } : {}) }, picture: await shot(m), said: name };
+  };
   if (args.kept != null) {
     const k = kept.find((x) => same(x.name, args.kept)); if (!k) throw new Error(`Nothing is kept under the name ${args.kept}. Kept: ${kept.map((x) => x.name).join(', ') || 'nothing'}.`);
-    if (k.kind === 'scene') { const m = await front('simulate', ctx); simulate.guard(m, args.replace, 'The kept scene'); simulate.restore(m, k.snapshot); made.by = 'file'; await sleep(400); return { data: { opened: k.name, simulate: simulate.summary(m) }, picture: await shot(m), said: k.name }; }
-    const r = await lattice({ name: stem(k.fileName), fileName: k.fileName, data: k.bytes, scale: k.scale }, to, ctx, args.replace);
-    return { data: { opened: k.name, in: NAME[to], lattice: shared(), before: r.before }, picture: await shot(r.m), said: k.name };
+    if (k.kind === 'scene') return scene(k.name, 'The kept scene', (m) => simulate.restore(m, k.snapshot));
+    const r = await lattice({ name: k.lattice || stem(k.fileName), fileName: k.fileName, data: k.bytes, scale: k.scale, height_cm: H }, to, ctx, args.replace);
+    return { data: { opened: k.name, in: NAME[to], lattice: shared(), ...more(r) }, picture: await shot(r.m), said: k.name };
   }
   if (args.example != null) {
-    const s = ex.scenes.find((x) => called(x, args.example) || same(stem(x.file.split('/').pop()), args.example)), l = ex.lattices.find((x) => called(x, args.example));
+    const s = called(ex.scenes, args.example), l = called(ex.lattices, args.example);
     if (l && !(s && args.as === 'scene')) {
       const r = await fetch(l.url); if (!r.ok) throw new Error(`The example ${l.name} could not be read.`);
-      const o = await lattice({ name: stem(l.file.split('/').pop()), fileName: l.file.split('/').pop(), data: new Uint8Array(await r.arrayBuffer()), scale: l.scale }, to, ctx, args.replace);
-      return { data: { opened: l.name, in: NAME[to], lattice: shared(), ...(l.note ? { note: l.note } : {}), before: o.before }, picture: await shot(o.m), said: l.name };
+      const o = await lattice({ name: stem(l.file.split('/').pop()), fileName: l.file.split('/').pop(), data: new Uint8Array(await r.arrayBuffer()), scale: l.scale, height_cm: H }, to, ctx, args.replace);
+      return { data: { opened: l.name, in: NAME[to], lattice: shared(), ...(l.note ? { about: l.note } : {}), ...more(o) }, picture: await shot(o.m), said: l.name };
     }
-    if (s) { const m = await front('simulate', ctx); simulate.guard(m, args.replace, 'Another scene'); await simulate.example(m, s.url); made.by = 'file'; await sleep(400); return { data: { opened: s.name, simulate: simulate.summary(m) }, picture: await shot(m), said: s.name }; }
+    if (s) return scene(s.name, 'Another scene', (m) => simulate.example(m, s.url));
     if (ex.surfaces.some((x) => same(x.name, args.example))) throw new Error(`${args.example} is a surface: grow a lattice on it with weaveaid_grow (surface, height_cm, and sites or edge_a_cm).`);
     throw new Error(`There is no example ${args.example}. Call this without values for the list.`);
   }
@@ -66,18 +81,17 @@ async function open(args, ctx) {
     const F = args.files || [], f = F[0]; if (!f) throw new Error('The file did not arrive.');
     const end = f.name.split('.').pop().toLowerCase(), as = args.as || (end === 'json' ? 'scene' : ['ply', 'off', 'lshc'].includes(end) ? 'surface' : 'lattice');
     if (as === 'scene') {
-      if (end !== 'json') throw new Error('A scene is a .json file.'); const m = await front('simulate', ctx); simulate.guard(m, args.replace, 'Another scene');
-      await simulate.files(m, F.map((x) => new File([bytes(x.data)], x.name))); made.by = 'file'; await sleep(400); return { data: { opened: f.name, simulate: simulate.summary(m) }, picture: await shot(m), said: f.name };
+      if (end !== 'json') throw new Error('A scene is a .json file.');
+      return scene(f.name, 'Another scene', (m) => simulate.files(m, F.map((x) => new File([bytes(x.data)], x.name))));
     }
     if (as === 'surface') { const r = await model.surfaceFile({ ...args, name: f.name, data: bytes(f.data) }, ctx); return { ...r, said: f.name }; }
     if (!['obj', 'stl'].includes(end)) throw new Error('A lattice is an .obj or .stl file. Give as: surface to grow on this mesh.');
-    const o = await lattice({ name: stem(f.name), fileName: f.name, data: bytes(f.data) }, to, ctx, args.replace);
-    return { data: { opened: f.name, in: NAME[to], lattice: shared(), before: o.before }, picture: await shot(o.m), said: f.name };
+    const o = await lattice({ name: stem(f.name), fileName: f.name, data: bytes(f.data), height_cm: H }, to, ctx, args.replace);
+    return { data: { opened: f.name, in: NAME[to], lattice: shared(), ...more(o) }, picture: await shot(o.m), said: f.name };
   }
   if (args.in) {
-    if (to === 'simulate' && w.M.simulate?.ready && w.store.stale('simulate')) simulate.guard(w.M.simulate, args.replace, 'The newest lattice');
-    const { m, taken } = await newest(to, ctx, { guard: (x) => { if (to === 'simulate') simulate.guard(x, args.replace, 'The newest lattice'); } });
-    return { data: { in: NAME[to], lattice: shared(), ...(taken ? { taken } : { note: `${NAME[to]} shows the newest lattice already` }) }, picture: await shot(m), said: `newest lattice in ${NAME[to]}` };
+    let k = null; const { m, taken } = await newest(to, ctx, { force: true, guard: (x) => { k = PARTS[to].guard(x, args.replace, 'The newest lattice'); } });   // asked for by name: also over "Keep this one"
+    return { data: { in: NAME[to], lattice: shared(), ...(taken ? { taken } : { note: `${NAME[to]} shows the newest lattice already` }), ...(k ? { kept_as: k } : {}) }, picture: await shot(m), said: `newest lattice in ${NAME[to]}` };
   }
   return { data: { surfaces: ex.surfaces.map((x) => x.name), lattices: ex.lattices.map((x) => (x.note ? `${x.name}: ${x.note}` : x.name)), scenes: ex.scenes.map((x) => x.name), kept: kept.map((k) => `${k.name} (${k.kind})`), use: 'surfaces: weaveaid_grow with surface and height_cm. lattices and scenes: this command with example.' } };
 }
@@ -102,7 +116,7 @@ async function exportFile({ what, name, text }, ctx) {
   else if (what === 'rhino') { const m = need('simulate'); files = await caught(() => m.WS.app.export3dm()); }
   else if (what === 'picture') { const m = need(w.state.ws); files = [{ name: `${(w.DEFS[m.id].lattice.current(m)?.name || 'weave').replace(/[^\w.-]+/g, '_')}_${m.id}.png`, raw: bytes(view(m).screenshotDataURL().split(',')[1]) }]; }
   else { const k = kept.find((x) => name != null && same(x.name, name)); if (!k) throw new Error(`Give the name of something kept: ${kept.map((x) => x.name).join(', ') || 'nothing is kept'}.`); files = k.kind === 'scene' ? [{ name: `${k.base}.json`, raw: enc.encode(JSON.stringify(k.snapshot.scene, null, 1)) }, { name: k.snapshot.meshName.split('/').pop(), raw: k.snapshot.meshBytes }] : [{ name: k.fileName, raw: k.bytes }]; }
-  const data = { exported: what }; if (text && /\.(json|csv|obj|txt)$/i.test(files[0].name)) { const t = new TextDecoder().decode(files[0].raw); data.text = t.slice(0, 20000); if (t.length > 20000) data.text_is_cut = `the first 20 000 of ${t.length} characters`; }
+  const from = { plan: 'assemble', tapes: 'assemble', scene: 'simulate', results: 'simulate', rhino: 'simulate' }[what] || (what === 'kept' ? 'model' : w.state.ws), data = { exported: what, ...older(from) }; if (text && /\.(json|csv|obj|txt)$/i.test(files[0].name)) { const t = new TextDecoder().decode(files[0].raw); data.text = t.slice(0, 20000); if (t.length > 20000) data.text_is_cut = `the first 20 000 of ${t.length} characters`; }
   return { data, files: files.map((f) => ({ name: f.name, data: b64(f.raw) })), said: files[0].name };
 }
 export const commands = { look, picture, open, export: exportFile };

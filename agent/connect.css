@@ -1,6 +1,8 @@
 /* Connect to Claude: the chip in the top bar and the small panel under More (tokens and .wv- classes of shell/ui.css) */
 .wv-claude{ flex: none; padding: 3px 11px 3px 9px; max-width: 220px; }
 .wv-claude[hidden]{ display: none; }
+.wv-claude .n{ flex: none; }
+.wv-claude.tight .d{ display: none; }
 .wv-claude .d{ font-family: inherit; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .wv-claude.busy .wv-dot{ animation: wv-claude 1.1s ease-in-out infinite; }
 @keyframes wv-claude{ 50%{ opacity: .25; } }
@@ -11,7 +13,8 @@
 .wv-conn form{ display: flex; gap: 8px; align-items: center; }
 .wv-conn input{ font: 500 18px/1.2 var(--font-mono); letter-spacing: .14em; width: 132px; min-width: 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-2); color: var(--fg); }
 .wv-conn input:focus-visible{ outline: 2px solid var(--accent); outline-offset: -2px; }
-.wv-conn .wv-btn{ width: auto; display: inline-flex; min-height: 34px; padding: 6px 12px; }
+.wv-conn .wv-btn{ width: auto; display: inline-flex; min-height: 34px; padding: 6px 12px; border: 1px solid var(--border); background: var(--panel-2); }
+.wv-conn .wv-btn.primary{ background: var(--wv-sel); border-color: var(--wv-sel); }
 .wv-conn .wv-btn.primary:hover{ background: var(--wv-sel); }
 .wv-conn table{ width: 100%; border-collapse: collapse; margin: 0 0 10px; font-size: 12.5px; }
 .wv-conn td{ padding: 2px 0; vertical-align: top; } .wv-conn td:first-child{ font-family: var(--font-mono); font-size: 11.5px; color: var(--dim); padding-right: 10px; white-space: nowrap; }

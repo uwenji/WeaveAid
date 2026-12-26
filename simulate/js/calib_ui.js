@@ -76,7 +76,7 @@ export function initCalibration(ctx) {
     const files = new Map(list.map(f => [f.webkitRelativePath || f.name, f]));
     const cf = list.find(f => /calib.*\.json$/i.test(f.name));
     if (!cf) { status('no calib.json among the files', 'warn'); return; }
-    const calib = JSON.parse(await cf.text());
+    const calib = WS.plain(JSON.parse(await cf.text()), true);
     const relDir = (cf.webkitRelativePath || cf.name).split('/').slice(0, -1).join('/');
     const fallback = new URL('examples/calibration/force/', WS.href);
     const resolver = new FileResolver({ files, reader: async (rel, kind) => {
@@ -104,7 +104,7 @@ export function initCalibration(ctx) {
     try {
       const meshRel = cs.scene.mesh.path;
       const sceneText = await resolver.text(calib.scene);
-      const sc = Scene.fromJSON(JSON.parse(sceneText), calib.scene.replace(/\.json$/i, '').split('/').pop());
+      const sc = Scene.fromJSON(WS.plain(JSON.parse(sceneText)), calib.scene.replace(/\.json$/i, '').split('/').pop());
       const dir = calib.scene.includes('/') ? calib.scene.slice(0, calib.scene.lastIndexOf('/') + 1) : '';
       const bytes = new Uint8Array(await resolver.bytes(joinRel(dir, meshRel)));
       ctx.openScene?.(sc, bytes, meshRel.split('/').pop());
@@ -327,7 +327,7 @@ export function initCalibration(ctx) {
     const ps = parameterSet(C.cs, C.best ? C.best.best : centre());
     applySet(ps);
   };
-  $('cal-import').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { applySet(JSON.parse(await f.text())); } catch (err) { status(err.message, 'warn'); } };
+  $('cal-import').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { applySet(WS.plain(JSON.parse(await f.text()))); } catch (err) { status(err.message, 'warn'); } };
   function applySet(ps) {
     const { applied, warnings } = applyParameterSet(A.scene, ps);
     ctx.applySceneValues();

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WeaveAid with Claude</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../icons/lattice.svg">
+<style>
+:root{ --canvas:#f6f6f5; --panel:#fbfbfa; --panel-2:#f0f0ee; --border:#dcdcd9; --fg:#212324; --dim:#70737a; --accent:#2973c7; --warn:#c26a1c; --ok:#2f8a4a;
+  --fa:#2f94d3; --fb:#DDAA33; --fc:#BB5566; --ui:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono","SF Mono",Menlo,Consolas,monospace; color-scheme:light; }
+@media (prefers-color-scheme: dark){ :root{ --canvas:#1d1f22; --panel:#26282c; --panel-2:#2e3135; --border:#3a3d42; --fg:#e4e5e3; --dim:#9a9ea6; --accent:#6aa6e8; --warn:#e3924a; --ok:#6cc083; --fa:#4f86c6; --fb:#e6bb55; --fc:#d07a8a; color-scheme:dark; } }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--canvas); color:var(--fg); font:15px/1.55 var(--ui); }
+main{ max-width:940px; margin:0 auto; padding:34px 20px 80px; }
+h1{ font-size:28px; margin:0 0 6px; letter-spacing:-0.01em; } h2{ font-size:19px; margin:44px 0 10px; padding-top:14px; border-top:1px solid var(--border); } h3{ font-size:15px; margin:22px 0 6px; }
+p{ margin:8px 0; max-width:72ch; } li{ margin:4px 0; max-width:72ch; } .dim{ color:var(--dim); } .lead{ font-size:16.5px; color:var(--dim); max-width:66ch; }
+code, .mono{ font-family:var(--mono); font-size:13px; } code{ background:var(--panel-2); padding:1px 5px; border-radius:4px; }
+pre{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px 14px; overflow-x:auto; font:13px/1.5 var(--mono); margin:10px 0; }
+a{ color:var(--accent); }
+.note{ border-left:3px solid var(--accent); background:var(--panel); padding:10px 14px; border-radius:0 8px 8px 0; margin:14px 0; max-width:78ch; }
+.note.warn{ border-left-color:var(--warn); }
+@media (prefers-color-scheme: dark){ .ic{ filter:invert(1) hue-rotate(180deg); } }
+figure{ margin:16px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; }
+figure svg{ display:block; margin:0 auto; max-width:100%; height:auto; } figcaption{ font-size:13px; color:var(--dim); margin-top:10px; max-width:80ch; }
+table{ border-collapse:collapse; margin:10px 0; width:100%; } td, th{ text-align:left; padding:6px 14px 6px 0; border-bottom:1px solid var(--border); vertical-align:top; font-size:14px; } th{ color:var(--dim); font-weight:500; font-size:13px; }
+svg text{ font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; fill:var(--fg); }
+svg .b{ fill:var(--panel-2); stroke:var(--border); } svg .p{ fill:var(--panel); stroke:var(--fg); } svg .l{ stroke:var(--fg); fill:none; stroke-width:1.4; } svg .d{ fill:var(--dim); } svg .s{ font-size:11.5px; } svg .t{ font-size:13px; font-weight:600; }
+td, th, li, p{ overflow-wrap:anywhere; }
+@media (max-width:600px){ main{ padding:22px 14px 60px; } table{ display:block; overflow-x:auto; } td, th{ padding-right:10px; } h1{ font-size:24px; } }
+.steps{ list-style:none; counter-reset:s; padding:0; margin:14px 0; } .steps > li{ counter-increment:s; position:relative; padding:0 0 14px 42px; margin:0; max-width:76ch; }
+.steps > li::before{ content:counter(s); position:absolute; left:0; top:0; width:27px; height:27px; border-radius:50%; background:var(--fg); color:var(--canvas); font:600 14px/27px var(--ui); text-align:center; }
+.say{ display:block; background:var(--panel); border:1px solid var(--border); border-radius:12px 12px 12px 3px; padding:9px 14px; margin:8px 0; width:fit-content; max-width:64ch; }
+.menu{ display:inline-block; border:1px solid var(--border); background:var(--panel); border-radius:6px; padding:0 7px; font-size:14px; white-space:nowrap; }
+td:first-child, td code{ white-space:nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>WeaveAid with Claude</h1>
+  <p class="lead">Say what you want in Claude. Claude does it in the WeaveAid page you have open, and you see every step.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 150" width="760" role="img" aria-label="You talk to Claude. Claude talks to the WeaveAid server on your computer. The server talks to the WeaveAid page you have open.">
+      <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="var(--fg)"/></marker></defs>
+      <rect class="b" x="196" y="14" width="548" height="122" rx="12"/><text class="s d" x="212" y="126">your Mac</text>
+      <circle cx="60" cy="52" r="15" fill="none" stroke="var(--fg)" stroke-width="1.6"/><path d="M34 100a26 26 0 0 1 52 0" fill="none" stroke="var(--fg)" stroke-width="1.6"/>
+      <rect class="p" x="216" y="42" width="130" height="58" rx="8"/><text class="t" x="281" y="67" text-anchor="middle">Claude</text><text class="s d" x="281" y="85" text-anchor="middle">the desktop app</text>
+      <rect class="p" x="406" y="42" width="130" height="58" rx="8"/><text class="t" x="471" y="67" text-anchor="middle">server</text><text class="s d" x="471" y="85" text-anchor="middle">starts with Claude</text>
+      <rect class="p" x="596" y="42" width="130" height="58" rx="8"/><text class="t" x="661" y="67" text-anchor="middle">WeaveAid</text><text class="s d" x="661" y="85" text-anchor="middle">the page you see</text>
+      <g class="l"><path d="M96 71H208" marker-start="url(#a)" marker-end="url(#a)"/><path d="M352 71H400" marker-start="url(#a)" marker-end="url(#a)"/><path d="M542 71H590" marker-start="url(#a)" marker-end="url(#a)"/></g>
+      <text class="s d" x="152" y="62" text-anchor="middle">you talk</text>
+    </svg>
+  </figure>
+
+  <h2>Start</h2>
+  <ol class="steps">
+    <li><b>Install the server, once.</b> Open <a href="dist/weaveaid.mcpb"><code>mcp/dist/weaveaid.mcpb</code></a> with a double click. Claude asks you to install it and where exports go.<br><span class="dim">If nothing opens: Claude › Settings › Desktop app › Extensions, Manage › Advanced settings › Install Extension.</span></li>
+    <li><b>Open WeaveAid.</b> In the Terminal: <code>python3 serve.py</code> in the app's folder, then open the address it prints.</li>
+    <li><b>Ask Claude</b> in a new chat: <span class="say">Connect to WeaveAid.</span> It gives you a code of six digits.</li>
+    <li><b>Type the code.</b> In WeaveAid: <span class="menu">⋯</span> › <span class="menu">Connect to Claude</span>. A chip with a green dot appears at the top. Next time there is no code.</li>
+  </ol>
+
+  <h2>Try the snowman</h2>
+  <span class="say">Make a woven snowman, 60 cm high, from laths of 1 m. How many laths do I need, and which piece do I pick up first?</span>
+  <span class="say">Go to step 20 and tell me what my hand does.</span>
+  <span class="say">My laths are ash, 10 mm wide and 1.5 mm thick. If I press on its head with 10 N, how far does it go down?</span>
+  <span class="say">Save the plan and the tapes.</span>
+
+  <h2>What Claude can do</h2>
+  <table>
+    <tr><th>where</th><th>command</th><th></th></tr>
+    <tr><td>everywhere</td><td><code>look</code> <code>picture</code> <code>open</code> <code>export</code></td><td>see what is open, a picture, open an example or a file, save a file</td></tr>
+    <tr><td>Model</td><td><code>grow</code> <code>freeze</code> <code>lower_winding</code></td><td>grow a lattice at a real size, freeze it, make the laths easier to weave</td></tr>
+    <tr><td>Assemble</td><td><code>plan</code> <code>compare_cut_lengths</code> <code>go_to_step</code> <code>mark</code></td><td>cut and plan, compare lengths, walk through the steps, mark a cell or a piece</td></tr>
+    <tr><td>Simulate</td><td><code>set_lath</code> <code>supports_and_loads</code> <code>run</code> <code>read_results</code></td><td>material and section, supports and loads, calculate, read</td></tr>
+  </table>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>Claude changes what can be taken back. It <b>asks you first</b> when something would be lost, for example a frozen lattice. A copy of what it replaces is kept until the page is closed.</li>
+    <li>You can work in the page at the same time. Claude looks again before it goes on.</li>
+    <li>Leave the page open. It may lie behind other windows.</li>
+    <li>Click the chip to see what was done, or to disconnect. To remove the server: the same place in Claude's Settings.</li>
+    <li>From the web address <code>uwenji.github.io</code> it works in Chrome and Firefox, which ask for permission. Safari only allows <code>localhost</code>.</li>
+    <li>It does not work on an iPad or iPhone by itself: the page has to be open on the computer Claude runs on.</li>
+  </ul>
+
+  <h2>For the one who builds it</h2>
+  <p>One list, <code>agent/commands.json</code>, says what an app can do. The page carries the commands out (<code>agent/</code>), the server passes them on (<code>mcp/</code>) and knows nothing about lattices. So the next program joins by a list of its own.</p>
+<pre>cd mcp
+npm install
+npm run build                    # dist/server.mjs and dist/weaveaid.mcpb
+npm test                         # needs Playwright; with a screen it also tests WeaveAid behind another tab
+
+claude mcp add weaveaid -- node "$PWD/dist/server.mjs"      # in Claude Code</pre>
+  <p class="dim">The server listens on this computer only (127.0.0.1, port 8791). It lets in WeaveAid's own addresses, with the code or the key that came from it. It opens .obj, .stl, .ply, .off, .lshc and .json files that Claude names, and writes only into the exports folder.</p>
+</main>
+</body>
+</html>

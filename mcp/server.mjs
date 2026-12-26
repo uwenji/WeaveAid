@@ -33,8 +33,9 @@ async function read(rule, given) {
   };
   const files = [await one(path)], kin = rule.beside?.[end];
   if (kin) {                                                             // a scene names its lattice: the file beside it
-    let named = ''; try { const m = JSON.parse(Buffer.from(files[0].data, 'base64').toString('utf8')).mesh; named = basename(String(m?.path || '').replace(/\\/g, '/')); } catch { throw new Told(`${basename(path)} is not a file this command can read.`); }
-    if (named && kin.includes(extname(named).toLowerCase())) for (const dir of [dirname(path), join(dirname(path), 'meshes')]) { try { files.push(await one(join(dir, named))); break; } catch { /* the next place */ } }
+    let named = ''; try { const m = JSON.parse(Buffer.from(files[0].data, 'base64').toString('utf8'))?.mesh; if (typeof m?.path === 'string') named = basename(m.path.replace(/\\/g, '/')); } catch { throw new Told(`${basename(path)} is not a file this command can read.`); }
+    if (!kin.includes(extname(named).toLowerCase())) throw new Told(`${basename(path)} is not a scene: it names no lattice file (${kin.join(' ')}).`);   // any other .json of the person stays where it is
+    for (const p of [dirname(path), join(dirname(path), 'meshes')].flatMap((dir) => [named, tidy(named).join('')].map((n) => join(dir, n)))) { try { files.push(await one(p)); break; } catch { /* the next place */ } }
   }
   return files;
 }

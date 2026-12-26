@@ -1,7 +1,10 @@
 // Commands 12 to 15: Simulate. The lath, supports and loads, run, results. A scene has units of its own: here everything
 // is turned into cm, mm, N, GPa on the way in and out.
-import { W, front, newest, shot, keep, cm, round, until, sleep, Yes, NAME } from './run.js';
+import { W, front, newest, older, shot, keep, cm, round, until, sleep, Yes } from './run.js';
 import { discStore } from '../shared/disc-store.js';
+import { nodeQuats } from '../simulate/js/model.js';
+import { toFrame } from '../simulate/js/quat.js';
+import { fkey } from '../simulate/js/topology.js';
 
 const A_ = (m) => m.WS.app.A, U = (m) => A_(m).scene.units;
 const toCm = (m) => 100 * U(m).L, toN = (m) => U(m).F;                                  // scene length → cm, scene force → N
@@ -34,55 +37,95 @@ export async function filesIn(m, list) {
 }
 export { filesIn as files };
 
-/** Simulate in front, with the newest lattice and the joints of Assemble */
-async function ready(ctx) {
+/** Simulate in front, with the newest lattice and the joints of Assemble; before(m): runs when a newer lattice comes in, once nothing can be lost */
+async function ready(ctx, before) {
   const w = W(); if (w.M.simulate?.ready) await seen(w.M.simulate);
-  const { m, taken, kept } = await newest('simulate', ctx, { guard: (x) => { if (touched(x)) throw new Error(`Simulate still shows ${A_(x).sceneName} with the supports and loads that were set there, and there is a newer lattice (${w.store.lattice.name}). Ask the person which one to use. For the newer one: weaveaid_open with in: simulate and replace: true. For this one: the person presses "Keep this one" in Simulate.`); } });
+  const { m, taken, kept, half } = await newest('simulate', ctx, { before, guard: (x) => { if (touched(x)) throw new Error(`Simulate still shows ${A_(x).sceneName} with the supports and loads that were set there, and there is a newer lattice (${w.store.lattice.name}). Ask the person which one to use. For the newer one: weaveaid_open with in: simulate and replace: true. For this one: the person presses "Keep this one" in Simulate.`); } });
   if (!A_(m).model) throw new Error('Simulate has no lattice it can calculate.'); await seen(m);
   if (discStore.stale('simulate') && discStore.record?.source !== 'simulate') { const b = m.root.querySelector('#sec-disc [data-act="update"]'); if (b) { b.click(); await sleep(300); } }
-  return { m, extra: { ...(taken ? { took_lattice: taken } : {}), ...(kept ? { note: 'the person chose to keep this lattice here, though a newer one exists' } : {}) } };
+  return { m, extra: taken ? { took_lattice: taken } : {}, notes: [...(half ? ['the lattice was still growing: this is the lattice of that moment'] : []), ...(kept ? ['the person chose to keep this lattice here, though a newer one exists'] : [])] };
 }
+
+// ------------------------------------------------------------------ the laths of Simulate and the strands of Assemble
+let named = {};                                                                         // the last answer, for this lattice and this plan
+/** Simulate and Assemble number their laths each in its own way: { of: lath → 'S4', pieces(lath, node) } where both hold the same lattice */
+function strands(m) {
+  const w = W(), a = w.M.assemble, held = w.store.held, A = A_(m), S = a?.ready && a.WS.app?.S, T = A.topo; if (!S?.plan || S.pattern !== 'hex' || held.assemble === undefined || held.assemble !== held.simulate) return null;
+  if (named.topo === T && named.plan === S.plan) return named.answer;
+  const k = toCm(m), M = A.mesh, V = S.w.V, n = V.length / 3, grid = 0.2 * (m.disc.edge() || 1), cell = new Map(), key = (x, y, z) => `${x},${y},${z}`, q = (v) => Math.floor(v / grid);
+  for (let i = 0; i < n; i++) cell.set(key(...[0, 1, 2].map((c) => q(V[3 * i + c] * S.scale))), i);
+  const near = (P) => { let best = -1, d = grid; const g = P.map(q); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) { const i = cell.get(key(g[0] + x, g[1] + y, g[2] + z)); if (i === undefined) continue; const e = Math.hypot(...P.map((p, c) => p - V[3 * i + c] * S.scale)); if (e < d) { d = e; best = i; } } return best; };
+  const site = Array.from({ length: M.nV }, (_, i) => near([0, 1, 2].map((c) => M.V[3 * i + c] * k))), edge = new Map(S.w.edges.map(([x, y], e) => [Math.min(x, y) * n + Math.max(x, y), e]));
+  const knot = (e) => { const x = site[M.E[2 * e]], y = site[M.E[2 * e + 1]]; return x < 0 || y < 0 ? undefined : edge.get(Math.min(x, y) * n + Math.max(x, y)); };
+  const own = T.strands.map((s) => { const n = new Map(); let top = -1; for (const e of s.edges) for (const [si] of S.w.knotStrands[knot(e)] || []) { n.set(si, (n.get(si) || 0) + 1); if (top < 0 || n.get(si) > n.get(top)) top = si; } return top; });
+  const answer = own.every((x) => x >= 0) ? { of: own.map((x) => `S${S.plan.label[x]}`), pieces: (s, node) => {
+    const st = A.model.st; let best = -1, d = Infinity; T.strands[s].edges.forEach((e, j) => { const r = T.knotNode.get(fkey(s, j)); if (r !== undefined && Math.abs(st.nodeOffset[s] + r - node) < d) { d = Math.abs(st.nodeOffset[s] + r - node); best = e; } });
+    const e = best < 0 ? undefined : knot(best), L = e === undefined ? [] : S.plan.pieceList.filter((p) => p.strand === own[s] && p.edges.includes(e)).map((p) => p.label); return L.length === 2 ? L : null;
+  } } : null;
+  named = { topo: T, plan: S.plan, answer }; return answer;
+}
+const who = (m, s) => { const n = strands(m)?.of[s]; return { lath: s, ...(n ? { in_assemble: n } : {}) }; };
 
 // ------------------------------------------------------------------ reading
 const at = (m, i) => { const st = A_(m).model.st, k = toCm(m); return [0, 1, 2].map((c) => cm(st.X[3 * i + c] * k)); };
+const pending = (m) => m.WS.app.pending();                                              // the scene was changed since the solver last took it over: "converged" is of before
 export function lath(m) {
-  const sc = A_(m).scene, Pa = U(m).stress, mm = 1000 * U(m).L;
-  return { E_GPa: round(sc.material.E * Pa / 1e9), G_GPa: round(sc.material.G * Pa / 1e9), density_kg_m3: round(sc.material.density), width_mm: round(sc.section.width * mm), thickness_mm: round(sc.section.height * mm), friction: round(sc.contact.mu), knots_locked: !!sc.contact.locked };
+  const sc = A_(m).scene, Pa = U(m).stress, mm = 1000 * U(m).L, st = A_(m).model?.st, of = (g) => ({ E_GPa: round(g.material.E * Pa / 1e9), G_GPa: round(g.material.G * Pa / 1e9), density_kg_m3: round(g.material.density), width_mm: round(g.section.width * mm), thickness_mm: round(g.section.height * mm) });
+  const n = (g) => { let c = 0; for (let s = 0; s < (st?.S || 0); s++) c += sc.strandGroup(s) === g; return c; };
+  return { ...of(sc), friction: round(sc.contact.mu), knots_locked: !!sc.contact.locked, ...(sc.hybrid.enabled ? { these_are: `lath group 1, ${n(1)} laths`, other_groups: Array.from({ length: sc.nGroups - 1 }, (_, i) => ({ group: i + 2, laths: n(i + 2), ...of(sc.group(i + 2)) })) } : {}) };
+}
+/** a force given in the axes of the lath at a node, in x, y, z */
+const turned = (Q, i, F) => { const r = toFrame(Q, 4 * i); return [0, 1, 2].map((c) => r[c] * F[0] + r[3 + c] * F[1] + r[6 + c] * F[2]); };
+/** the sum of what is put on the structure, in scene units (loads.total is filled by the solver on the processor only) */
+function applied(A) {
+  const D = A.model.loads, L = [0, 0, 0]; D.const.forEach((v, i) => { L[i % 3] += v; });
+  if (D.pointLocal.length) { const Q = nodeQuats(A.model.st); for (const [i, F] of D.pointLocal) turned(Q, i, F).forEach((v, c) => { L[c] += v; }); }
+  return L;
+}
+/** how many knots these places on laths are: at a knot there are two */
+const knotCount = (A, keys) => new Set(keys.map((k) => A.topo.frameToKnot.get(k) ?? `end ${k}`)).size;
+const AXES = ['x', 'y', 'z'], heldIn = (f) => { const p = AXES.filter((_, i) => f[i]), t = AXES.filter((_, i) => f[3 + i]); return p.length === 3 && t.length === 3 ? 'fixed' : p.length === 3 && !t.length ? 'pinned' : [p.length ? `held in ${p.join(' and ')} only` : 'free to move', ...(t.length ? [`cannot turn about ${t.join(' and ')}`] : [])].join(', '); };
+/** knots held by hand cannot be named by a place: their positions */
+const byHand = (a) => a.select.type === 'knots' && !/^(ground ring|lowest|top)$|cm$/.test(a.name || '');
+function knotsOf(m, a, place) {
+  const A = A_(m), ids = a.select.ids, one = new Map(ids.map((f) => [A.topo.frameToKnot.get(fkey(f[0], f[1])) ?? `end ${f}`, f])), P = [...one.values()].map(place).filter(Boolean), o = { knots: one.size }; if (!byHand(a) || !P.length) return o;
+  if (P.length <= 12) return { ...o, at_cm: P }; const lo = [0, 1, 2].map((c) => Math.min(...P.map((p) => p[c]))), hi = [0, 1, 2].map((c) => Math.max(...P.map((p) => p[c]))); return { ...o, from_cm: lo, to_cm: hi };
 }
 const WHERE = { boundary: 'rim', all_ends: 'lath ends', all_start: 'lath ends (starts)', all_end: 'lath ends (ends)', strand: 'one lath', frame: 'one knot', region: 'knots around a point' };
 const frames = (m) => { const st = A_(m).model.st, fs = m.WS.app.fsplit; return [...st.nodeFrameIds].map(([k, i]) => ({ frame: fs(k), i, p: [st.X[3 * i], st.X[3 * i + 1], st.X[3 * i + 2]] })); };
 const nothing = (m, type) => { const T = A_(m).topo; return type === 'all_start' ? !T.startFrames().length : type === 'all_end' ? !T.endFrames().length : type === 'all_ends' ? !T.startFrames().length && !T.endFrames().length : type === 'boundary' ? !T.boundaryFrames().length : false; };
 export function supportsAndLoads(m) {
-  const sc = A_(m).scene, F = toN(m), all = frames(m), place = (f) => { const x = all.find((q) => q.frame[0] === f[0] && q.frame[1] === f[1]); return x ? at(m, x.i) : null; }, L = sc.loads;
+  const A = A_(m), sc = A.scene, F = toN(m), all = frames(m), Q = nodeQuats(A.model.st), place = (f) => { const x = all.find((q) => q.frame[0] === f[0] && q.frame[1] === f[1]); return x ? at(m, x.i) : null; }, L = sc.loads;
   return {
-    supports: sc.anchors.map((a, i) => ({ n: i + 1, where: a.name || WHERE[a.select.type] || (a.select.type === 'knots' ? `${a.select.ids.length} knots` : a.select.type), ...(a.select.type === 'knots' ? { knots: a.select.ids.length } : {}), ...(a.select.type === 'frame' ? { at_cm: place(a.select.id) } : {}), fix: a.fix.slice(3).some(Boolean) ? 'fixed' : 'pinned', ...(nothing(m, a.select.type) ? { holds: 'nothing: this shape has none' } : {}) })),
-    loads: L.point.map((q, i) => { const f = q.frame || q.id, v = (q.F || q.force || [0, 0, 0]).map((x) => x * F), n = Math.hypot(...v); return { n: i + 1, at_cm: f ? place(f) : null, newton: round(n), direction: v.map((x) => round(x / (n || 1), 2)) }; }),
-    self_weight: !!L.gravity.enabled, spread_kN_m2: L.udl.enabled ? round(Math.hypot(...(L.udl.q || [0, 0, 0])) * U(m).stress / 1000) : 0, ground: !!sc.floor.enabled,
+    supports: sc.anchors.map((a, i) => ({ n: i + 1, where: a.name || WHERE[a.select.type] || (a.select.type === 'knots' ? 'single knots' : a.select.type), ...(a.select.type === 'knots' ? knotsOf(m, a, place) : {}), ...(a.select.type === 'frame' ? { at_cm: place(a.select.id) } : {}), fix: heldIn(a.fix), ...(nothing(m, a.select.type) ? { holds: 'nothing: this shape has none' } : {}) })),
+    loads: L.point.map((q, i) => { const f = q.frame || q.id, x = q.space === 'local' && f ? all.find((y) => y.frame[0] === f[0] && y.frame[1] === f[1]) : null, v = (x ? turned(Q, x.i, q.F) : q.F || [0, 0, 0]).map((y) => y * F), n = Math.hypot(...v); return { n: i + 1, at_cm: f ? place(f) : null, newton: round(n), direction: v.map((x) => round(x / (n || 1), 2)) }; }),
+    self_weight: !!L.gravity.enabled, spread_kN_m2: L.udl.enabled ? round(Math.hypot(...(L.udl.q || [0, 0, 0])) * (L.udl.per === 'length' ? A.model.loads.trib.reduce((a, v) => a + v, 0) / Math.max(1e-12, A.mesh.area()) : 1) * U(m).stress / 1000) : 0, ground: !!sc.floor.enabled,
   };
 }
 function balance(m) {
-  const A = A_(m), r = A.model.results(), F = toN(m), L = [0, 0, 0], S = [0, 0, 0], G = r.floor ? [...r.floor.sum] : [0, 0, 0]; A.model.loads.total.forEach((v, i) => { L[i % 3] += v; });
+  const A = A_(m), r = A.model.results(), F = toN(m), L = applied(A), S = [0, 0, 0], G = r.floor ? [...r.floor.sum] : [0, 0, 0];
   let big = 0, bi = null; for (const [k, v] of r.reactions) { for (let c = 0; c < 3; c++) S[c] += v[c]; const f = Math.hypot(v[0], v[1], v[2]); if (f > big) { big = f; bi = k; } }
   const un = L.map((v, c) => v + S[c] + G[c]), total = Math.hypot(...L);
-  return { loads_N: L.map((v) => round(v * F)), supports_N: S.map((v) => round(v * F)), ...(r.floor ? { ground_N: G.map((v) => round(v * F)) } : {}), largest_support_N: round(big * F), at_cm: bi != null ? (() => { const x = A.model.st.nodeFrameIds.get(bi); return x != null ? at(m, x) : null; })() : null, held_knots: r.reactions.size, unbalanced_percent: total > 0 ? round(100 * Math.hypot(...un) / total) : null };
+  return { loads_N: L.map((v) => round(v * F)), supports_N: S.map((v) => round(v * F)), ...(r.floor ? { ground_N: G.map((v) => round(v * F)) } : {}), largest_support_N: round(big * F), at_cm: bi != null ? (() => { const x = A.model.st.nodeFrameIds.get(bi); return x != null ? at(m, x) : null; })() : null, held_knots: knotCount(A, [...r.reactions.keys()]), unbalanced_percent: total > 0 ? round(100 * Math.hypot(...un) / total) : null };
 }
 function movement(m) {
   const A = A_(m), st = A.model.st, r = A.model.results(), k = toCm(m); let best = 0, b = 0; for (let i = 0; i < st.n; i++) { const d = Math.hypot(r.disp[3 * i], r.disp[3 * i + 1], r.disp[3 * i + 2]); if (d > best) { best = d; b = i; } }
-  const all = frames(m), loads = A.scene.loads.point.map((q, i) => { const f = q.frame || q.id, x = f && all.find((y) => y.frame[0] === f[0] && y.frame[1] === f[1]); return x ? { load: i + 1, moved_cm: [0, 1, 2].map((c) => cm(r.disp[3 * x.i + c] * k)), down_cm: cm(-r.disp[3 * x.i + 2] * k) } : null; }).filter(Boolean), zero = A.protocol?.last;
-  return { measured_from: zero ? `the shape at iteration ${zero.end}, taken as zero` : 'the woven shape as drawn: this includes how the weave settles by itself, not only what the loads do', largest_cm: cm(best * k), vector_cm: [0, 1, 2].map((c) => cm(r.disp[3 * b + c] * k)), at_cm: at(m, b), lath: st.nodeStrand[b], ...(loads.length ? { at_the_loads: loads } : {}) };
+  const all = frames(m), loads = A.scene.loads.point.map((q, i) => { const f = q.frame || q.id, x = f && all.find((y) => y.frame[0] === f[0] && y.frame[1] === f[1]); return x ? { load: i + 1, moved_cm: [0, 1, 2].map((c) => cm(r.disp[3 * x.i + c] * k)), down_cm: cm(-r.disp[3 * x.i + 2] * k) } : null; }).filter(Boolean), zero = A.protocol?.phase || A.protocol?.last;
+  return { measured_from: zero ? `the shape at iteration ${zero.end == null || zero.stopped ? zero.i0 : zero.end}, taken as zero` : 'the woven shape as drawn: this includes how the weave settles by itself, not only what the loads do', largest_cm: cm(best * k), vector_cm: [0, 1, 2].map((c) => cm(r.disp[3 * b + c] * k)), at_cm: at(m, b), ...who(m, st.nodeStrand[b]), ...(loads.length ? { at_the_loads: loads } : {}) };
 }
 function moments(m) {
   const A = A_(m), st = A.model.st, s = A.model.results().segment, Ncm = toN(m) * toCm(m), F = toN(m);
-  const top = (key, f, unit) => { let j = 0; s[key].forEach((v, i) => { if (Math.abs(v) > Math.abs(s[key][j])) j = i; }); return { [unit]: round(s[key][j] * f), lath: st.segStrand[j], at_cm: at(m, st.segI0[j]) }; };
+  const top = (key, f, unit) => { let j = 0; s[key].forEach((v, i) => { if (Math.abs(v) > Math.abs(s[key][j])) j = i; }); return { [unit]: round(s[key][j] * f), ...who(m, st.segStrand[j]), at_cm: at(m, st.segI0[j]) }; };
   return { bending_flat: top('Mx', Ncm, 'N_cm'), bending_edgewise: top('My', Ncm, 'N_cm'), torsion: top('T', Ncm, 'N_cm'), pull_or_push: { ...top('N', F, 'N'), sign: 'plus pulls, minus pushes' } };
 }
 function knots(m) { const A = A_(m), k = A.model.results().knot, mx = (a) => a.reduce((q, v) => Math.max(q, Math.abs(v)), 0), F = toN(m); return { largest_press_N: round(mx(k.Fn) * F), largest_friction_N: round(mx(k.Ft) * F), largest_slide_cm: cm(mx(k.slip) * toCm(m)), sliding_now: k.state.reduce((n, v) => n + (v > 0), 0), of: k.state.length }; }
 function joints(m) {
+  const A = A_(m), st = A.model.st; if (A.running || A.dirty.results || !A.results) A.results = A.model.results();   // the joints read the last results the app drew
   const M = m.disc.moments?.('Mx'); if (!M || !M.rows.length) return { joints: 0, note: 'no joints: plan the weaving in Assemble first (weaveaid_plan), the joints come from there' };
-  const f = toN(m) * toCm(m); return { joints: M.rows.length, solved: M.solved, ...(M.solved ? { largest_bending_in_structure_N_cm: round(M.top * f), hardest: M.rows.slice(0, 8).map((r) => ({ joint: r.id, lath: r.lath, along_lath_cm: cm(r.s * toCm(m)), bending_N_cm: round(r.peak * f), percent_of_largest: Math.round(100 * r.share) })) } : {}) };
+  const node = (r) => { const s = r.s / toCm(m); let i = st.nodeOffset[r.lath], u = 0; for (let j = 0; j < st.m && u < s; j++) if (st.segStrand[j] === r.lath) { if (u + st.l0[j] / 2 >= s) break; u += st.l0[j]; i = st.segI1[j]; } return i; };
+  const f = toN(m) * toCm(m); return { joints: M.rows.length, solved: M.solved, ...(M.solved ? { largest_bending_in_structure_N_cm: round(M.top * f), hardest: M.rows.slice(0, 8).map((r) => ({ joint: r.id, ...who(m, r.lath), ...((p) => (p ? { between: p } : {}))(strands(m)?.pieces(r.lath, node(r))), at_cm: at(m, node(r)), along_lath_cm: cm(r.s), bending_N_cm: round(r.peak * f), percent_of_largest: Math.round(100 * r.share) })) } : {}) };
 }
-const progress = (m) => { const A = A_(m), st = A.model.st; return { running: !!A.running, iteration: st.iteration, converged: !!A.model.converged && !stale.has(A.model), residual: Number.isFinite(st.residual) ? round(st.residual, 2) : null, tolerance: round(A.scene.solver.tol, 2) }; };
-const stale = new WeakSet();                                                            // models changed since their last run: "converged" is of before the change
+const progress = (m) => { const A = A_(m), st = A.model.st; return { running: !!A.running, iteration: st.iteration, converged: !!A.model.converged && !pending(m), residual: Number.isFinite(st.residual) ? round(st.residual, 2) : null, tolerance: round(A.scene.solver.tol, 2) }; };
 export function summary(m) {
   const A = A_(m), L = supportsAndLoads(m);
   return { scene: A.sceneName, lattice: A.meshName.split('/').pop(), sites: A.mesh.nV, laths: A.model.st.S, knots: A.model.st.K, size_cm: (() => { const b = A.mesh.bbox(); return b.hi.map((v, i) => cm((v - b.lo[i]) * toCm(m))); })(), lath: lath(m), supports: L.supports.length, loads: L.loads.length, self_weight: L.self_weight, ...progress(m) };
@@ -90,18 +133,20 @@ export function summary(m) {
 
 // ------------------------------------------------------------------ 12 the lath
 async function setLath(args, ctx) {
-  const w = W(), given = Object.keys(args).length, put = (m) => {
-    const u = U(m); if (args.E_GPa != null) bind(m, 'material.E', args.E_GPa * 1e9 / u.stress); if (args.G_GPa != null) bind(m, 'material.G', args.G_GPa * 1e9 / u.stress); if (args.density_kg_m3 != null) bind(m, 'material.density', args.density_kg_m3);
+  const given = Object.keys(args).length, put = (m) => {
+    const u = U(m), g = m.$('sel-group'), was = A_(m).scene.hybrid.enabled && g.value !== '1' ? g.value : null; if (was) { g.value = '1'; fire(g); }   // with lath groups: the first one, which is what this command reads
+    if (args.E_GPa != null) bind(m, 'material.E', args.E_GPa * 1e9 / u.stress); if (args.G_GPa != null) bind(m, 'material.G', args.G_GPa * 1e9 / u.stress); if (args.density_kg_m3 != null) bind(m, 'material.density', args.density_kg_m3);
     if (args.width_mm != null) bind(m, 'section.width', args.width_mm / 1000 / u.L); if (args.thickness_mm != null) bind(m, 'section.height', args.thickness_mm / 1000 / u.L);
     if (args.friction != null) bind(m, 'contact.mu', args.friction); if (args.knots_locked != null) bind(m, 'contact.locked', args.knots_locked);
+    if (was) { g.value = was; fire(g); }
   };
-  let before = null, early = false;
-  if (args.width_mm != null) { const m = await front('simulate', ctx); await seen(m); before = lath(m); put(m); early = true; await until(() => !A_(m).busy, 20); }   // the width first: a lattice is only taken when the laths fit it
-  const { m, extra } = await ready(ctx); before ??= lath(m); if (!early && given) put(m);
-  await until(() => !A_(m).busy, 30, ctx); await sleep(120); if (given) stale.add(A_(m).model);
-  const a = A_(m).mesh ? (w.store.lattice?.a || 0) * (w.store.lattice?.scale || 0) : 0, now = lath(m), notes = [];
+  let before = null, early = false;                                                     // a newer lattice is only taken when the laths fit it: a width goes first then
+  const { m, extra, notes } = await ready(ctx, args.width_mm != null ? (x) => { before = lath(x); put(x); early = true; } : null); before ??= lath(m); if (!early && given) put(m);
+  await until(() => !A_(m).busy, 30, ctx); await sleep(120);
+  const a = m.disc.edge(), now = lath(m);
   if (a > 0 && now.width_mm / 10 > 0.5 * a) notes.push(`the lath is ${now.width_mm} mm wide and the edge a is ${cm(a)} cm: too wide to weave`);
   if (args.E_GPa != null && args.G_GPa == null) notes.push(`G stays at ${now.G_GPa} GPa: give it as well if the material changed`);
+  if (given && now.other_groups) notes.push('this changed lath group 1 only: the other groups keep their own values');
   return { data: { lath: now, lattice: A_(m).meshName.split('/').pop(), ...extra, ...(given ? { before } : {}), ...(notes.length ? { notes } : {}) }, said: given ? `${now.width_mm} × ${now.thickness_mm} mm` : 'read' };
 }
 
@@ -117,18 +162,19 @@ function find(m, { place, at_cm, within_cm }, edge) {
   return null;
 }
 async function supports(args, ctx) {
-  const { m, extra } = await ready(ctx), app = m.WS.app, A = app.A, sc = A.scene, u = U(m), F = toN(m), $ = m.$, before = supportsAndLoads(m), given = Object.keys(args).filter((k) => k !== 'picture');
-  const lat = W().store.lattice, edge = lat?.a > 0 && lat.scale > 0 ? lat.a * lat.scale : 100 * U(m).L * (A.mesh.bbox().hi[2] - A.mesh.bbox().lo[2]) / 10, bad = [];
+  const { m, extra, notes: told } = await ready(ctx), app = m.WS.app, A = app.A, sc = A.scene, u = U(m), F = toN(m), $ = m.$, before = supportsAndLoads(m), given = Object.keys(args).filter((k) => k !== 'picture');
+  const edge = m.disc.edge() || toCm(m) * (A.mesh.bbox().hi[2] - A.mesh.bbox().lo[2]) / 10, bad = [];
   const plan = (args.add_supports || []).map((x) => {                                    // everything is checked before anything changes
     if (!x.place === !x.at_cm) throw new Error('Give each support a place or at_cm.');
     const fix = x.fix === 'fixed' ? [1, 1, 1, 1, 1, 1] : [1, 1, 1, 0, 0, 0];
     if (x.place === 'rim') { if (!A.topo.boundaryFrames().length) throw new Error('This shape is closed: it has no rim. Use the ground ring.'); return [{ type: 'boundary' }, fix, 'rim']; }
     if (x.place === 'lath ends') { if (!A.topo.startFrames().length && !A.topo.endFrames().length) throw new Error('The laths of this shape are rings: there are no lath ends. Use the ground ring.'); return [{ type: 'all_ends' }, fix, 'lath ends']; }
-    const L = find(m, x, edge); return [{ type: 'knots', ids: L.map((q) => q.frame) }, fix, x.place || `near ${x.at_cm.join(', ')} cm`];
+    const L = find(m, x, edge); return [{ type: 'knots', ids: L.map((q) => q.frame) }, fix, x.place || `${x.within_cm ? `within ${x.within_cm} cm of` : 'near'} ${x.at_cm.join(', ')} cm`];
   });
   const loads = (args.add_loads || []).map((x) => { if (!x.place === !x.at_cm) throw new Error('Give each load a place or at_cm.'); const d = x.direction || [0, 0, -1], n = Math.hypot(...d); if (!(n > 0)) throw new Error('The direction of a load cannot be 0, 0, 0.'); return [find(m, { place: x.place, at_cm: x.at_cm }, edge)[0].frame, d.map((v) => v / n * x.newton / F)]; });
   const off = (what, list) => { if (what == null) return; if (what === 'all') { list.splice(0); return; } for (const i of what) if (i > list.length) throw new Error(`There is no number ${i}: the list has ${list.length}.`); for (const i of [...new Set(what)].sort((a, b) => b - a)) list.splice(i - 1, 1); };
   for (const [w, L] of [[args.remove_supports, sc.anchors], [args.remove_loads, sc.loads.point]]) if (Array.isArray(w)) for (const i of w) if (i > L.length) throw new Error(`There is no number ${i}: the list has ${L.length}.`);
+  const gone = args.remove_supports === 'all' ? sc.anchors : (args.remove_supports || []).map((i) => sc.anchors[i - 1]), k = gone.some(byHand) ? keep('scene', A.sceneName, { snapshot: snapshot(m) }) : null;
   off(args.remove_supports, sc.anchors); off(args.remove_loads, sc.loads.point);
   for (const [sel, fix, name] of plan) { sc.addAnchor(sel, fix, name); try { redraw(m); } catch { sc.anchors.pop(); redraw(m); bad.push(name); } }
   for (const [f, v] of loads) sc.addPointLoad(f, v, 'world');
@@ -138,8 +184,8 @@ async function supports(args, ctx) {
     fire($('ck-grav'));
   }
   if (args.ground != null) { if ($('ck-floor').checked !== args.ground) { $('ck-floor').checked = args.ground; fire($('ck-floor')); } if (args.ground) { await until(() => !A.busy, 20); $('btn-floorlow').click(); } }
-  if (given.length) { redraw(m); stale.add(A.model); await until(() => !A.busy, 20, ctx); await sleep(150); }
-  const data = { ...supportsAndLoads(m), ...extra }, notes = bad.map((b) => `the support ${b} could not be set`);
+  if (given.length) { redraw(m); await until(() => !A.busy, 20, ctx); await sleep(150); }
+  const data = { ...supportsAndLoads(m), ...extra }, notes = [...told, ...bad.map((b) => `the support ${b} could not be set`), ...(k ? [`the scene with the supports that were set by hand is kept as ${k}`] : [])];
   if (!data.supports.some((x) => !x.holds) && !data.ground) notes.push('nothing holds the structure: add a support, or the ground'); if (!data.loads.length && !data.self_weight && !data.spread_kN_m2) notes.push('there is no load yet');
   if (notes.length) data.notes = notes; if (given.length) data.before = before;
   return { data, picture: args.picture === false ? null : await shot(m), said: `${data.supports.length} supports, ${data.loads.length} loads` };
@@ -147,17 +193,24 @@ async function supports(args, ctx) {
 
 // ------------------------------------------------------------------ 14 run
 async function run(args, ctx) {
-  const { m, extra } = await ready(ctx), app = m.WS.app, A = app.A, idle = () => until(() => !A.busy, 30, ctx, 20), before = { iteration: A.model.st.iteration, tolerance: round(A.scene.solver.tol, 2) }, notes = [];
+  const { m, extra, notes } = await ready(ctx), app = m.WS.app, A = app.A, idle = () => until(() => !A.busy, 30, ctx, 20), before = { iteration: A.model.st.iteration, tolerance: round(A.scene.solver.tol, 2) };
   if (args.pause) { app.stopRun(); await idle(); return { data: { ...progress(m), paused: true }, picture: args.picture === false ? null : await shot(m), said: `paused at ${A.model.st.iteration}` }; }
-  if (args.from === 'start' || args.from === 'here') {
-    app.stopRun(); await idle(); if (args.from === 'start') m.$('btn-reset').click();
-    else { if (!(A.model.st.iteration > 0)) throw new Error('Nothing is calculated yet, so there is no shape to take as zero: run first.'); m.$('nb-zero-steps').value = 0; m.$('btn-zero').click(); await sleep(80); await until(() => !A.busy && !A.running && !A.protocol?.phase, 60, ctx); }
-    stale.add(A.model); await sleep(80);
-  }
   const L = supportsAndLoads(m); if (!L.supports.some((x) => !x.holds) && !L.ground) throw new Error('Nothing holds the structure: set a support or the ground first (weaveaid_supports_and_loads).');
-  const tol = args.accuracy === 'quick' ? 2e-3 : 1e-4, model = A.model;
-  if (Math.abs(A.scene.solver.tol - tol) > 1e-9 && (args.accuracy || !A.running) && !(args.accuracy == null && A.scene.solver.tol < tol)) { bind(m, 'solver.tol', tol); if (model.st.residual > tol) model.converged = false; }
-  const go = !A.running && !(model.converged && !stale.has(model) && model.st.iteration > 0); if (go) { await idle(); app.startRun(); stale.delete(model); }
+  const again = args.from === 'start' || args.from === 'here';
+  if (again) {
+    app.stopRun(); await idle(); if (args.from === 'start') m.$('btn-reset').click();
+    else {
+      if (!(A.model.st.iteration > 0)) throw new Error('Nothing is calculated yet, so there is no shape to take as zero: run first.');
+      const steps = m.$('nb-zero-steps'), zero = m.$('btn-zero'), was = steps.value, still = () => until(() => !A.busy && !A.running && !A.protocol?.phase, 60, ctx);
+      if (A.protocol?.phase) { zero.click(); await sleep(80); await still(); }                       // the person's own Zero is still settling: that ends first
+      steps.value = 0; zero.click(); steps.value = was; fire(steps); await sleep(80); await still();  // the number in the field is the person's: it goes back
+    }
+    await sleep(80);
+  }
+  const model = A.model, had = A.scene.solver.tol, settled = () => !A.running && model.converged && !pending(m) && model.st.iteration > 0; let tol = args.accuracy === 'quick' ? 2e-3 : Math.min(had, 1e-4);
+  if (tol === had && !again && args.accuracy !== 'quick' && settled() && tol > 1.01e-7 && balance(m).unbalanced_percent > 5) { tol = Math.max(1e-7, tol / 10); notes.push(`the load is small against the forces in the weave itself, so it goes on ten times finer (tolerance ${round(tol, 2)})`); }
+  if (Math.abs(tol / had - 1) > 1e-6 && (args.accuracy || !A.running)) bind(m, 'solver.tol', tol);
+  if (!A.running && (again || !settled())) { await idle(); app.startRun(); }
   const t0 = performance.now(), i0 = model.st.iteration, wait = args.wait_s ?? 80; let told = 0;
   // without a graphics card to solve on, the app counts 14 ms in every picture it draws; while Claude waits, more is counted in between
   const more = () => { if (A.gpu || !A.running || A.busy || A.runFirst || A.protocol?.phase || A.model !== model) return; const every = Math.max(1, A.scene.solver.live_every | 0), t = performance.now(); while (performance.now() - t < 60 && !model.converged && model.st.iteration < A.runUntil) model.step(Math.min(every, A.runUntil - model.st.iteration)); };
@@ -168,7 +221,7 @@ async function run(args, ctx) {
   if (A.model.st.iteration > 0) { try { data.unbalanced_percent = balance(m).unbalanced_percent; data.largest_movement_cm = movement(m).largest_cm; } catch { /* between two blocks */ } }
   if (p.running) data.next = 'it goes on in WeaveAid: call weaveaid_run without values to wait on, or with pause: true';
   else if (!p.converged) notes.push(`it stopped before it converged (limit ${A.scene.solver.max_iter} iterations, or the person paused it)`);
-  else if (data.unbalanced_percent > 5) notes.push('converged, but a part of the load is not balanced yet: do not trust the numbers; run with accuracy: good, or go on');
+  else if (data.unbalanced_percent > 5) notes.push(`converged, but ${data.unbalanced_percent} % of the load is not balanced yet: do not trust the numbers. ${tol > 1.01e-7 ? 'Call weaveaid_run again: it goes on with a finer tolerance' : 'It cannot be calculated finer than this'}`);
   if (args.from !== 'here' && !A.protocol?.last && L.loads.length && !p.running && p.converged) notes.push('the movement counts how the weave settles by itself too. For what a load does alone: run without it, add it, then run with from: here');
   if (args.from) data.before = before; if (notes.length) data.notes = notes;
   return { data, picture: args.picture === false ? null : await shot(m), said: p.running ? `running, ${p.iteration}` : p.converged ? 'converged' : `stopped at ${p.iteration}` };
@@ -179,9 +232,9 @@ const COLOUR = { movement: 'disp', bending: 'Mx', 'edgewise bending': 'My', tors
 async function results({ about = 'summary', colour, exaggerate, picture }, ctx) {
   const m = await front('simulate', ctx), app = m.WS.app, A = app.A, only = colour === 'lath families'; await seen(m);
   if (!(A.model.st.iteration > 0) && !only) throw new Error('Nothing is calculated yet: call weaveaid_run first.'); await until(() => !A.busy, 10, ctx, 10);
-  const data = { scene: A.sceneName, ...progress(m) }; if (A.model.st.iteration > 0) {
+  const data = { scene: A.sceneName, ...older('simulate'), ...progress(m) }; if (A.model.st.iteration > 0) {
     const b = balance(m); data.unbalanced_percent = b.unbalanced_percent;
-    if (stale.has(A.model)) data.warning = 'something was changed since the last run: these numbers are of before. Run again.'; else if (!data.converged || b.unbalanced_percent > 5) data.warning = 'not settled yet: take the numbers as a first look only';
+    if (pending(m) && !A.running) data.warning = 'something was changed since the last run: these numbers are of before. Run again.'; else if (!data.converged || b.unbalanced_percent > 5) data.warning = 'not settled yet: take the numbers as a first look only';
     if (about === 'summary' || about === 'movement') data.movement = movement(m); if (about === 'summary' || about === 'moments') data.moments = moments(m); if (about === 'summary' || about === 'knots') data.knots = knots(m);
     if (about === 'summary' || about === 'supports') data.supports = b; if (about === 'joints') data.joints = joints(m); else if (about === 'summary') { const j = joints(m); data.joints = j.hardest ? { joints: j.joints, hardest: j.hardest[0] } : j; }
   }

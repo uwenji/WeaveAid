@@ -14,7 +14,8 @@ const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'dist'), 
 const list = JSON.parse(readFileSync(join(here, '..', 'agent', 'commands.json'), 'utf8')), pkg = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'));
 rmSync(box, { recursive: true, force: true }); mkdirSync(join(box, 'server'), { recursive: true });
 await build({ entryPoints: [join(here, 'server.mjs')], outfile: join(out, 'server.mjs'), bundle: true, platform: 'node', target: 'node20', format: 'esm', minify: false, legalComments: 'inline', logLevel: 'warning',
-  external: ['bufferutil', 'utf-8-validate'], banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" } });
+  external: ['bufferutil', 'utf-8-validate'], define: { 'process.env.WS_NO_BUFFER_UTIL': '"1"', 'process.env.WS_NO_UTF_8_VALIDATE': '"1"' },   // two extras of ws that are not in the file: never look for them in the folders above
+  banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" } });
 cpSync(join(out, 'server.mjs'), join(box, 'server', 'server.mjs'));
 cpSync(join(here, 'icon.png'), join(box, 'icon.png'));
 writeFileSync(join(box, 'manifest.json'), JSON.stringify({

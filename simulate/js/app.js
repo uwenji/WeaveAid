@@ -88,9 +88,10 @@ function strandHeightFn(sc) { return sc.hybrid.enabled ? (s) => sc.heightOfStran
 
 /** a scene and its mesh bytes → topology → model */
 function setScene(sc, meshBytes, meshName, opts = {}) {
+  const mesh = Mesh.fromBytes(meshBytes, meshName, sc.mesh.scale); if (!mesh.nF) throw new Error(`${meshName} has no triangles`);
   stopRun();
   A.scene = sc; A.meshBytes = meshBytes; A.meshName = meshName; A.sceneName = sc.name || 'scene';
-  A.mesh = Mesh.fromBytes(meshBytes, meshName, sc.mesh.scale);
+  A.mesh = mesh;
   A.selection = []; A.lathSel = new Set(); A.pieceSel = new Set(); A.utm = A.utm || null; A.probeTrace = [];
   sc.discretize = discretizeParams(sc.discretize);
   if (A.mode === 'laths' || A.mode === 'pieces' || A.mode === 'box') setMode(A.mode);
@@ -836,7 +837,7 @@ async function readFileList(files) {
   if (calibFile) { await calib.loadFromFiles(list); $('sec-calib').open = true; return; }
   const scenes = by(/\.json$/i), meshes = by(/\.(stl|obj)$/i), csvs = by(/\.(csv|txt)$/i);
   if (scenes.length) {
-    const f = scenes[0], d = JSON.parse(await f.text());
+    const f = scenes[0], d = WS.plain(JSON.parse(await f.text()));
     if (d.kind === 'weavesim-parameter-set') { calib.applyParameterSetJSON(d); return; }
     const sc = Scene.fromJSON(d, f.name.replace(/\.json$/i, ''));
     const base = sc.mesh.path.split(/[\\/]/).pop();
@@ -1201,4 +1202,4 @@ async function polish() {
 }
 
 init().catch(e => { console.error(e); status('start-up failed: ' + e.message, 'warn'); });
-WS.app = { A, get view() { return view; }, Scene, setScene, readFileList, loadExample, status, startRun, stopRun, export3dm, EXAMPLES, select, boxSelect, mergeSelection, setLathSelection, setPieceSelection, setMode, refreshOverlays, updateUtmReadout, rebuildTopology, updateWeaveReadout, fsplit, updateSummaries, get disc() { return disc; }, get display() { return display; } };
+WS.app = { A, get view() { return view; }, Scene, setScene, readFileList, loadExample, status, startRun, stopRun, pending: () => goalSignature() !== A.goalSig || paramSignature() !== A.paramSig, export3dm, EXAMPLES, select, boxSelect, mergeSelection, setLathSelection, setPieceSelection, setMode, refreshOverlays, updateUtmReadout, rebuildTopology, updateWeaveReadout, fsplit, updateSummaries, get disc() { return disc; }, get display() { return display; } };
