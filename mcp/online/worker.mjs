@@ -41,30 +41,32 @@ export class Room extends DurableObject {
       if (owner && owner !== print) return s.close(4003, 'not this page');                             // somebody else's code
       if (!owner) await this.ctx.storage.put('owner', print);
       for (const o of this.ctx.getWebSockets()) if (o !== s && o.deserializeAttachment()?.on) { o.serializeAttachment({ on: false }); try { o.send('{"t":"replaced"}'); o.close(4001, 'replaced'); } catch { /* closed */ } }
-      s.serializeAttachment({ on: true }); await this.ctx.storage.setAlarm(Date.now() + GONE); say({ t: 'on' }); return this.#here(s);
+      s.serializeAttachment({ on: true }); await this.ctx.storage.setAlarm(Date.now() + GONE); if (owner && d.anew && await this.ctx.storage.get('met')) await this.ctx.storage.put('anew', true); say({ t: 'on', met: !!(await this.ctx.storage.get('met')) }); return this.#here(s);
     }
     if (d.t === 'bye') { s.serializeAttachment({ on: false }); for (const w of this.wait.values()) w.end({ left: true }); this.wait.clear(); await this.ctx.storage.deleteAll(); await this.ctx.storage.put('ended', true); await this.ctx.storage.setAlarm(Date.now() + DAY); for (const f of [...this.back]) f(); return s.close(1000, 'bye'); }   // the code is not taken again
     if (d.t === 'away') return s.serializeAttachment({ on: true, away: Date.now() });
     if (d.t === 'here') { s.serializeAttachment({ on: true }); say({ t: 'ok' }); return this.#here(s); }
+    if (d.t === 'got') { const w = this.wait.get(d.id); if (w) { w.got = true; return; } const kept = await this.#kept(), k = kept.find((x) => x.id === d.id); if (k && !k.got) { k.got = true; delete k.args; await this.ctx.storage.put('kept', kept); } return; }
     if (d.t === 'far') return void this.wait.get(d.id)?.far?.(String(d.text || '').slice(0, 300));
     if (d.t === 'done') {
-      const r = d.error != null ? { error: String(d.error).slice(0, 4000) } : { ok: d.ok }, w = this.wait.get(d.id); if (w) { this.wait.delete(d.id); return w.end(r); }
-      const kept = await this.#kept(), k = kept.find((x) => x.id === d.id); if (!k) return;                // nobody waits any more: it is told with the next call
-      Object.assign(k, { at: Date.now(), done: true, ...(r.error ? { error: r.error } : { said: JSON.stringify(r.ok?.data ?? {}).length > LONG ? { note: 'The answer was too long to keep. Ask again.' } : r.ok?.data ?? {} }) }); await this.ctx.storage.put('kept', kept);
+      const r = d.error != null ? { error: String(d.error).slice(0, 4000) } : { ok: d.ok }, w = this.wait.get(d.id); if (w) { this.wait.delete(d.id); w.end(r); return say({ t: 'ok', id: d.id }); }
+      const kept = await this.#kept(), k = kept.find((x) => x.id === d.id); if (!k || k.done) return say({ t: 'ok', id: d.id });   // nobody waits any more: it is told with the next call
+      delete k.args; Object.assign(k, { at: Date.now(), done: true, ...(r.error ? { error: r.error } : { said: JSON.stringify(r.ok?.data ?? {}).length > LONG ? { note: 'The answer was too long to keep. Ask again.' } : r.ok?.data ?? {} }) }); await this.ctx.storage.put('kept', kept); say({ t: 'ok', id: d.id });
     }
   }
+  #later(id, w) { return { id, cmd: w.cmd, at: Date.now(), ...(w.got ? { got: true } : { args: w.args }) }; }
   async #kept() { return ((await this.ctx.storage.get('kept')) || []).filter((k) => Date.now() - k.at < KEEP).slice(-12); }
   /** the page is there (again): whoever waits goes on, and what was kept is done now */
   async #here(s) {
-    for (const f of [...this.back]) f(); const kept = await this.#kept();
-    const now = kept.filter((k) => !k.done && !k.sent);
-    for (const k of now) { k.sent = true; try { s.send(JSON.stringify({ t: 'do', id: k.id, cmd: k.cmd, args: k.args })); } catch { k.sent = false; } }
-    if (now.length) await this.ctx.storage.put('kept', kept);
+    // what has no answer yet is sent (again): the page knows a number that it has seen. "again": it had arrived before
+    const kept = await this.#kept(), send = (id, k) => { try { s.send(JSON.stringify({ t: 'do', id, cmd: k.cmd, args: k.args || {}, ...(k.got ? { again: true } : {}) })); } catch { /* closed: the next one */ } };
+    for (const k of kept) if (!k.done) send(k.id, k); for (const [id, w] of this.wait) { w.s = s; send(id, w); }
+    for (const f of [...this.back]) f();
   }
   webSocketClose(s) { this.#left(s); } webSocketError(s) { this.#left(s); }
   #left(s) {
     const on = s.deserializeAttachment()?.on; try { s.serializeAttachment({ on: false }); } catch { /* closed */ } if (!on || this.#page()) return; this.ctx.storage.setAlarm(Date.now() + GONE); this.ctx.storage.put('left', Date.now());
-    const lost = []; for (const [id, w] of this.wait) if (w.s === s) { this.wait.delete(id); lost.push({ id, cmd: w.cmd, at: Date.now(), sent: true }); w.end({ left: true }); }
+    const lost = []; for (const [id, w] of this.wait) if (w.s === s) { this.wait.delete(id); lost.push(this.#later(id, w)); w.end(w.got ? { left: true } : { asleep: true, kept: true }); }
     if (lost.length) this.ctx.blockConcurrencyWhile(async () => this.ctx.storage.put('kept', [...await this.#kept(), ...lost]));   // the page may still finish it and tell when it is back
   }
   async alarm() { if (this.#page() && !(await this.ctx.storage.get('ended'))) return this.ctx.storage.setAlarm(Date.now() + GONE); await this.ctx.storage.deleteAll(); }
@@ -72,22 +74,21 @@ export class Room extends DurableObject {
   /** one command. → { ok } | { error } | { asleep, kept } | { none } ; meanwhile: what was done since the last call */
   async call(cmd, args, read) {
     const now = Date.now(); this.times = this.times.filter((t) => now - t < 60e3); if (this.times.length >= RATE) return { error: 'Too many commands in one minute. Wait a moment.' }; this.times.push(now);
-    if (!(await this.ctx.storage.get('owner'))) return { none: true };
+    if (!(await this.ctx.storage.get('owner'))) return { none: true }; if (!(await this.ctx.storage.get('met'))) await this.ctx.storage.put('met', true);
     // a page that sleeps: worth waiting for when it has just gone (the person goes from Claude to WeaveAid), not later
     let s = this.#awake(); if (!s) {
-      const gone = this.#page()?.deserializeAttachment().away ?? await this.ctx.storage.get('left') ?? 0, full = (await this.#kept()).filter((k) => !k.done && !k.sent).length >= QUEUE;
+      const gone = this.#page()?.deserializeAttachment().away ?? await this.ctx.storage.get('left') ?? 0, full = (await this.#kept()).filter((k) => !k.done && !k.got).length >= QUEUE;
       await this.#until(full ? 0 : now - gone > SOON ? 1500 : read ? HOLD / 3 : HOLD); s = this.#awake(); if (!(await this.ctx.storage.get('owner'))) return { none: true };
     }
-    const kept = await this.#kept(), done = kept.filter((k) => k.done), extra = done.length ? { meanwhile: done.map(({ cmd, said, error }) => ({ command: cmd, ...(error ? { error } : { answer: said }) })) } : {};
+    const kept = await this.#kept(), done = kept.filter((k) => k.done), extra = done.length ? { meanwhile: done.map(({ cmd, said, error }) => ({ command: cmd, ...(error ? { error } : { answer: said }) })) } : {}; if (s && await this.ctx.storage.get('anew')) { extra.anew = true; await this.ctx.storage.delete('anew'); }
     if (!s) {
-      if (read) return { asleep: true, ...extra }; const open = kept.filter((k) => !k.done && !k.sent); if (open.length >= QUEUE) return { asleep: true, full: true, ...extra };
+      if (read) return { asleep: true, ...extra }; const open = kept.filter((k) => !k.done && !k.got); if (open.length >= QUEUE) return { asleep: true, full: true, ...extra };
       await this.ctx.storage.put('kept', [...kept.filter((k) => !k.done), { id: ++this.n, cmd, args, at: Date.now() }]); return { asleep: true, kept: true, ...extra };
     }
     if (done.length) await this.ctx.storage.put('kept', kept.filter((k) => !k.done));
     const id = ++this.n, r = await new Promise((end) => {
-      const t = setTimeout(async () => { this.wait.delete(id); await this.ctx.storage.put('kept', [...await this.#kept(), { id, cmd, at: Date.now(), sent: true }]); end({ working: true }); }, Math.max(5e3, now + CALL - Date.now()));
-      this.wait.set(id, { s, cmd, end: (v) => { clearTimeout(t); end(v); } });
-      try { s.send(JSON.stringify({ t: 'do', id, cmd, args })); } catch { this.wait.delete(id); clearTimeout(t); end({ left: true }); }
+      const w = { s, cmd, args, got: false, end: (v) => { clearTimeout(t); end(v); } }, t = setTimeout(async () => { this.wait.delete(id); await this.ctx.storage.put('kept', [...await this.#kept(), this.#later(id, w)]); end(w.got ? { working: true } : { asleep: true, kept: true }); }, Math.max(5e3, now + CALL - Date.now()));
+      this.wait.set(id, w); try { s.send(JSON.stringify({ t: 'do', id, cmd, args })); } catch { this.#left(s); }
     });
     return { ...(r.left ? { error: 'WeaveAid went to sleep or was closed while it worked. Ask the person to bring it to the front, then look again before going on.' } : r), ...extra };
   }
@@ -105,10 +106,10 @@ async function run(env, c, { page, ...args }) {
   if (c.input.wait_s) args.wait_s = Math.min(args.wait_s ?? 35, 35);                                        // the page answers before Claude's app loses patience
   const room = env.ROOMS.get(env.ROOMS.idFromName(await hex(`${APP.id} ${code}`))), r = await room.call(c.name, args, !!c.read);
   if (r.none) return { content: [text(`No page with this code. It may have been closed for long, or the code is mistyped. ${HOW}`)], isError: true };
-  const more = r.meanwhile ? { done_meanwhile: r.meanwhile } : {};
+  const more = { ...(r.anew ? { loaded_again: `${APP.name} was loaded again since your last command: a lattice or a plan may be gone. Look before you go on.` } : {}), ...(r.meanwhile ? { done_meanwhile: r.meanwhile } : {}) };
   if (r.asleep) return { content: [text({ ...more, waiting: r.kept ? `${ASLEEP} The command is kept and is done as soon as the person brings ${APP.name} to the front. Tell them that; look again when they are back.` : r.full ? `${ASLEEP} Several commands wait already: ask the person to bring it to the front first.` : `${ASLEEP} Ask the person to bring it to the front, then look again.` })] };
   if (r.working) return { content: [text({ ...more, working: 'Still at work. The answer comes with the next command: look again in a moment.' })] };
-  if (r.error) return { content: [text(r.error), ...(r.meanwhile ? [text(more)] : [])], isError: true };
+  if (r.error) return { content: [text(r.error), ...(Object.keys(more).length ? [text(more)] : [])], isError: true };
   const said = JSON.stringify({ ...more, ...(r.ok?.data ?? {}) }), content = [text(said.length > LONG ? `${said.slice(0, LONG)} … (cut)` : said)];
   for (const p of (r.ok?.pictures || []).slice(0, 4)) if (/^image\/(jpeg|png)$/.test(p.type) && typeof p.data === 'string' && p.data.length < BIG) content.push({ type: 'image', data: p.data, mimeType: p.type });
   return { content };
@@ -133,7 +134,7 @@ const handler = (env, link) => createMcpHandler(() => {
   srv.registerTool('weaveaid_show', {
     title: 'Show WeaveAid here', description: 'Shows WeaveAid inside this conversation and gives its code ("page") for the other commands. Use it when the person has no WeaveAid page open, on a phone always. The same page stays in the conversation. If it starts again from the beginning (Claude unloads what is far out of sight), it keeps its code but not its lattice: look before you go on.', inputSchema: NOTHING,
     annotations: { title: 'Show WeaveAid here', readOnlyHint: true, destructiveHint: false, openWorldHint: false }, _meta: { ui: { resourceUri: view.uri }, 'ui/resourceUri': view.uri },
-  }, () => { const page = fresh(); return { content: [text({ page, note: `WeaveAid opens in the conversation. Use this "page" in every command. If ${APP.name} does not appear, ask the person to open ${app} and to give you the code it shows.` })], structuredContent: { page, link: link.replace(/^http/, 'ws') }, _meta: { 'weaveaid/key': fresh() + fresh() } }; });   // the key is for the frame, not for Claude
+  }, () => { const page = fresh(); return { content: [text({ page, note: `WeaveAid opens in the conversation. Use this "page" in every command. If ${APP.name} does not appear, ask the person to open ${app} and to give you the code it shows.` })], structuredContent: { page, link: link.replace(/^http/, 'ws') } }; });
   srv.registerResource('WeaveAid', view.uri, { mimeType: view.mime }, () => ({ contents: [{ uri: view.uri, mimeType: view.mime, text: view.html(app), _meta: { ui: { csp: view.csp(app, link), prefersBorder: false } } }] }));
   return srv;
 }, { keepAliveMs: 10e3, maxRequestBodySize: 64 * 1024, responseMode: 'sse' });
