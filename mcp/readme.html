@@ -56,7 +56,7 @@ td:first-child, td code{ white-space:nowrap; }
   <h2>Start</h2>
   <ol class="steps">
     <li><b>Install the server, once.</b> Open <a href="dist/weaveaid.mcpb"><code>mcp/dist/weaveaid.mcpb</code></a> with a double click. Claude asks you to install it and where exports go.<br><span class="dim">If nothing opens: Claude › Settings › Desktop app › Extensions, Manage › Advanced settings › Install Extension.</span></li>
-    <li><b>Open WeaveAid.</b> In the Terminal: <code>python3 serve.py</code> in the app's folder, then open the address it prints.</li>
+    <li><b>Open WeaveAid.</b> In the Terminal: <code>python3 serve.py</code> in the app's folder, then open the address it prints. If 8090 is taken: <code>python3 serve.py --port 8091</code>.</li>
     <li><b>Ask Claude</b> in a new chat: <span class="say">Connect to WeaveAid.</span> It gives you a code of six digits.</li>
     <li><b>Type the code.</b> In WeaveAid: <span class="menu">⋯</span> › <span class="menu">Connect to Claude</span>. A chip with a green dot appears at the top. Next time there is no code.</li>
   </ol>
