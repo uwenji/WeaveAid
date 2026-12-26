@@ -13,7 +13,7 @@ function start() {
   window.weaveLink = new Promise((ok) => addEventListener('message', ({ source, data: d }) => {
     if (source !== parent || d?.jsonrpc !== '2.0') return;
     if (d.id != null && !d.method) { const a = ask.get(d.id); ask.delete(d.id); return d.error ? a?.no(d.error) : a?.ok(d.result); }
-    if (d.method === 'ui/notifications/tool-result') { const r = d.params?.structuredContent; if (r?.page && r?.link) ok({ code: r.page, link: r.link }); }
+    if (d.method === 'ui/notifications/tool-result') { const r = d.params?.structuredContent; if (r?.page && r?.link) ok({ code: r.page, link: r.link, key: d.params._meta?.['weaveaid/key'] }); }
     else if (d.method === 'ui/notifications/host-context-changed') fit(d.params || {});
     else if (d.id != null) say({ id: d.id, result: {} });
   }));
@@ -21,7 +21,7 @@ function start() {
     say({ method: 'ui/notifications/initialized' }); say({ method: 'ui/notifications/size-changed', params: { height: 620 } }); fit(r?.hostContext || {});
   });
   // small in the conversation: one button makes it large (Claude wants the person to press it). Large: room for the chat line over it
-  const at = {}, big = document.createElement('button'); big.type = 'button'; big.textContent = 'Open large'; big.style.cssText = 'position:fixed;z-index:99;left:50%;bottom:14px;transform:translateX(-50%);font:600 15px "IBM Plex Sans",sans-serif;color:#fff;background:#2973c7;border:0;border-radius:22px;padding:11px 20px;box-shadow:0 4px 14px #0004';
+  const at = {}, big = document.createElement('button'); big.type = 'button'; big.textContent = 'Open large'; big.style.cssText = 'position:fixed;z-index:99;left:50%;top:64px;transform:translateX(-50%);font:600 15px "IBM Plex Sans",sans-serif;color:#fff;background:#2973c7;border:0;border-radius:22px;padding:11px 20px;box-shadow:0 4px 14px #0004';
   big.addEventListener('click', () => call('ui/request-display-mode', { mode: 'fullscreen' }).then((r) => fit({ displayMode: r?.mode }), () => {}));
   function fit(c) {
     Object.assign(at, c); const wv = document.getElementById('wv'), s = at.safeAreaInsets; if (!wv) return addEventListener('DOMContentLoaded', () => fit({}), { once: true });

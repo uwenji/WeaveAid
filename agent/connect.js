@@ -81,7 +81,9 @@ async function far(again) {
     if (d.t === 'replaced') { store(sessionStorage, ON, null); store(sessionStorage, PAGE, null); own = null; return close('A copy of this page took over.'); }
     if (d.t === 'do' && S.at === 'on') { S.met = true; doit(d, tell); }
   };
-  ws.onclose = () => { clearTimeout(slow); clearTimeout(pulse); clearInterval(beat); if (S.ws !== ws) return; S.ws = null; if (store(sessionStorage, ON) || S.at === 'on') { set('back'); S.timer = setTimeout(() => far(true), Math.min(15e3, 300 * 1.6 ** S.tries++)); } else { awake.stop(); set('none'); } };
+  ws.onclose = (e) => { clearTimeout(slow); clearTimeout(pulse); clearInterval(beat); if (S.ws !== ws) return; S.ws = null;
+    if (e?.code === 4003) { store(sessionStorage, ON, null); store(sessionStorage, PAGE, null); own = null; awake.stop(); return set('none', given ? 'This page has ended. Ask Claude to show WeaveAid again.' : 'This code is used up. Try again for a new one.'); }
+    if (store(sessionStorage, ON) || S.at === 'on') { set('back'); S.timer = setTimeout(() => far(true), Math.min(15e3, 300 * 1.6 ** S.tries++)); } else { awake.stop(); set('none'); } };
 }
 /** an answer that finds the line broken waits for the next one */
 const tell = (d) => { const m = JSON.stringify(d); if (S.ws?.readyState === 1 && S.at === 'on') S.ws.send(m); else if (d.t === 'done') unsent.push(m); };
@@ -148,4 +150,5 @@ if (store(sessionStorage, ON) && store(localStorage, KEY) && performance.getEntr
 fetch(new URL('commands.json', import.meta.url)).then((r) => r.json()).then((d) => { titles = Object.fromEntries(d.commands.map((c) => [c.name, c.title])); HERE = d.app.relay === 'here'; relay = HERE ? location.origin.replace(/^http/, 'ws') : d.app.relay || '';   // here: the page and the link come from one address (the trial)
   if (back && online()) open(true); }).catch(() => {});
 // inside a conversation of Claude the code comes with the page (mcp/online/view.mjs)
-window.weaveLink?.then(({ code, link }) => { given = { code: code.replace(/[^0-9A-Z]/g, ''), token: b64(crypto.getRandomValues(new Uint8Array(32))), link }; S.met = true; open(); });
+// and so does its key: Claude loads the frame again when the conversation is opened again, and the same page must be let in
+window.weaveLink?.then(async ({ code, link, key }) => { code = code.replace(/[^0-9A-Z]/g, ''); given = { code, token: key || await hex(`weaveaid page ${code}`), link }; S.met = true; open(); });
