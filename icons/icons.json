@@ -484,5 +484,11 @@
   "label": "Woven",
   "used": "Assemble · bar at the pointer",
   "no": 82
+ },
+ {
+  "name": "connect",
+  "label": "Connect",
+  "used": "More menu · Connect to Claude",
+  "no": 83
  }
 ]

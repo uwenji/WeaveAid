@@ -17,6 +17,7 @@
 // are read from the view, so the labels also follow the relaxed shape. wovenBars reads the rows of the charts from
 // WS.app.charts (the one thing added to the app's handle for it: tools/import_apps.py · HOOKS).
 import * as THREE from 'three';
+import { lost } from '../shared/gpu.js';
 
 /** where a label stands on the remaining part, measured from the free end (Ji: "1/3 ~ 1/4 from the ends") */
 const FROM_END = 0.3;
@@ -66,13 +67,14 @@ function makeLabel() {
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
   sp.renderOrder = 7; sp.frustumCulled = false; sp.visible = false;
-  sp.userData = { cv, tex, text: null, dark: null, frac: 1, gap: 0, t: new THREE.Vector3(1, 0, 0), cm: 0, end: '' };
+  sp.userData = { cv, tex, drawn: lost.times, text: null, dark: null, frac: 1, gap: 0, t: new THREE.Vector3(1, 0, 0), cm: 0, end: '' };
   sp.onBeforeRender = (renderer, scene, camera) => beside(sp, camera);
   return sp;
 }
 /** the text on its panel: the colours and the type of the bounding-box labels, the ends round as Ji drew the tag */
 function paint(sp, text, dark) {
-  const ud = sp.userData, ctx = ud.cv.getContext('2d'), h = TEX_H - 2 * PAD;
+  const ud = sp.userData, h = TEX_H - 2 * PAD; if (ud.drawn !== lost.times) { /* the canvas is gone */ ud.cv = document.createElement('canvas'); ud.cv.width = TEX_W; ud.cv.height = TEX_H; ud.tex.image = ud.cv; ud.drawn = lost.times; }
+  const ctx = ud.cv.getContext('2d');
   ctx.clearRect(0, 0, TEX_W, TEX_H); ctx.font = FONT;
   const tw = Math.min(TEX_W - 16, ctx.measureText(text).width + 34), x0 = (TEX_W - tw) / 2;
   ctx.fillStyle = dark ? 'rgba(30,32,34,0.92)' : 'rgba(255,255,255,0.94)'; ctx.beginPath(); ctx.roundRect(x0, PAD, tw, h, h / 2); ctx.fill();
@@ -160,7 +162,7 @@ export function remainLabels(m) {
     const a = v.opts.a, dark = !!v.dark;
     labels.forEach((sp, i) => {
       const q = want[i]; sp.visible = !!q; if (!q) { sp.userData.end = ''; return; }
-      const text = cmText(q.cm); if (sp.userData.text !== text || sp.userData.dark !== dark) paint(sp, text, dark);
+      const text = cmText(q.cm); if (sp.userData.text !== text || sp.userData.dark !== dark || sp.userData.drawn !== lost.times) paint(sp, text, dark);
       sp.position.set(q.p[0], q.p[1], q.p[2]); sp.scale.set(SIZE[0] * a, SIZE[1] * a, 1);
       sp.userData.t.set(q.t[0], q.t[1], q.t[2]); sp.userData.gap = 0.5 * v.opts.width + 0.12 * a; sp.userData.cm = q.cm; sp.userData.end = q.end;
     });

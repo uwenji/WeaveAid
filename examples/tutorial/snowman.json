@@ -1,0 +1,37 @@
+{
+ "surface": "snowmen",
+ "a": 33.26750644528021,
+ "steps": 9604,
+ "sites": 163,
+ "run": {
+  "n": 3864,
+  "m": 3864,
+  "K": 483,
+  "iteration": 27599,
+  "residual": 9.837873993827629e-05,
+  "converged": true,
+  "moved": 1.664,
+  "held": 149
+ },
+ "arrays": {
+  "field": ["f4", 0, 14909, "snowman-field.bin"],
+  "X0": ["f4", 0, 11592, "snowman-run.bin"],
+  "X": ["f8", 46368, 11592, "snowman-run.bin"],
+  "Q": ["f8", 139104, 15456, "snowman-run.bin"],
+  "u": ["f8", 262752, 966, "snowman-run.bin"],
+  "nPrev": ["f8", 270480, 1449, "snowman-run.bin"],
+  "slip": ["f8", 282072, 483, "snowman-run.bin"],
+  "lam": ["f8", 285936, 483, "snowman-run.bin"],
+  "stuck": ["u1", 289800, 483, "snowman-run.bin"],
+  "c_theta0": ["f8", 290288, 483, "snowman-run.bin"],
+  "c_rotSlip": ["f8", 294152, 483, "snowman-run.bin"],
+  "c_dent": ["f8", 298016, 966, "snowman-run.bin"],
+  "c_dentE": ["f8", 305744, 483, "snowman-run.bin"],
+  "c_climb": ["f8", 309608, 966, "snowman-run.bin"],
+  "c_tanpsi": ["f8", 317336, 966, "snowman-run.bin"],
+  "c_Fn": ["f8", 325064, 483, "snowman-run.bin"],
+  "c_penAcc": ["f8", 328928, 483, "snowman-run.bin"],
+  "f_ax": ["f8", 332792, 3864, "snowman-run.bin"],
+  "f_ay": ["f8", 363704, 3864, "snowman-run.bin"]
+ }
+}

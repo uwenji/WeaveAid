@@ -137,7 +137,7 @@ export default {
     open: [{ label: 'Open a scene or a lattice…', sub: 'a scene (.json) with its lattice (.stl, .obj), or a lattice alone', click: 'file-scene' },
       { label: 'Open values…', sub: 'the values of a test fit (.calibration.json), onto this scene', click: 'tf-values-file' }],
     exports: [
-      { label: 'Scene', sub: 'JSON: material, loads, anchors, solver settings', click: 'btn-save' },
+      { label: 'Scene', sub: 'JSON: material, loads, supports, solver settings', click: 'btn-save' },
       { label: 'Results', sub: 'JSON: displacements, forces, reactions', click: 'btn-export-results' },
       { label: 'Screenshot', sub: 'PNG of the view', click: 'btn-shot' },
       { label: 'Rhino file', sub: '.3dm with layers; its options are in Model option', click: 'btn-3dm' },
@@ -162,7 +162,7 @@ export default {
       { icon: 'point-load', label: 'Point load', focus: 'nb-lmag' },
     ] },
     { id: 'anchors', name: 'Anchors', icon: 'support', title: 'Anchors: supports, the ground', sections: ['sec-anchors'], bare: true, tools: [
-      { icon: 'support', label: 'Add support', click: 'btn-addanchor', title: 'an anchor for the selection' },
+      { icon: 'support', label: 'Add support', click: 'btn-addanchor', title: 'a support for the selection' },
       { icon: 'ground', label: 'Ground', click: 'ck-floor', on: checked('ck-floor') },
     ] },
     { id: 'solver', name: 'Solver', icon: 'solver', title: 'Solver: backend, tolerance, damping', sections: ['sec-solve'], bare: true, tools: [
@@ -198,13 +198,13 @@ export default {
       const btn = (icon, id, label, title) => { const b = m.$(id); return b && !b.disabled ? { icon, label: label || b.textContent.trim(), title, run: () => b.click() } : null; };
       if (a.ctx === 'laths') return a.lathSel.size + a.pieceSel.size ? [btn('material', 'btn-assign', '', 'the selected laths get the material and section of this group')] : [];
       const sel = a.selection, n = sel.length; if (!n) return [];
-      const support = btn('support', 'btn-addanchor', `Add support (${n})`, 'an anchor at the selected crossings, with the fixed directions ticked in Anchors');
-      const load = btn('point-load', 'btn-addload', `Add load (${n})`, 'a point load at the selected crossings, with the vector and magnitude set in Loads');
-      const follow = { icon: 'pick-knots', label: 'Follow in Monitor', title: 'the charts of the Monitor follow these crossings', run: () => { m.panels.open('monitor'); m.$('btn-knotsel')?.click(); } };
-      const probe = n === 1 ? { icon: 'probe', label: 'Probe here', title: 'the probe of the UTM test presses on this crossing', run: () => {
+      const support = btn('support', 'btn-addanchor', `Add support (${n})`, 'a support at the selected knots, with the fixed directions ticked in Anchors');
+      const load = btn('point-load', 'btn-addload', `Add load (${n})`, 'a point load at the selected knots, with the vector and magnitude set in Loads');
+      const follow = { icon: 'pick-knots', label: 'Follow in Monitor', title: 'the charts of the Monitor follow these knots', run: () => { m.panels.open('monitor'); m.$('btn-knotsel')?.click(); } };
+      const probe = n === 1 ? { icon: 'probe', label: 'Probe here', title: 'the probe of the UTM test presses on this knot', run: () => {
         a.scene.utm.probe = { frame: [sel[0][0], sel[0][1]], axis: [+m.$('nb-ax').value, +m.$('nb-ay').value, +m.$('nb-az').value] }; a.probeTrace = []; app.refreshOverlays(); app.updateUtmReadout();
       } } : null;
-      const flip = { icon: 'flip', label: n === 1 ? 'Flip over / under' : `Flip ${n} over / under`, title: 'swap which lath lies on top at these crossings', run: () => {
+      const flip = { icon: 'flip', label: n === 1 ? 'Flip over / under' : `Flip ${n} over / under`, title: 'swap which lath lies on top at these knots', run: () => {
         const flips = a.scene.weave.flip_knots.map(x => [x[0] | 0, x[1] | 0]), done = new Set();
         for (const f of sel) {
           const kn = a.topo.knotOf(f[0], f[1]); if (!kn || done.has(kn.edge)) continue; done.add(kn.edge);
@@ -239,6 +239,7 @@ export default {
     },
   },
   lattice: {
+    begun: (m) => !!A(m).running || A(m).model?.st?.iteration > 0,   // a run was started
     current(m) {
       const a = A(m); if (!a.scene || !a.meshBytes || !a.mesh) return null;
       return { key: `${ident(a.meshBytes)}:${+cmPerUnit(a).toPrecision(7)}`, name: stem(a.meshName), sites: a.mesh.nV };

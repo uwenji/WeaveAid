@@ -1,0 +1,15 @@
+{
+  "name": "weaveaid-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The WeaveAid server: Claude works in the open WeaveAid page (Model Context Protocol)",
+  "scripts": { "build": "node build.mjs", "test": "node test/run.mjs" },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "2.1.2",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "esbuild": "0.28.2",
+    "ws": "8.23.4"
+  }
+}

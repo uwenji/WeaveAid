@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WeaveAid with Claude: how it is made</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="../icons/lattice.svg">
+<style>
+:root{ --canvas:#f6f6f5; --panel:#fbfbfa; --panel-2:#f0f0ee; --border:#dcdcd9; --fg:#212324; --dim:#70737a; --accent:#2973c7; --warn:#c26a1c; --ok:#2f8a4a;
+  --fa:#2f94d3; --fb:#DDAA33; --fc:#BB5566; --ui:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono","SF Mono",Menlo,Consolas,monospace; color-scheme:light; }
+@media (prefers-color-scheme: dark){ :root{ --canvas:#1d1f22; --panel:#26282c; --panel-2:#2e3135; --border:#3a3d42; --fg:#e4e5e3; --dim:#9a9ea6; --accent:#6aa6e8; --warn:#e3924a; --ok:#6cc083; --fa:#4f86c6; --fb:#e6bb55; --fc:#d07a8a; color-scheme:dark; } }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--canvas); color:var(--fg); font:15px/1.55 var(--ui); }
+main{ max-width:940px; margin:0 auto; padding:34px 20px 80px; }
+h1{ font-size:28px; margin:0 0 6px; letter-spacing:-0.01em; } h2{ font-size:19px; margin:44px 0 10px; padding-top:14px; border-top:1px solid var(--border); } h3{ font-size:15px; margin:22px 0 6px; }
+p{ margin:8px 0; max-width:72ch; } li{ margin:4px 0; max-width:72ch; } .dim{ color:var(--dim); } .lead{ font-size:16.5px; color:var(--dim); max-width:66ch; }
+code, .mono{ font-family:var(--mono); font-size:13px; } code{ background:var(--panel-2); padding:1px 5px; border-radius:4px; }
+pre{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px 14px; overflow-x:auto; font:13px/1.5 var(--mono); margin:10px 0; }
+a{ color:var(--accent); }
+.note{ border-left:3px solid var(--accent); background:var(--panel); padding:10px 14px; border-radius:0 8px 8px 0; margin:14px 0; max-width:78ch; }
+.note.warn{ border-left-color:var(--warn); }
+@media (prefers-color-scheme: dark){ .ic{ filter:invert(1) hue-rotate(180deg); } }
+figure{ margin:16px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; }
+figure svg{ display:block; margin:0 auto; max-width:100%; height:auto; } figcaption{ font-size:13px; color:var(--dim); margin-top:10px; max-width:80ch; }
+table{ border-collapse:collapse; margin:10px 0; width:100%; } td, th{ text-align:left; padding:6px 14px 6px 0; border-bottom:1px solid var(--border); vertical-align:top; font-size:14px; } th{ color:var(--dim); font-weight:500; font-size:13px; }
+svg text{ font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; fill:var(--fg); }
+svg .b{ fill:var(--panel-2); stroke:var(--border); } svg .p{ fill:var(--panel); stroke:var(--fg); } svg .l{ stroke:var(--fg); fill:none; stroke-width:1.4; } svg .d{ fill:var(--dim); } svg .s{ font-size:11.5px; } svg .t{ font-size:13px; font-weight:600; }
+td, th, li, p{ overflow-wrap:anywhere; }
+@media (max-width:600px){ main{ padding:22px 14px 60px; } table{ display:block; overflow-x:auto; } td, th{ padding-right:10px; } h1{ font-size:24px; } }
+.steps{ list-style:none; counter-reset:s; padding:0; margin:14px 0; } .steps > li{ counter-increment:s; position:relative; padding:0 0 14px 42px; margin:0; max-width:76ch; }
+.steps > li::before{ content:counter(s); position:absolute; left:0; top:0; width:27px; height:27px; border-radius:50%; background:var(--fg); color:var(--canvas); font:600 14px/27px var(--ui); text-align:center; }
+.say{ display:block; background:var(--panel); border:1px solid var(--border); border-radius:12px 12px 12px 3px; padding:9px 14px; margin:8px 0; width:fit-content; max-width:64ch; }
+.menu{ display:inline-block; border:1px solid var(--border); background:var(--panel); border-radius:6px; padding:0 7px; font-size:14px; white-space:nowrap; }
+td:first-child, td code{ white-space:nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>WeaveAid with Claude: how it is made</h1>
+  <p class="lead">For builders. To use it, read <a href="../connect.html">WeaveAid with your Claude</a>.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 236" width="760" role="img" aria-label="Claude reaches the open WeaveAid page in two ways: through the server on the same computer, or through the link on the internet. Both offer the same list of commands, and the page carries them out.">
+      <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="var(--fg)"/></marker></defs>
+      <rect class="p" x="10" y="78" width="130" height="64" rx="8"/><text class="t" x="75" y="106" text-anchor="middle">Claude</text><text class="s d" x="75" y="124" text-anchor="middle">speaks MCP</text>
+      <rect class="p" x="262" y="20" width="236" height="64" rx="8"/><text class="t" x="380" y="47" text-anchor="middle">server on your computer</text><text class="s d" x="380" y="65" text-anchor="middle">mcp/server.mjs, mcp/hub.mjs</text>
+      <rect class="p" x="262" y="136" width="236" height="64" rx="8"/><text class="t" x="380" y="163" text-anchor="middle">link on the internet</text><text class="s d" x="380" y="181" text-anchor="middle">mcp/online/worker.mjs</text>
+      <rect class="p" x="620" y="78" width="130" height="64" rx="8"/><text class="t" x="685" y="106" text-anchor="middle">WeaveAid page</text><text class="s d" x="685" y="124" text-anchor="middle">agent/*.js</text>
+      <g class="l"><path d="M146 98 256 56" marker-start="url(#a)" marker-end="url(#a)"/><path d="M146 122 256 164" marker-start="url(#a)" marker-end="url(#a)"/><path d="M504 56 614 98" marker-start="url(#a)" marker-end="url(#a)"/><path d="M504 164 614 122" marker-start="url(#a)" marker-end="url(#a)"/></g>
+      <text class="s d" x="380" y="222" text-anchor="middle">all of them read one list: agent/commands.json</text>
+    </svg>
+  </figure>
+  <p>One list, <code>agent/commands.json</code>, says what the app can do. The page carries the commands out (<code>agent/</code>). The server and the link pass them on and know nothing about lattices. So the next program joins with a list of its own.</p>
+
+  <h2>What Claude can do</h2>
+  <table>
+    <tr><th>where</th><th>command</th><th></th></tr>
+    <tr><td>everywhere</td><td><code>look</code> <code>picture</code> <code>open</code> <code>export</code></td><td>see what is open, a picture, open an example or a file, save a file</td></tr>
+    <tr><td>Model</td><td><code>grow</code> <code>freeze</code> <code>lower_winding</code></td><td>grow a lattice at a real size, freeze it, make the laths easier to weave</td></tr>
+    <tr><td>Assemble</td><td><code>plan</code> <code>compare_cut_lengths</code> <code>go_to_step</code> <code>mark</code></td><td>cut and plan, compare lengths, walk through the steps, mark a cell or a piece</td></tr>
+    <tr><td>Simulate</td><td><code>set_lath</code> <code>supports_and_loads</code> <code>run</code> <code>read_results</code></td><td>material and section, supports and loads, calculate, read</td></tr>
+  </table>
+
+
+  <h2>The server on your computer</h2>
+<pre>cd mcp
+npm install
+npm run build                    # dist/server.mjs and dist/weaveaid.mcpb
+npm test                         # needs Playwright; with a screen it also tests WeaveAid behind another tab</pre>
+  <ul>
+    <li>It listens on this computer only (127.0.0.1, port 8791) and lets in WeaveAid's own addresses, with the code or the key that came from it.</li>
+    <li>It opens .obj, .stl, .ply, .off, .lshc and .json files that Claude names, and writes only into the exports folder.</li>
+    <li>A page on <code>localhost</code> uses this server. If port 8090 is taken: <code>python3 serve.py --port 8091</code>.</li>
+  </ul>
+
+  <h2>The link on the internet</h2>
+  <p>A Cloudflare Worker with one small room (a Durable Object) for each open page. The page makes a code of ten characters, and its fingerprint names the room. Claude sends the code with every command, so nothing has to be remembered about a conversation. On an iPhone, <code>weaveaid_show</code> opens the page inside the chat (MCP Apps, <code>mcp/online/view.mjs</code>).</p>
+  <h3>A link of your own</h3>
+  <p>The public link serves <code>uwenji.github.io</code> only. For a copy of WeaveAid at another address, put a link into your own Cloudflare account. The free plan is enough.</p>
+  <ol>
+    <li>In <code>agent/commands.json</code>: add your address to <code>origins</code>, make it the last one in <code>open</code>, and put the address of your link into <code>relay</code> (<code>wss://…</code>).</li>
+    <li>In <code>mcp/online/wrangler.jsonc</code>: take <code>routes</code> out, or put your own domain there.</li>
+    <li>Put it online:</li>
+  </ol>
+<pre>cd mcp && npm install
+cd online && npx wrangler deploy</pre>
+  <h3>Limits</h3>
+  <table>
+    <tr><th>for</th><th>a minute</th><th>why</th></tr>
+    <tr><td>one page</td><td>90 commands, 240 messages</td><td>one conversation cannot hold up the others</td></tr>
+    <tr><td>one network address</td><td>40 new pages, 900 requests</td><td>stops a program that calls without end. Claude's own servers share a few addresses, so this one is wide</td></tr>
+    <tr><td>all, on Cloudflare's free plan</td><td>100,000 requests a day</td><td>then the link rests until 00:00 UTC, and nothing is charged</td></tr>
+  </table>
+</main>
+</body>
+</html>

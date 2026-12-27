@@ -4,10 +4,13 @@
 //   panels   which of its sidebars become floating panels
 //   groups   the buttons of the tool rail: each shows its tools and the sections of the app that belong to it
 //   run      the run pill on the view
-//   lattice  the hand-over: current() says which lattice the app holds now, export() writes it as a file
+//   lattice  the hand-over: current() says which lattice the app holds now, growing() whether it is complete, export()
+//            writes it as a file
 // Tools point at the app's own controls by id (click), or at a field to go to (focus); the app does the work.
 import { fingerprint, safeName } from '../shared/lattice.js';
 import { examples, examplesBase } from '../shared/examples.js';
+import { landingURL } from '../shared/landing.js';
+import { readyHead, readyArrays, openReady, thenAsBefore } from '../shared/ready.js';
 import { optionPanel, rowOf, OPTION, windowTest, sub, leaveOut, drop, relabel, tipOf, switchRow } from './common.js';
 import { movePair } from './model-move-panel.js';
 
@@ -36,7 +39,7 @@ function arrange(m) {
     rA.classList.add('wv-stack'); relabel(rA.querySelector('label'), 'edge length a:');
     relabel(rS.querySelector('label'), '≈'); rS.querySelector('label').title = 'the number of sites'; leaveOut(m.$('ro-acm'), m.$('ro-q0'));
     const ro = document.createElement('div'); ro.className = 'readout wv-d'; rS.after(ro);
-    const num = () => { const a = (m.$('ro-acm').textContent || '').replace(/^a\s*=\s*/, '').replace(/[\s·]+$/, ''), t = `${m.$('ro-q0').textContent} · length = ${a}`; if (ro.textContent !== t) ro.textContent = t; };
+    const num = () => { const v = +m.$('nb-a').value * S(m).scale, a = v > 0 ? `${+v.toPrecision(4)} cm` : '—', t = `${m.$('ro-q0').textContent} · length = ${a}`; if (ro.textContent !== t) ro.textContent = t; };
     m.syncs.push(num);
     const ci = rC.querySelector('label .info'), st = m.$('i-density'); leaveOut(rC.querySelector('label')); if (ci) m.$('refine-chips').title = ci.title;
     if (st) rC.append(st);                                                                            // the mark that turns green when the carrier resolves a
@@ -89,13 +92,31 @@ function arrange(m) {
   }
 }
 
+/** The scale of the preset (or of the tutorial's snowman) belongs to that surface: another surface opens at scale 1, and it
+ *  comes back with its own scale. A scale the user has set stays as it is. m.scaleOf = { surface, scale, else } */
+function ownScale(m) {
+  const q = m.scaleOf, s = S(m); if (!q || !s || !s.carrier || s.carrier === q.seen) return; q.seen = s.carrier;
+  const is = (v) => Math.abs(s.scale / v - 1) < 1e-6, here = s.carrier.name === q.surface, e = m.$('nb-scale');
+  if (e && is(here ? q.else : q.scale)) { e.value = here ? q.scale : q.else; e.dispatchEvent(new Event('change', { bubbles: true })); }
+}
+
+/** the preset's lattice, ready (shared/ready.js): Model opens complete, not at its first site. Only while nothing was touched:
+ *  the surface and its edge length a are still those the page opened with */
+async function landReady(m) {
+  const L = m.landing && m.landing.model, s = S(m); if (!L || !L.grown || (m.WS.sub && m.WS.sub !== L.surface)) return;
+  const until = async (f, ms) => { for (let t = 0; t < ms; t += 50) { const v = f(); if (v) return v; await new Promise((r) => setTimeout(r, 50)); } return null; };
+  const head = await readyHead(landingURL(L.grown)); if (!head || !(await until(() => s.carrier && s.solver, 60000)) || s.carrier.name !== head.surface) return;
+  const now = () => [s.a, s.valence, s.centre, s.seedMode, s.seedR, s.seedKind, s.seedPhi, s.carrier.n].join(), was = now(), c = s.carrier; if (!(await readyArrays(head, ['field']))) return;
+  if (s.carrier === c && now() === was && !s.frozen && !s.seedPending) await openReady(m, head, until);
+}
 /** the landing preset (shared/landing.js): Model starts on its surface with its top and scale. The app reads the surface
  *  from its address and the top and the scale from the settings it keeps, so they are put there before it starts. An
  *  address that names another surface (…/#model:Bunny) keeps the app's own settings. */
 function landAt(m) {
-  const L = m.landing && m.landing.model, sub = m.WS.sub; if (!L || (sub && sub !== L.surface)) return;
+  const L = m.landing && m.landing.model, sub = m.WS.sub; if (!L) return;
+  if (sub && sub !== L.surface) { if (L.scale > 0 && +m.WS.storage.getItem('localsh-scale') === L.scale) m.WS.storage.setItem('localsh-scale', '1'); return; }   // the preset's scale, kept from an earlier visit
   if (L.surface) m.WS.sub = L.surface;
-  if (L.scale > 0) m.WS.storage.setItem('localsh-scale', String(L.scale));
+  if (L.scale > 0) { m.WS.storage.setItem('localsh-scale', String(L.scale)); if (L.surface) m.scaleOf = { surface: L.surface, scale: L.scale, else: 1 }; }
   if (L.top) { let o = null; try { o = JSON.parse(m.WS.storage.getItem('localsh-import') || 'null'); } catch (e) { /* none */ } m.WS.storage.setItem('localsh-import', JSON.stringify({ ...(o || {}), up: String(L.top).toLowerCase() })); }
 }
 
@@ -183,6 +204,7 @@ export default {
       m.WS.app.setStatus(`window: ${k} site${k === 1 ? '' : 's'}${sing ? ' · singular ' + sing : ' · no singular site'}`);
     },
   },
+  ready(m) { m.syncs.push(() => ownScale(m)); landReady(m).catch((e) => console.warn('weave: the ready lattice', e)); },
   running: (m) => !!S(m).playing,                                   // a formation in progress goes on (slowly) while another workspace is in front
   run: {
     buttons: [
@@ -200,6 +222,22 @@ export default {
       const s = S(m), lat = s.lat; if (!lat || !lat.tris || !lat.tris.length || !s.carrier) return null;
       return { key: `${fingerprint(lat.P, lat.tris)}:${+s.scale.toPrecision(7)}`, name: s.carrier.name, sites: lat.P.length / 3, triangles: lat.tris.length / 3, frozen: !!s.frozen };
     },
+    /** is it on its way still? → { sites, expected } while it grows, else null: the growth has come to its step limit, the
+     *  lattice closes over the whole surface (every edge between two triangles) and 300 steps have brought no new site, or, on
+     *  a surface with a rim, 1000 steps have */
+    growing(m) {
+      const s = S(m), l = s.lat; if (!s.solver || !s.carrier || s.frozen) return null; if (s.seedPending || s.healing || s.opening) return { name: s.carrier.name, sites: 0 };
+      if (!(s.playing || s.pumping || s.solver.steps < Math.min(s.target, s.maxSteps))) return null;
+      const n = l ? l.P.length / 3 : 0, h = s.history, c = s.carrier.chi;
+      const still = (k) => h.length > k && h.slice(-k - 1).every((x) => x[1] === n);                  // no new site for k × 100 steps
+      if (l && l.tris.length / 3 === 2 * (n - c) && l.interior && Array.prototype.every.call(l.interior, Boolean) && still(3)) return null;
+      if (n > 6 && still(10)) return null;
+      return { name: s.carrier.name, sites: n };
+    },
+    /** the run is over: it has come to the step it was meant to */
+    over(m) { const s = S(m); return !s.solver || !!s.frozen || !(s.seedPending || s.healing || s.opening || s.playing || s.pumping || s.solver.steps < Math.min(s.target, s.maxSteps)); },
+    /** it stays as it is now; the next lattice grows as far as this one was meant to */
+    stop(m) { const s = S(m); if (s.playing) m.$('btn-run').click(); if (s.solver && s.target > s.solver.steps) { const meant = s.target; s.target = Math.max(1, s.solver.steps); thenAsBefore(s, meant); for (const id of ['sl-steps', 'out-steps']) if (m.$(id)) m.$(id).value = s.target; } },
     /** as the app's own Export lattice writes it (app.js · exportLattice): the first line carries a and the scale */
     export(m) {
       const s = S(m), lat = s.lat, c = s.carrier, F = s.frozen; if (!lat || !lat.tris.length) return null;

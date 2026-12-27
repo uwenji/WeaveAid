@@ -1,0 +1,67 @@
+/* The guide (shell/guide.js): the line, the rings, the tips and the cards, over the whole app. Tokens of ui.css only. */
+#wv-guide{ position: absolute; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; font: 13.5px/1.4 var(--font-ui); color: var(--fg); }
+#wv-guide > *{ position: absolute; left: 0; top: 0; }
+#wv-guide [hidden]{ display: none !important; }
+#wv-guide button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#wv-guide button:focus-visible{ outline: 2px solid var(--accent); outline-offset: -2px; }
+#wv-guide button:disabled{ cursor: default; opacity: 0.35; }
+
+/* the line */
+.wg-line{ pointer-events: auto; display: flex; align-items: center; min-height: 42px; padding: 0 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 21px; box-shadow: var(--wv-shadow); font-size: 14.5px; font-weight: 500; width: max-content; }
+#wv-guide .wg-b{ flex: none; width: 34px; height: 40px; display: grid; place-items: center; border-radius: 17px; }
+.wg-b svg{ width: 16px; height: 16px; }
+#wv-guide .wg-b:not(:disabled):hover, #wv-guide .wg-skip:not(:disabled):hover, #wv-guide .wg-x:hover, #wv-guide .wg-close:hover{ background: var(--wv-hot); }
+.wg-no{ flex: none; font: 500 12.5px var(--font-mono); color: var(--dim); white-space: pre; font-variant-numeric: tabular-nums; } .wg-no b{ font-weight: 500; color: var(--fg); }
+.wg-line .sm{ display: none; }
+.wg-tx{ flex: 0 1 auto; min-width: 0; padding: 5px 14px; margin-left: 4px; border-left: 1px solid var(--border); line-height: 1.3; }
+.wg-ok{ width: 15px; height: 15px; margin: 0 6px -2px 0; color: var(--ok); }
+#wv-guide .wg-skip{ position: relative; flex: none; height: 30px; padding: 0 12px; margin-right: 4px; border: 1px solid var(--border); border-radius: 15px; background: var(--panel-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
+#wv-guide .wg-x{ flex: none; height: 40px; padding: 0 12px; border-radius: 17px; font-size: 12.5px; font-weight: 400; color: var(--dim); }
+
+/* the ring: 2.5 px of the selection blue and a soft edge, so that it shows on a blue button as well */
+.wg-ring{ border: 2.5px solid var(--wv-sel); border-radius: 10px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--wv-sel) 20%, transparent); }
+.wg-ring.round{ border-radius: 999px; } .wg-ring.dash{ border-style: dashed; border-width: 2px; box-shadow: none; border-radius: 12px; }
+:root[data-theme="dark"] .wg-ring{ border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* a tip and its line */
+.wg-tip{ pointer-events: auto; width: max-content; padding: 10px 40px 10px 13px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--wv-shadow); }
+.wg-tip b{ font-weight: 600; }
+.wg-tip p{ margin: 0; } .wg-tip p + p{ margin-top: 4px; }
+#wv-guide .wg-close{ position: absolute; right: 2px; top: 2px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--dim); }
+.wg-ln{ width: 100%; height: 100%; overflow: visible; } .wg-ln path{ fill: none; stroke: var(--fg); stroke-width: 1.4; } .wg-ln path.u{ stroke: var(--panel); stroke-width: 4; opacity: 0.75; } .wg-ln circle{ fill: var(--fg); stroke: var(--panel); stroke-width: 1.5; }
+
+/* the start card and the last card */
+.wg-card{ pointer-events: auto; width: 320px; padding: 20px 20px 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--wv-shadow-2); }
+.wg-card h2{ margin: 0 0 6px; font-size: 19px; line-height: 1.3; font-weight: 600; }
+.wg-card p{ margin: 0 0 6px; font-size: 14px; }
+.wg-bt{ display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
+#wv-guide .wg-bt .wv-btn{ justify-content: center; min-height: 38px; font-size: 13.5px; border: 1px solid var(--border); background: var(--panel-2); border-radius: 7px; }
+#wv-guide .wg-bt .wv-btn.primary{ background: var(--wv-sel); border-color: var(--wv-sel); color: #fff; font-weight: 600; }
+#wv-guide .wg-bt .wv-btn:hover{ border-color: var(--fg); } #wv-guide .wg-bt .wv-btn.primary:hover{ filter: brightness(1.08); border-color: var(--wv-sel); }
+
+/* tablets and phones: a finger's height */
+#wv[data-form^="tablet"] .wg-line, #wv[data-form^="phone"] .wg-line{ min-height: 46px; border-radius: 23px; }
+#wv[data-form^="tablet"] #wv-guide .wg-b, #wv[data-form^="phone"] #wv-guide .wg-b{ width: 40px; height: 44px; }
+#wv[data-form^="tablet"] #wv-guide .wg-x, #wv[data-form^="phone"] #wv-guide .wg-x{ height: 44px; }
+#wv[data-form^="tablet"] #wv-guide .wg-skip, #wv[data-form^="phone"] #wv-guide .wg-skip{ height: 36px; border-radius: 18px; }
+#wv[data-form^="tablet"] #wv-guide .wg-skip::after, #wv[data-form^="phone"] #wv-guide .wg-skip::after{ content: ''; position: absolute; inset: -5px 0; }   /* 44 px for the finger */
+#wv[data-form^="tablet"] #wv-guide .wg-b{ width: 44px; }
+#wv[data-form^="tablet"] #wv-guide .wg-close, #wv[data-form^="phone"] #wv-guide .wg-close{ width: 44px; height: 44px; right: 0; top: 0; }
+#wv[data-form^="tablet"] .wg-tip, #wv[data-form^="phone"] .wg-tip{ padding-right: 46px; }
+#wv[data-form^="tablet"] #wv-guide .wg-bt .wv-btn, #wv[data-form^="phone"] #wv-guide .wg-bt .wv-btn{ min-height: 44px; }
+#wv[data-form^="phone"] .wg-line{ font-size: 13.5px; padding: 0 2px; }
+#wv[data-form="phone-p"] .wg-line{ width: calc(100% - 12px); }
+#wv[data-form="phone-p"] .wg-tx{ flex: 1 1 auto; padding: 5px 8px 5px 10px; }
+#wv[data-form^="phone"] .wg-line .lg{ display: none; } #wv[data-form^="phone"] .wg-line .sm{ display: inline-grid; }
+#wv[data-form^="phone"] #wv-guide .wg-x{ width: 40px; padding: 0; display: grid; place-items: center; }
+#wv[data-form="phone-l"] .wg-card{ padding: 12px 14px; } #wv[data-form="phone-l"] .wg-card h2{ font-size: 16px; } #wv[data-form="phone-l"] .wg-card p{ font-size: 13px; }
+#wv[data-form="phone-l"] .wg-bt{ margin-top: 8px; gap: 5px; }
+
+/* a large iPad held sideways has the layout of a laptop, and a finger */
+@media (pointer: coarse){
+  #wv[data-form="laptop"] .wg-line{ min-height: 46px; border-radius: 23px; }
+  #wv[data-form="laptop"] #wv-guide .wg-b{ width: 44px; height: 44px; } #wv[data-form="laptop"] #wv-guide .wg-x{ height: 44px; }
+  #wv[data-form="laptop"] #wv-guide .wg-skip{ height: 36px; border-radius: 18px; } #wv[data-form="laptop"] #wv-guide .wg-skip::after{ content: ''; position: absolute; inset: -5px 0; }
+  #wv[data-form="laptop"] #wv-guide .wg-close{ width: 44px; height: 44px; right: 0; top: 0; } #wv[data-form="laptop"] .wg-tip{ padding-right: 46px; }
+  #wv[data-form="laptop"] #wv-guide .wg-bt .wv-btn{ min-height: 44px; }
+}

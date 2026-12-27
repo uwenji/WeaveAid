@@ -138,7 +138,7 @@ function setLattice(data, name) {
   $('i-lattice').dataset.stage = w.parityConflicts && S.pattern !== 'mad' ? 'warn' : 'ok';   // (the mad weave has its own over / under: the parity of the plain weave says nothing about it)
   $('sum-file').textContent = name;
   showScale();
-  $('st-model').textContent = `${name} · ${S.pattern !== 'hex' ? PATTERNS[S.pattern].name.toLowerCase() + ' · ' : ''}${w.nV} cells · ${w.nE} crossings · ${w.strands.length} strands`;
+  $('st-model').textContent = `${name} · ${S.pattern !== 'hex' ? PATTERNS[S.pattern].name.toLowerCase() + ' · ' : ''}${w.nV} sites · ${w.nE} knots · ${w.strands.length} strands`;
   replan(0);
   status('');
 }
@@ -426,7 +426,7 @@ function showStrip() {
   for (let m = 0; m < n; m++) if (ks[m] <= t) { if (lo < 0) lo = m; hi = m; }
   const total = pc.length, a = lo < 0 ? total : pc.arcOf(lo), b = lo < 0 ? 0 : total - pc.arcOf(hi);
   el.textContent = `${pc.label} · remainder ${fmt0(cm(a + b))} cm · total ${fmt0(cm(total))} cm`;
-  el.title = lo < 0 ? 'not woven yet at this step' : `woven through ${hi - lo + 1} of its ${n} crossings · loose: ${fmt0(cm(a))} cm at its start, ${fmt0(cm(b))} cm at its end`;
+  el.title = lo < 0 ? 'not woven yet at this step' : `woven through ${hi - lo + 1} of its ${n} knots · loose: ${fmt0(cm(a))} cm at its start, ${fmt0(cm(b))} cm at its end`;
 }
 function selectPiece(id) { S.selSet = []; S.selPiece = S.selPiece === id ? -1 : id; view.selectPiece(S.selPiece); markLengthSel(); revealBar(); showStrip(); }
 /** the selected strip's bar scrolled into its box (the box only, not the page) */
@@ -511,12 +511,12 @@ function drawLengths(w, plan) {
   drawChart('len-strands', strands, Math.max(nS ? strands[0].L : 1, Lmax || 0), { limit: Lmax, noun: 'strand' });
   // strips after the cut; orange = too short to be joined at both ends (< 2k + 1 crossings)
   const pcs = plan.pieceList.map(pc => ({ ids: [pc.id], label: pc.label, L: cm(pc.length), n: pc.knots.length, short: pc.knots.length < 2 * k + 1 })).filter(p => Number.isFinite(p.L));
-  pcs.forEach(p => { p.tip = `${p.label}: ${fmt0(p.L)} cm · ${p.n} crossings${p.short ? ' · too short to join at both ends' : ''}`; });
+  pcs.forEach(p => { p.tip = `${p.label}: ${fmt0(p.L)} cm · ${p.n} knots${p.short ? ' · too short to join at both ends' : ''}`; });
   const sorted = pcs.slice().sort((a, b) => b.L - a.L), nP = sorted.length, hiP = Math.max(Lmax || 0, nP ? sorted[0].L : 1e-9);
   const stepLen = plan.pieceList.reduce((a, pc) => a + pc.length, 0) / Math.max(1, plan.pieceList.reduce((a, pc) => a + Math.max(1, pc.knots.length - 1), 0)), Lmin = cm(stepLen) * (2 * k + 1);
   drawChart('len-pieces', sorted, hiP, { limit: Lmax, min: Lmin < hiP ? Lmin : 0, noun: 'strip' });
   const Ls = pcs.map(p => p.L), nShort = pcs.filter(p => p.short).length, mean = Ls.reduce((a, b) => a + b, 0) / Math.max(1, Ls.length), med = nS ? strands[nS >> 1].L : 0;
-  $('ro-len').textContent = `${nS} strands: ${fmt0(nS ? strands[nS - 1].L : 0)} – ${fmt0(nS ? strands[0].L : 0)} cm (median ${fmt0(med)} cm)${Lmax ? ` · ${strands.filter(q => q.L > Lmax).length} longer than the limit` : ''}\n${pcs.length} strips: mean ${fmt0(mean)} cm, shortest ${fmt0(Math.min(...Ls))} cm · ${nShort} with fewer than ${2 * k + 1} crossings`
+  $('ro-len').textContent = `${nS} strands: ${fmt0(nS ? strands[nS - 1].L : 0)} – ${fmt0(nS ? strands[0].L : 0)} cm (median ${fmt0(med)} cm)${Lmax ? ` · ${strands.filter(q => q.L > Lmax).length} longer than the limit` : ''}\n${pcs.length} strips: mean ${fmt0(mean)} cm, shortest ${fmt0(Math.min(...Ls))} cm · ${nShort} with fewer than ${2 * k + 1} knots`
     + (plan.guests ? `\nof them ${plan.guests.pieces} ${plan.guests.kind === 'centre' ? 'centre strips' : 'beside the lattice\'s own strands'} · ${plan.guests.joints} joint${plan.guests.joints === 1 ? '' : 's'}` : '');
   $('sum-len').textContent = `${pcs.length} strips · ${nShort} short`;
   markLengthSel();

@@ -1,0 +1,13 @@
+{
+  // The link of WeaveAid on Cloudflare: npx wrangler deploy (in mcp/online).
+  // For a link of your own: take "routes" out, or put your own address there (mcp/readme.html)
+  "name": "weaveaid",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["enable_request_signal"],
+  "workers_dev": true,
+  "routes": [{ "pattern": "weaveaid.jiyouwen.com", "custom_domain": true }],
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

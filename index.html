@@ -9,6 +9,7 @@
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="icon" href="icons/lattice.svg">
 <link rel="stylesheet" href="shell/ui.css">
+<link rel="stylesheet" href="shell/guide.css">
 <!-- one copy of three.js for the three workspaces -->
 <script type="importmap">
 { "imports": { "three": "./shared/vendor/three.module.min.js",
@@ -49,5 +50,6 @@
 </div>
 <noscript>Weave needs JavaScript.</noscript>
 <script type="module" src="shell/shell.js"></script>
+<script type="module" src="agent/connect.js"></script>  <!-- Connect to Claude: nothing happens until it is pressed (agent/connect.js, connect.html) -->
 </body>
 </html>

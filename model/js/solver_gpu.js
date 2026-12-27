@@ -218,7 +218,12 @@ export class GpuSolver {
     this.inflight = (this.inflight || 0) + 1;
     try { return await this._step(nsteps); } finally { this.inflight--; if (this.disposed && !this.inflight) this._destroy(); }
   }
+  get read() { return this.from ?? this.steps; }
   async _step(nsteps) {
+    const from = this.from = this.steps, shots = this.snapshots;
+    try { return await this._batch(nsteps, shots); } catch (e) { if (this.snapshots === shots) this.steps = from; throw e; } finally { this.from = null; }
+  }
+  async _batch(nsteps, shots) {
     const enc = this.dev.createCommandEncoder();
     const snaps = []; let done = 0, k = 0;
     while (done < nsteps) {
@@ -234,12 +239,14 @@ export class GpuSolver {
       }
     }
     this.dev.queue.submit([enc.finish()]);
+    const got = []; let u = this.uHost;
     for (const { st, isSnap } of snaps) {
       await st.mapAsync(GPUMapMode.READ);
       const arr = new Float32Array(st.getMappedRange().slice(0)); st.unmap();
-      if (isSnap) this.snapshots.push(arr);
-      this.uHost = arr;
+      if (isSnap) got.push(arr);
+      u = arr;
     }
+    if (this.snapshots === shots) { shots.push(...got); this.uHost = u; }      // (else: a new seed came in meanwhile)
     return this.uHost;
   }
 

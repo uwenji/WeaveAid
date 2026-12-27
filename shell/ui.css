@@ -228,6 +228,8 @@ html, body{ height: 100%; margin: 0; overflow: hidden; background: var(--canvas)
 .wv-banner .t{ flex: 1 1 200px; min-width: 0; }
 .wv-banner .t b{ font-weight: 600; }
 .wv-banner .b{ display: flex; gap: 6px; flex: 0 1 auto; flex-wrap: wrap; }
+:host([data-form^="phone"]) .wv-banner .wv-btn, :host([data-form^="tablet"]) .wv-banner .wv-btn{ min-height: 44px; }
+@media (pointer: coarse){ .wv-banner .wv-btn{ min-height: 44px; } }
 
 /* ------------------------------------------------------------------ the File menu's chip, the Examples window */
 .wv-chip .wv-caret{ transform: rotate(180deg); color: var(--dim); margin-left: -1px; }

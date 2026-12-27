@@ -80,6 +80,12 @@ function make(name) {
       arm();
     },
     noop() {},
+    /** what was read from a file, without the sign that would make its names HTML (quotes: without " as well, for attributes) */
+    plain: function plain(x, quotes = false) {
+      if (typeof x === 'string') { const t = x.replace(/</g, '‹'); return quotes ? t.replace(/"/g, '″') : t; }
+      if (Array.isArray(x)) return x.map((v) => plain(v, quotes));
+      return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [plain(k, quotes), plain(v, quotes)])) : x;
+    },
   };
   function listen(target, type, fn, opts) {
     if (type === 'hashchange') { ws.hashListeners.push(fn); return; }

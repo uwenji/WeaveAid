@@ -1,0 +1,13 @@
+{
+  // The trial: app and link on one address (trial.mjs makes the folder)
+  "name": "weaveaid-trial",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["enable_request_signal"],
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": { "APP": "here" },
+  "assets": { "directory": "trial", "run_worker_first": ["/mcp", "/page/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

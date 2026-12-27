@@ -63,6 +63,7 @@ export function initProtocol(ctx) {
   function lockNow(on) {
     const m = A.model; if (!contact()) return;
     if (on) m.lockContacts(); else m.unlockContacts();
+    m.converged = false;
     A.goalSig = ctx.goalSignature(); A.paramSig = ctx.paramSignature();
     if (A.gpu) A.gpu.updateParams(0);
     ctx.readLockBox();

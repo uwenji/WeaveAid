@@ -21,6 +21,9 @@ import { attach as attachSelect, initSelect, NAV, navMode, gestures } from './se
 import { store } from '../shared/store.js';
 import { discStore } from '../shared/disc-store.js';
 import { landing } from '../shared/landing.js';
+import { keepPictures } from '../shared/gpu.js';
+import { createGuide } from './guide.js';
+import { snowman } from '../workspaces/tutorial.js';
 import model from '../workspaces/model.js';
 import assemble from '../workspaces/assemble.js';
 import simulate from '../workspaces/simulate.js';
@@ -30,9 +33,10 @@ const $ = (id) => document.getElementById(id);
 const el = { wv: $('wv'), top: $('wv-top'), ws: $('wv-ws'), lat: $('wv-lat'), slot: $('wv-slot'), rail: $('wv-rail'), stage: $('wv-stage'), pop: $('wv-pop'), load: $('wv-load'), loadText: $('wv-load-text'), file: $('wv-file') };
 const M = {};                                                        // the mounted workspaces, by name
 const state = { ws: null, form: 'laptop', theme: 'light', group: {} };
+const mem = {};                                                      // what the browser does not keep (private mode, full) holds for this visit
 const prefs = {
-  get(k, d = null) { try { const v = localStorage.getItem('weave:shell:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('weave:shell:' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  get(k, d = null) { if (k in mem) return mem[k]; try { const v = localStorage.getItem('weave:shell:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('weave:shell:' + k, JSON.stringify(v)); delete mem[k]; } catch (e) { mem[k] = v; } },
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const safe = (fn, d = null) => { try { return fn(); } catch (e) { return d; } };
@@ -58,13 +62,19 @@ function measureSlot() {
   for (const m of Object.values(M)) m.host.dataset.status = status;
 }
 
+/** the apps repaint their views, labels and charts: after a change of the theme, and when the browser gave lost canvases back (shared/gpu.js) */
+function repaint() {
+  for (const fn of [...G.darkListeners]) safe(() => fn({ matches: G.dark, media: '(prefers-color-scheme: dark)' }));
+  for (const m of Object.values(M)) { const v = m.WS.app?.view; if (v) v.needsRender = true; }
+}
+
 // ------------------------------------------------------------------ theme: one switch for the three workspaces
 function setTheme(t, keep = false) {
   state.theme = t === 'dark' ? 'dark' : 'light'; G.dark = state.theme === 'dark';
   document.documentElement.dataset.theme = state.theme; $('wv-theme')?.setAttribute('aria-checked', String(G.dark));
   for (const m of Object.values(M)) m.host.dataset.theme = state.theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', G.dark ? '#26282c' : '#fbfbfa');
-  for (const fn of [...G.darkListeners]) safe(() => fn({ matches: G.dark, media: '(prefers-color-scheme: dark)' }));   // the apps repaint their views and charts
+  repaint();
   if (keep) prefs.set('theme', state.theme);
 }
 
@@ -88,6 +98,7 @@ function openMenu(anchor, items, { width } = {}) {
   menuOff = () => { scrim.remove(); menu.remove(); }; menuOff.anchor = anchor;
   return menu;
 }
+let guide = null;                                                    // the tutorial, the tips (guide.js); made at the start
 let toastT = 0;
 function toast(text, ms = 4200) {
   let t = $('wv-toast'); if (!t) { t = document.createElement('div'); t.id = 'wv-toast'; el.pop.append(t); }
@@ -118,6 +129,8 @@ function moreMenu(anchor) {
     ...(m ? Object.entries(m.panels.defs).filter(([, p]) => p.rail !== false).map(([pid, p]) => ({ icon: p.icon, label: p.title + ' panel', cur: m.panels.visible(pid), run: () => (m.panels.visible(pid) ? m.panels.close(pid) : m.panels.open(pid)) })) : []),
     { icon: 'setup', label: 'Reset the panels', sub: 'of this workspace, to where they started', off: !m, run: () => { m.panels.reset(); syncRail(); } },
     { icon: 'pick-knots', label: 'Mouse and touch', sub: 'how to select, turn, pan and zoom', run: () => openNav() },
+    { icon: 'starts', label: 'Tutorial', sub: 'weave a snowman, in 12 tasks', off: guide.state.on, run: () => guide.open() },
+    ...window.weave.more.map((f) => f()),                            // agent/connect.js: Connect to Claude
     '-',
     ...docs.map(d => ({ icon: 'info', label: d.label, sub: d.sub, run: () => window.open(d.href, '_blank', 'noopener') })),
     ...(docs.length ? ['-'] : []),
@@ -270,6 +283,8 @@ async function mount(id) {
   m.banner = document.createElement('div'); m.banner.className = 'wv-banner'; m.banner.hidden = true; m.viewport.append(m.banner);
   // the app's message in the top bar: shown when it changes, then it fades (it comes back under the pointer)
   const msg = m.$('st-msg'); if (msg) new MutationObserver(() => { msg.classList.remove('wv-fade'); void msg.offsetWidth; msg.classList.add('wv-fade'); }).observe(msg, { childList: true, characterData: true, subtree: true });
+  const work = (e) => { if (e.isTrusted && (e.type === 'change' || e.target.closest?.('.wv-act, .wv-panel')) && !e.target.closest?.('.wv-banner')) m.worked = true; };
+  root.addEventListener('change', work, true); root.addEventListener('click', work, true);
   root.addEventListener('click', (e) => {
     const vbb = e.target.closest?.('.wv-vb > button'); if (vbb) { m.panels.toggle(vbb.dataset.p); return; }
     const t = e.target.closest?.('.wv-tool'); if (t && t.parentElement.tools) return runTool(m, t.parentElement.tools[+t.dataset.t], t);
@@ -280,6 +295,7 @@ async function mount(id) {
   M[id] = m; m.setGroup = (gid) => { setGroup(m, gid); syncRail(); };
   setGroup(m, prefs.get('group:' + id) || def.groups[0].id);
   m.panels.layout();
+  keepPictures(root, repaint);
   WS.active = state.ws === id;
   await import(WS.url('js/app.js'));                                                                  // the app starts: it finds its page in the shadow root
   m.ready = true;
@@ -311,10 +327,33 @@ async function switchTo(id) {
 /** leaving a workspace: Model hands its lattice on */
 function leave(m) {
   if (m.id !== 'model' || !m.ready) return;
-  const cur = safe(() => m.def.lattice.current(m)); if (!cur) return;
-  if (cur.key !== m.latKey) { m.latKey = cur.key; m.dirty = true; }
-  if (m.dirty && modelMayPublish(m)) publish(m, 'grown');
+  const cur = safe(() => m.def.lattice.current(m)); if (cur && cur.key !== m.latKey) { m.latKey = cur.key; m.dirty = true; }
+  m.pending = null; m.asked = false;
+  if (!modelMayPublish(m)) return;
+  const g = safe(() => m.def.lattice.growing?.(m)); if (g) { m.pending = g; return; }                 // half grown: handed on when it is complete (Ji, 26 Dec: seen on iPad and iPhone)
+  if (!cur) return;
+  if (m.dirty) publish(m, 'grown'); m.watch = !safe(() => m.def.lattice.over(m), true);
 }
+/** Model was left while its lattice was still growing. It grows on behind; until it is complete the workspace in front keeps
+ *  what it shows, with a notice that says so. Then it takes it; if something was done with the lattice it shows, it asks
+ *  first, as with every change. Keep this lattice: Model's comes when Model is opened and left again */
+function follow(m) {
+  const md = M.model; if (!md || m === md) return false;
+  if (!md.pending) {                                                 // it was complete when Model was left, but a site came after all: offered as a change
+    if (md.watch && safe(() => md.def.lattice.over(md), true)) { md.watch = false; const c = safe(() => md.def.lattice.current(md)); if (c && store.lattice?.source === 'model' && c.sites !== store.lattice.sites) publish(md, 'grown'); }
+    return false;
+  }
+  if (!modelMayPublish(md)) { md.pending = null; renderLattice(); return false; }                     // another lattice was opened meanwhile
+  const g = safe(() => md.def.lattice.growing(md));
+  if (g) { if (g.sites !== md.pending.sites) { md.pending = g; renderBanner(m); } return false; }
+  return handOn(m, md.asked);
+}
+function handOn(m, asked = false) {
+  const md = M.model, was = store.lattice?.version; md.pending = null; md.asked = false; md.dirty = true; publish(md, 'grown'); md.watch = !safe(() => md.def.lattice.over(md), true);
+  if (store.lattice?.version !== was && (asked || !worked(m))) take(m); else renderLattice(); return true;
+}
+/** something was done with the lattice that workspace m shows: a setting, a step of the assembly, a run */
+const worked = (m) => !!m.worked || !!safe(() => m.def.lattice.begun(m));
 const modelMayPublish = (m) => !store.lattice || store.lattice.source === 'model' || store.lattice.sourceKind === 'example' || m.share;
 
 // ------------------------------------------------------------------ the address: weave/#<workspace>:<its own hash>
@@ -341,7 +380,7 @@ async function take(m, opts = null) {
   m.ask = null;
   if (!opts && ad.check) { const q = safe(() => ad.check(m, lat)); if (q) { m.ask = { version: lat.version, ...q }; renderLattice(); return; } }   // it does not fit as it is: the banner asks
   m.busy = true;
-  try { const note = await ad.load(m, lat, opts || {}); m.latKey = safe(() => ad.current(m))?.key; store.mark(m.id); if (typeof note === 'string' && note) toast(note, 9000); }
+  try { const note = await ad.load(m, lat, opts || {}); m.worked = false; m.latKey = safe(() => ad.current(m))?.key; store.mark(m.id); if (typeof note === 'string' && note) toast(note, 9000); }
   catch (e) { console.error(e); toast(`${m.def.name} could not open the lattice ${lat.name}: ${e.message}`, 7000); m.seen = lat.version; }
   m.busy = false; renderLattice();
 }
@@ -353,6 +392,7 @@ function tick() {
   const m = M[state.ws]; if (!m || !m.ready || m.busy || !m.WS.app) return;
   syncTools(m); syncPill(m); vbTop(m); m.panels.barCheck();
   const ad = m.def.lattice, cur = safe(() => ad.current(m)); if (!cur) return;
+  if (m.latKey !== undefined && follow(m)) return;                   // (first its own first lattice: its app may still be opening it)
   const first = m.latKey === undefined, changed = cur.key !== m.latKey, was = m.cur; m.cur = cur;
   if (first) {                                                       // the first lattice this workspace shows: the app's own example
     m.latKey = cur.key;
@@ -392,7 +432,9 @@ function renderLattice() {
 }
 function renderBanner(m) {
   const lat = store.lattice, b = m.banner; let h = '';
-  if (lat && m.seen !== lat.version && m.ready) {
+  const md = M.model, g = md && md !== m && m.ready && m.latKey !== undefined ? md.pending : null;
+  if (g) h = `<span class="t"><b>${esc(g.name)}</b> is still growing in Model${g.sites > 1 ? `: ${fmt(g.sites)} sites so far` : ''}. ${worked(m) ? 'You are asked when it is complete.' : 'It comes here when it is complete.'}</span><span class="b">${g.sites > 3 ? '<button type="button" class="wv-btn" data-ba="now">Take it as it is</button>' : ''}<button type="button" class="wv-btn" data-ba="own">Keep this lattice</button></span>`;
+  else if (lat && m.seen !== lat.version && m.ready) {
     const what = `<b>${esc(lat.name)}</b>, ${fmt(lat.sites)} sites`;
     if (m.ask && m.ask.version === lat.version) h = `<span class="t">The lattice ${what} ${esc(m.ask.text)}</span><span class="b"><button type="button" class="wv-btn primary" data-ba="fit">${esc(m.ask.fit)}</button><button type="button" class="wv-btn" data-ba="asis" title="it may take long, or stall the page">Open as it is</button><button type="button" class="wv-btn" data-ba="keep">Not now</button></span>`;
     else if (m.id === 'model') { if (lat.source !== 'model' && !modelMayPublish(m)) h = `<span class="t">The shared lattice is ${what}, opened ${lat.source ? 'in ' + WSNAME(lat.source) : 'from a file'}. Model cannot edit an opened lattice yet: what you grow here stays in Model until you share it.</span><span class="b"><button type="button" class="wv-btn primary" data-ba="share">Share Model's lattice</button><button type="button" class="wv-btn" data-ba="keep">Not now</button></span>`; }
@@ -402,6 +444,8 @@ function renderBanner(m) {
 }
 function bannerAct(m, act) {
   if (act === 'update') take(m);
+  else if (act === 'now') { const md = M.model; md.def.lattice.stop(md); md.asked = true; follow(m); }          // (once the batch that runs has ended: then it is the lattice Model shows)
+  else if (act === 'own') { M.model.pending = null; M.model.watch = false; M.model.dirty = true; renderBanner(m); }
   else if (act === 'fit') take(m, { fit: true });
   else if (act === 'asis') take(m, { fit: false });
   else if (act === 'keep') { m.seen = store.lattice ? store.lattice.version : 0; renderLattice(); }
@@ -492,7 +536,7 @@ function openNav() {
   el.pop.append(scrim, dlg); show();
   menuOff = () => { scrim.remove(); dlg.remove(); }; menuOff.anchor = dlg;
 }
-const until = (test, ms = 30000) => new Promise((done) => { const t0 = performance.now(), go = () => (safe(test) || performance.now() - t0 > ms ? done() : setTimeout(go, 150)); go(); });
+const until = (test, ms = 30000) => new Promise((done) => { const t0 = performance.now(), go = () => { const yes = !!safe(test); if (yes || performance.now() - t0 > ms) done(yes); else setTimeout(go, 150); }; go(); });
 /** a workspace just opened shows its own start, then takes the shared lattice: an example picked for it waits for that */
 const settled = (m) => until(() => m.latKey !== undefined && !m.busy).then(() => new Promise(r => setTimeout(r, 300))).then(() => until(() => !m.busy));
 /** an example was picked: it opens in the workspace it belongs to */
@@ -532,6 +576,11 @@ function boot() {
   renderLattice();
   switchTo(h ? h.ws : 'model');
   setInterval(tick, 250);
-  window.weave = { M, state, store, switchTo, DEFS };                // for the console
+  // the guide (guide.js, workspaces/tutorial.js): the start card on the first visit, when the page opens on the landing preset;
+  // an address that names a file of a workspace, or another workspace, is a visit with an aim; inside a conversation of Claude (mcp/online/view.mjs) Claude leads
+  guide = createGuide({ M, DEFS, state, prefs, store, switchTo, take, esc, toast, safe, until, navMode, name: WSNAME, coarse: () => matchMedia('(pointer: coarse)').matches }, snowman);
+  if (!location.search && !window.weaveLink) landing().then((L) => { if (!h || (h.ws === 'model' && (!h.sub || h.sub === L?.model?.surface))) until(() => M.model?.ready, 20000).then(() => { if (state.ws === 'model') guide.first(); }); });
+  Object.assign(window.weave, { M, state, store, switchTo, DEFS, tick, take, publish, toast, openMenu, closeMenu, guide });   // for the console, and for agent/ (Connect to Claude)
 }
+window.weave = { more: [] };
 boot();

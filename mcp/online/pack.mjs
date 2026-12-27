@@ -1,0 +1,12 @@
+// A folder that puts the link online from a Mac with a double click:
+//   node pack.mjs <folder>                              the public link (wrangler.jsonc)
+//   node trial.mjs && node pack.mjs <folder> trial      the trial: app and link on one address (wrangler.trial.jsonc)
+// It needs wrangler (npx) to pack the link into one file.
+import { execFileSync } from 'node:child_process'; import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import { dirname, join, resolve } from 'node:path'; import { fileURLToPath } from 'node:url'; import { tmpdir } from 'node:os';
+const here = dirname(fileURLToPath(import.meta.url)), to = resolve(process.argv[2]), trial = process.argv[3] === 'trial', conf = join(here, trial ? 'wrangler.trial.jsonc' : 'wrangler.jsonc'), tmp = mkdtempSync(join(tmpdir(), 'pack-'));
+execFileSync(process.env.WRANGLER || 'npx', [...(process.env.WRANGLER ? [] : ['--yes', 'wrangler@4.177.0']), 'deploy', '--dry-run', '--outdir', tmp, '-c', conf], { stdio: 'pipe', env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });
+const page = readdirSync(tmp).find((f) => f.endsWith('index.html')); let js = readFileSync(join(tmp, 'worker.js'), 'utf8'); const n = js.length;
+js = js.replace(/^import (\w+) from "\.\/[^"]*index\.html";$/m, (_, v) => `var ${v} = ${JSON.stringify(readFileSync(join(tmp, page), 'utf8'))};`).replace(/^\/\/# sourceMappingURL.*$/m, ''); if (js.length <= n) throw new Error('the page is not in the link');
+rmSync(to, { recursive: true, force: true }); mkdirSync(to, { recursive: true }); writeFileSync(join(to, 'worker.js'), js); if (trial) cpSync(join(here, 'trial'), join(to, 'app'), { recursive: true });
+const c = readFileSync(conf, 'utf8').replace('"main": "worker.mjs",', '"main": "worker.js",\n  "no_bundle": true,').replace('"directory": "trial"', '"directory": "app"'), name = /"name": "([^"]+)"/.exec(c)[1], own = /"pattern": "([^"]+)"/.exec(c)?.[1] || ''; writeFileSync(join(to, 'wrangler.jsonc'), c);
+const file = join(to, trial ? 'Put WeaveAid online.command' : 'Put the public link online.command'); writeFileSync(file, readFileSync(join(here, 'put-online.command'), 'utf8').replace('__WHAT__', trial ? 'the trial of WeaveAid' : 'the public link of WeaveAid').replace('__NAME__', name).replace('__OWN__', own)); chmodSync(file, 0o755); rmSync(tmp, { recursive: true });
