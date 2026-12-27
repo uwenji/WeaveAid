@@ -18,10 +18,16 @@ import * as view from './view.mjs';
 
 const LIST = weaveaid, APP = LIST.app, V = 1, VERSION = '0.2.0';
 const HOLD = 30e3, CALL = 45e3, KEEP = 15 * 60e3, GONE = 60 * 60e3, BIG = 900 * 1024, SMALL = 4096, LONG = 100e3, QUEUE = 4, RATE = 90, TALK = 240, SOON = 20e3, DAY = 24 * 60 * 60e3;   // for one page: 90 commands and 240 messages a minute
+const LINES = 40, CALLS = 900;                                                                    // for one address: pages that connect, and requests of Claude (its servers share a few addresses), a minute
 const hex = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 /** as people write it: small letters, without the hyphen, O for 0, I and L for 1 */
 export const tidy = (code) => String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
 const parse = (s) => { try { const d = JSON.parse(s); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
+
+// Too much from one side is turned away here, before a room is woken: counted in memory for the running minute, and
+// nowhere kept. Not exact (Cloudflare runs several of these), but it stops one program that calls without end.
+let minute = 0; const counts = new Map();
+function many(key, most) { const m = Math.floor(Date.now() / 60e3); if (m !== minute || counts.size > 2e4) { minute = m; counts.clear(); } const n = (counts.get(key) || 0) + 1; counts.set(key, n); return n > most; }
 
 export class Room extends DurableObject {
   constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); this.wait = new Map(); this.back = new Set(); this.dropped = new Set(); this.n = Date.now() % 1e9; this.times = []; this.talk = []; }
@@ -112,6 +118,7 @@ const HOW = (app) => [`${APP.name} is not connected. Tell the person, in your ow
 const ASLEEP = `${APP.name} is not in front on this device, so it sleeps.`;
 async function run(env, c, { page, forget_waiting, ...args }, app, signal, stay) {
   const code = tidy(page); if (code.length !== 10 && code.length !== 30) return { content: [text(`This is not a code of ${APP.name}: it has ten letters and digits. ${HOW(app)}`)], isError: true };
+  if (many(`code ${code}`, RATE)) return { content: [text('Too many commands in one minute. Wait a moment.')], isError: true };
   if (c.input.wait_s) args.wait_s = Math.min(args.wait_s ?? 35, 35);                                        // the page answers before Claude's app loses patience
   const room = env.ROOMS.get(env.ROOMS.idFromName(await hex(`${APP.id} ${code}`))), key = crypto.randomUUID(); signal?.addEventListener('abort', () => stay(room.drop(key).catch(() => {})), { once: true });
   const back = forget_waiting ? await room.forget() : null, r = await room.call(c.name, args, !!c.read, key); if (r.stopped) return { content: [text('Stopped: this was not done.')], isError: true };
@@ -152,8 +159,9 @@ const handler = (env, link, stay) => createMcpHandler(() => {
 
 export default {
   async fetch(q, env, ctx) {
-    const u = new URL(q.url), plain = (status, t) => new Response(t + '\n', { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' } });
+    const u = new URL(q.url), plain = (status, t, more = {}) => new Response(t + '\n', { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff', ...more } }), who = q.headers.get('cf-connecting-ip') || '', wait = () => plain(429, 'Too many requests. Wait a minute.', { 'retry-after': '60' });
     if (u.pathname === '/mcp') {
+      if (many(`mcp ${who}`, CALLS)) return wait();
       if (q.method === 'POST') { const body = await q.text(); if (body.length > 64 * 1024 || /^\s*\[/.test(body)) return plain(400, 'One request at a time.'); q = new Request(q, { body, signal: q.signal }); }   // no lists of requests: one could hold a hundred commands
       return handler(env, u.origin, (p) => ctx.waitUntil(p)).fetch(q);
     }
@@ -161,8 +169,9 @@ export default {
     if (id) {
       if (q.headers.get('upgrade') !== 'websocket') return plain(426, 'A WeaveAid page connects here.');
       const from = q.headers.get('origin'); if (!from || !(APP.origins.includes(from) || (env.ORIGINS || '').split(' ').includes(from) || from === u.origin || INSIDE.test(from))) return plain(403, 'Not from this page.');
+      if (many(`page ${who}`, LINES)) return wait();
       return env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(q);
     }
-    return u.pathname === '/' ? plain(200, `The link between Claude and ${APP.name}. ${APP.name} itself: ${place(env, u.origin)}`) : plain(404, 'Nothing here.');
+    return u.pathname === '/' ? plain(302, `The link between Claude and ${APP.name}. How to use it: ${place(env, u.origin)}connect.html`, { location: `${place(env, u.origin)}connect.html` }) : plain(404, 'Nothing here.');
   },
 };

@@ -1,10 +1,10 @@
 # WeaveAid
 
 Model, assemble and simulate a tri-axial weave in the browser.
-link: https://uwenji.github.io/WeaveAid
 
-**Open the app:** _link to be added_
-<!-- Put the GitHub Pages address here, for example https://<user>.github.io/WeaveAid/ -->
+**Open the app:** <https://uwenji.github.io/WeaveAid/>
+
+**Work in it with your Claude:** <https://uwenji.github.io/WeaveAid/connect.html>
 
 WeaveAid joins three tools into one app with three workspaces. A lattice made in **Model** opens directly in **Assemble** and **Simulate**, and each workspace can also open a lattice file on its own. Everything runs in the browser as static files: nothing to install, nothing to build. It is laid out for a laptop, an iPad and an iPhone.
 
@@ -63,6 +63,15 @@ A click selects and a drag draws a selection window. The view turns with the rig
 
 Current Chrome, Edge or Safari. The fast solvers need WebGPU. Without it the app uses the CPU solvers and gives the same results more slowly.
 
+## With Claude
+
+Say what you want in Claude, and Claude does it in the WeaveAid page you have open: grow a lattice, plan the weaving, walk through the steps, calculate how the weave bends. You see every step.
+
+- **From the web page**, on a Mac, Windows, an iPad or an iPhone: add `https://weaveaid.jiyouwen.com/mcp` to your Claude as a custom connector. Then open the app and choose ⋯ › Connect to Claude.
+- **From your own copy**, on a computer: run the app as below, and install `mcp/dist/weaveaid.mcpb` in the Claude desktop app.
+
+Step by step, with what passes through the link: [WeaveAid with your Claude](https://uwenji.github.io/WeaveAid/connect.html).
+
 ## Run it on your own computer
 
 ```
@@ -78,8 +87,10 @@ Then open the address it prints. The folder is plain static files, so any static
 | `index.html`, `shell/`, `shared/`, `workspaces/` | The frame of the app: top bar, tool rail, floating panels and the shared lattice |
 | `model/`, `assemble/`, `simulate/` | The three workspaces |
 | `examples/` | Example surfaces, lattices and scenes |
+| `agent/`, `mcp/` | Working with Claude: the commands, the server for your own computer and the link on the internet |
 | `icons/` | The icons, one SVG each |
 | `tools/` | Scripts that bring the three apps in and cut the icon sheet |
+| `connect.html` | How to connect your Claude |
 | `readme.html` | Technical notes on how the app is put together |
 
 ## About

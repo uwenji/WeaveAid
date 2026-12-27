@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>WeaveAid with Claude</title>
+<title>WeaveAid with Claude: how it is made</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="icon" href="../icons/lattice.svg">
@@ -37,35 +37,21 @@ td:first-child, td code{ white-space:nowrap; }
 </head>
 <body>
 <main>
-  <h1>WeaveAid with Claude</h1>
-  <p class="lead">Say what you want in Claude. Claude does it in the WeaveAid page you have open, and you see every step.</p>
+  <h1>WeaveAid with Claude: how it is made</h1>
+  <p class="lead">For builders. To use it, read <a href="../connect.html">WeaveAid with your Claude</a>.</p>
 
   <figure>
-    <svg viewBox="0 0 760 150" width="760" role="img" aria-label="You talk to Claude. Claude talks to the WeaveAid server on your computer. The server talks to the WeaveAid page you have open.">
+    <svg viewBox="0 0 760 236" width="760" role="img" aria-label="Claude reaches the open WeaveAid page in two ways: through the server on the same computer, or through the link on the internet. Both offer the same list of commands, and the page carries them out.">
       <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="var(--fg)"/></marker></defs>
-      <rect class="b" x="196" y="14" width="548" height="122" rx="12"/><text class="s d" x="212" y="126">your Mac</text>
-      <circle cx="60" cy="52" r="15" fill="none" stroke="var(--fg)" stroke-width="1.6"/><path d="M34 100a26 26 0 0 1 52 0" fill="none" stroke="var(--fg)" stroke-width="1.6"/>
-      <rect class="p" x="216" y="42" width="130" height="58" rx="8"/><text class="t" x="281" y="67" text-anchor="middle">Claude</text><text class="s d" x="281" y="85" text-anchor="middle">the desktop app</text>
-      <rect class="p" x="406" y="42" width="130" height="58" rx="8"/><text class="t" x="471" y="67" text-anchor="middle">server</text><text class="s d" x="471" y="85" text-anchor="middle">starts with Claude</text>
-      <rect class="p" x="596" y="42" width="130" height="58" rx="8"/><text class="t" x="661" y="67" text-anchor="middle">WeaveAid</text><text class="s d" x="661" y="85" text-anchor="middle">the page you see</text>
-      <g class="l"><path d="M96 71H208" marker-start="url(#a)" marker-end="url(#a)"/><path d="M352 71H400" marker-start="url(#a)" marker-end="url(#a)"/><path d="M542 71H590" marker-start="url(#a)" marker-end="url(#a)"/></g>
-      <text class="s d" x="152" y="62" text-anchor="middle">you talk</text>
+      <rect class="p" x="10" y="78" width="130" height="64" rx="8"/><text class="t" x="75" y="106" text-anchor="middle">Claude</text><text class="s d" x="75" y="124" text-anchor="middle">speaks MCP</text>
+      <rect class="p" x="262" y="20" width="236" height="64" rx="8"/><text class="t" x="380" y="47" text-anchor="middle">server on your computer</text><text class="s d" x="380" y="65" text-anchor="middle">mcp/server.mjs, mcp/hub.mjs</text>
+      <rect class="p" x="262" y="136" width="236" height="64" rx="8"/><text class="t" x="380" y="163" text-anchor="middle">link on the internet</text><text class="s d" x="380" y="181" text-anchor="middle">mcp/online/worker.mjs</text>
+      <rect class="p" x="620" y="78" width="130" height="64" rx="8"/><text class="t" x="685" y="106" text-anchor="middle">WeaveAid page</text><text class="s d" x="685" y="124" text-anchor="middle">agent/*.js</text>
+      <g class="l"><path d="M146 98 256 56" marker-start="url(#a)" marker-end="url(#a)"/><path d="M146 122 256 164" marker-start="url(#a)" marker-end="url(#a)"/><path d="M504 56 614 98" marker-start="url(#a)" marker-end="url(#a)"/><path d="M504 164 614 122" marker-start="url(#a)" marker-end="url(#a)"/></g>
+      <text class="s d" x="380" y="222" text-anchor="middle">all of them read one list: agent/commands.json</text>
     </svg>
   </figure>
-
-  <h2>Start</h2>
-  <ol class="steps">
-    <li><b>Install the server, once.</b> Open <a href="dist/weaveaid.mcpb"><code>mcp/dist/weaveaid.mcpb</code></a> with a double click. Claude asks you to install it and where exports go.<br><span class="dim">If nothing opens: Claude › Settings › Desktop app › Extensions, Manage › Advanced settings › Install Extension.</span></li>
-    <li><b>Open WeaveAid.</b> In the Terminal: <code>python3 serve.py</code> in the app's folder, then open the address it prints. If 8090 is taken: <code>python3 serve.py --port 8091</code>.</li>
-    <li><b>Ask Claude</b> in a new chat: <span class="say">Connect to WeaveAid.</span> It gives you a code of six digits.</li>
-    <li><b>Type the code.</b> In WeaveAid: <span class="menu">⋯</span> › <span class="menu">Connect to Claude</span>. A chip with a green dot appears at the top. Next time there is no code.</li>
-  </ol>
-
-  <h2>Try the snowman</h2>
-  <span class="say">Make a woven snowman, 60 cm high, from laths of 1 m. How many laths do I need, and which piece do I pick up first?</span>
-  <span class="say">Go to step 20 and tell me what my hand does.</span>
-  <span class="say">My laths are ash, 10 mm wide and 1.5 mm thick. If I press on its head with 10 N, how far does it go down?</span>
-  <span class="say">Save the plan and the tapes.</span>
+  <p>One list, <code>agent/commands.json</code>, says what the app can do. The page carries the commands out (<code>agent/</code>). The server and the link pass them on and know nothing about lattices. So the next program joins with a list of its own.</p>
 
   <h2>What Claude can do</h2>
   <table>
@@ -76,25 +62,36 @@ td:first-child, td code{ white-space:nowrap; }
     <tr><td>Simulate</td><td><code>set_lath</code> <code>supports_and_loads</code> <code>run</code> <code>read_results</code></td><td>material and section, supports and loads, calculate, read</td></tr>
   </table>
 
-  <h2>Good to know</h2>
-  <ul>
-    <li>Claude changes what can be taken back. It <b>asks you first</b> when something would be lost, for example a frozen lattice. A copy of what it replaces is kept until the page is closed.</li>
-    <li>You can work in the page at the same time. Claude looks again before it goes on.</li>
-    <li>Leave the page open. It may lie behind other windows.</li>
-    <li>Click the chip to see what was done, or to disconnect. To remove the server: the same place in Claude's Settings.</li>
-    <li>From the web address <code>uwenji.github.io</code> it works in Chrome and Firefox, which ask for permission. Safari only allows <code>localhost</code>.</li>
-    <li>It does not work on an iPad or iPhone by itself: the page has to be open on the computer Claude runs on.</li>
-  </ul>
 
-  <h2>For the one who builds it</h2>
-  <p>One list, <code>agent/commands.json</code>, says what an app can do. The page carries the commands out (<code>agent/</code>), the server passes them on (<code>mcp/</code>) and knows nothing about lattices. So the next program joins by a list of its own.</p>
+  <h2>The server on your computer</h2>
 <pre>cd mcp
 npm install
 npm run build                    # dist/server.mjs and dist/weaveaid.mcpb
-npm test                         # needs Playwright; with a screen it also tests WeaveAid behind another tab
+npm test                         # needs Playwright; with a screen it also tests WeaveAid behind another tab</pre>
+  <ul>
+    <li>It listens on this computer only (127.0.0.1, port 8791) and lets in WeaveAid's own addresses, with the code or the key that came from it.</li>
+    <li>It opens .obj, .stl, .ply, .off, .lshc and .json files that Claude names, and writes only into the exports folder.</li>
+    <li>A page on <code>localhost</code> uses this server. If port 8090 is taken: <code>python3 serve.py --port 8091</code>.</li>
+  </ul>
 
-claude mcp add weaveaid -- node "$PWD/dist/server.mjs"      # in Claude Code</pre>
-  <p class="dim">The server listens on this computer only (127.0.0.1, port 8791). It lets in WeaveAid's own addresses, with the code or the key that came from it. It opens .obj, .stl, .ply, .off, .lshc and .json files that Claude names, and writes only into the exports folder.</p>
+  <h2>The link on the internet</h2>
+  <p>A Cloudflare Worker with one small room (a Durable Object) for each open page. The page makes a code of ten characters, and its fingerprint names the room. Claude sends the code with every command, so nothing has to be remembered about a conversation. On an iPhone, <code>weaveaid_show</code> opens the page inside the chat (MCP Apps, <code>mcp/online/view.mjs</code>).</p>
+  <h3>A link of your own</h3>
+  <p>The public link serves <code>uwenji.github.io</code> only. For a copy of WeaveAid at another address, put a link into your own Cloudflare account. The free plan is enough.</p>
+  <ol>
+    <li>In <code>agent/commands.json</code>: add your address to <code>origins</code>, make it the last one in <code>open</code>, and put the address of your link into <code>relay</code> (<code>wss://…</code>).</li>
+    <li>In <code>mcp/online/wrangler.jsonc</code>: take <code>routes</code> out, or put your own domain there.</li>
+    <li>Put it online:</li>
+  </ol>
+<pre>cd mcp && npm install
+cd online && npx wrangler deploy</pre>
+  <h3>Limits</h3>
+  <table>
+    <tr><th>for</th><th>a minute</th><th>why</th></tr>
+    <tr><td>one page</td><td>90 commands, 240 messages</td><td>one conversation cannot hold up the others</td></tr>
+    <tr><td>one network address</td><td>40 new pages, 900 requests</td><td>stops a program that calls without end. Claude's own servers share a few addresses, so this one is wide</td></tr>
+    <tr><td>all, on Cloudflare's free plan</td><td>100,000 requests a day</td><td>then the link rests until 00:00 UTC, and nothing is charged</td></tr>
+  </table>
 </main>
 </body>
 </html>
