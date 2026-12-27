@@ -15,8 +15,9 @@ import { DurableObject } from 'cloudflare:workers';
 import { McpServer, createMcpHandler, fromJsonSchema } from '@modelcontextprotocol/server';
 import weaveaid from '../../agent/commands.json';
 import * as view from './view.mjs';
+import { logo } from './logo.mjs';
 
-const LIST = weaveaid, APP = LIST.app, V = 1, VERSION = '0.2.0';
+const LIST = weaveaid, APP = LIST.app, V = 1, VERSION = '0.2.1';
 const HOLD = 30e3, CALL = 45e3, KEEP = 15 * 60e3, GONE = 60 * 60e3, BIG = 900 * 1024, SMALL = 4096, LONG = 100e3, QUEUE = 4, RATE = 90, TALK = 240, SOON = 20e3, DAY = 24 * 60 * 60e3;   // for one page: 90 commands and 240 messages a minute
 const LINES = 40, CALLS = 900;                                                                    // for one address: pages that connect, and requests of Claude (its servers share a few addresses), a minute
 const hex = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -146,7 +147,7 @@ const TOOLS = LIST.commands.map((c) => {
 }), NOTHING = fromJsonSchema({ type: 'object', properties: {}, additionalProperties: false });
 const handler = (env, link, stay) => createMcpHandler(() => {
   const app = place(env, link);
-  const srv = new McpServer({ name: 'weaveaid', title: APP.name, version: VERSION }, { instructions: APP.instructions + NOTE });
+  const srv = new McpServer({ name: 'weaveaid', title: APP.name, version: VERSION, icons: [{ src: `data:image/png;base64,${logo}`, mimeType: 'image/png', sizes: ['128x128'] }] }, { instructions: APP.instructions + NOTE });
   for (const { c, name, def } of TOOLS) srv.registerTool(name, def, (args, ctx) => run(env, c, args || {}, app, ctx?.mcpReq?.signal, stay).catch((e) => { console.error(c.name, e?.message); return { content: [text('The link did not work. Try again in a moment.')], isError: true }; }));
   // the page inside the conversation: it comes with a code of its own
   srv.registerTool('weaveaid_show', {
@@ -165,6 +166,7 @@ export default {
       if (q.method === 'POST') { const body = await q.text(); if (body.length > 64 * 1024 || /^\s*\[/.test(body)) return plain(400, 'One request at a time.'); q = new Request(q, { body, signal: q.signal }); }   // no lists of requests: one could hold a hundred commands
       return handler(env, u.origin, (p) => ctx.waitUntil(p)).fetch(q);
     }
+    if (u.pathname === '/favicon.ico' || u.pathname === '/icon.png') return new Response(Uint8Array.from(atob(logo), (c) => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' } });
     const id = /^\/page\/([0-9a-f]{64})$/.exec(u.pathname)?.[1];
     if (id) {
       if (q.headers.get('upgrade') !== 'websocket') return plain(426, 'A WeaveAid page connects here.');

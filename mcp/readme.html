@@ -75,7 +75,7 @@ npm test                         # needs Playwright; with a screen it also tests
   </ul>
 
   <h2>The link on the internet</h2>
-  <p>A Cloudflare Worker with one small room (a Durable Object) for each open page. The page makes a code of ten characters, and its fingerprint names the room. Claude sends the code with every command, so nothing has to be remembered about a conversation. On an iPhone, <code>weaveaid_show</code> opens the page inside the chat (MCP Apps, <code>mcp/online/view.mjs</code>).</p>
+  <p>A Cloudflare Worker with one small room (a Durable Object) for each open page. The page makes a code of ten characters, and its fingerprint names the room. Claude sends the code with every command, so nothing has to be remembered about a conversation. On an iPhone, <code>weaveaid_show</code> opens the page inside the chat (MCP Apps, <code>mcp/online/view.mjs</code>). That view carries the logo from <code>mcp/online/logo.mjs</code>. Claude's list of connectors does not use it: it shows the icon of the main domain.</p>
   <h3>A link of your own</h3>
   <p>The public link serves <code>uwenji.github.io</code> only. For a copy of WeaveAid at another address, put a link into your own Cloudflare account. The free plan is enough.</p>
   <ol>
