@@ -301,6 +301,8 @@ export function createGuide(api, make) {
     /** the start card: the first visit, or from the More menu (then it says what it takes the place of) */
     open: () => { if (S.on) return; closeTip(); showCard('start', { menu: true }); },
     first: () => { if (!prefs.get('guide:seen')) showCard('start'); },
+    /** somebody else goes to work in the page (agent/connect.js: Claude): the card does not stand in the way */
+    aside: () => { if (card) closeCard(); },
     get card() { return card && card.id; }, get tip() { return tip && tip.def.id; },
   };
 }

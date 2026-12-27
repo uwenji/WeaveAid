@@ -110,7 +110,7 @@ addEventListener('online', wake);
 async function doit({ id, cmd, args }, say) {
   const me = { gone: false }; S.stops.set(id, me);
   const row = { time: new Date().toTimeString().slice(0, 5), title: titles[cmd] || cmd, said: '' };
-  const ctx = { gone: () => me.gone, far: (text) => say({ t: 'far', id, text }), begin: () => { if (cmd !== 'look') { me.title = row.title; draw(); } } };
+  const ctx = { gone: () => me.gone, far: (text) => say({ t: 'far', id, text }), begin: () => { if (cmd !== 'look') { me.title = row.title; draw(); } if (cmd !== 'look' && cmd !== 'picture') window.weave.guide?.aside(); } };
   try {
     const R = await import('./run.js'), r = await R.run(cmd, args, ctx); if (online() && r.out?.files?.length) { S.files = r.out.files; r.out = { ...r.out, files: undefined, data: { ...r.out.data, to_save: r.out.files.map((f) => f.name) } }; panel(chip); } say({ t: 'done', id, ok: r.out }); row.said = r.said;
   } catch (e) { if (!(e instanceof Error) || /^(Type|Reference|Range)Error$/.test(e.name)) console.error(e); say({ t: 'done', id, error: e?.message || String(e) }); row.said = 'not done'; }
