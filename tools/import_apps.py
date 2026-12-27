@@ -282,6 +282,105 @@ WORDS = [
     ('scene.js', "  return s.type;\n}\nexport const fixLabel", "  return ({ all_start: 'strand starts', all_end: 'strand ends' })[s.type] || s.type;\n}\nexport const fixLabel", 1),
 ]
 PATCHES['simulate'] += WORDS
+# the same words in Assemble and Simulate as in the snowman tutorial (26 Dec 2026): a site and a knot, not a cell and a
+# crossing; Anchors is the panel, what is added there is a support
+PATCHES['assemble'] += [
+    ('app.js', '${w.nV} cells · ${w.nE} crossings · ${w.strands.length} strands`;', '${w.nV} sites · ${w.nE} knots · ${w.strands.length} strands`;', 1),
+    ('app.js', 'with fewer than ${2 * k + 1} crossings', 'with fewer than ${2 * k + 1} knots', 1),
+    ('app.js', 'of its ${n} crossings · loose', 'of its ${n} knots · loose', 1),
+    ('app.js', 'cm · ${p.n} crossings${p.short', 'cm · ${p.n} knots${p.short', 1),
+    ('history.js', "${st.nNewCross} crossing${st.nNewCross === 1 ? '' : 's'}`; }", "${st.nNewCross} knot${st.nNewCross === 1 ? '' : 's'}`; }", 1),
+    ('history.js', "${st.nNewCross} crossing${st.nNewCross === 1 ? '' : 's'} between strips in hand", "${st.nNewCross} knot${st.nNewCross === 1 ? '' : 's'} between laths in hand", 1),
+    ('history.js', "p.title = 'play the crossings of this step (⇧space)'", "p.title = 'play the knots of this step (⇧space)'", '+'),
+]
+PATCHES['simulate'] += [
+    ('app.js', 'live update: loads / anchors / material applied', 'live update: loads, supports and material applied', 1),
+    ('app.js', '`Add for selection (${n})`', '`Add support (${n})`', 1),
+    ('app.js', "${sc.anchors.length} anchor${sc.anchors.length === 1 ? '' : 's'}", "${sc.anchors.length} support${sc.anchors.length === 1 ? '' : 's'}", 1),
+    ('app.js', ' · no anchors: the model is free to fall, slide and tip', ' · no support: the model is free to fall, slide and tip', 1),
+    ('app.js', 'no anchors — the model is free', 'no support yet: the model is free', 1),
+    ('app.js', 'anchors at the strand ends)`', 'supports at the strand ends)`', 1),
+    ('app.js', '`anchor added: ${A.selection.length} frame(s)`', "`support added at the selection (${A.selection.length})`", 1),
+    ('app.js', ' — no anchors: the model is free to fall, slide and tip as a whole', ' — no support: the model is free to fall, slide and tip as a whole', 1),
+    ('app.js', "`box: ${frames.length} frame(s) ${remove ? 'removed' : add ? 'added' : 'selected'} · ${A.selection.length} selected`", "`window: ${frames.length} ${remove ? 'taken off' : add ? 'added' : 'selected'}${remove || add ? ` · ${A.selection.length} selected` : ''}`", 1),
+    ('diagrams.js', '(no anchors, nothing on the ground)', '(no support, nothing on the ground)', 1),
+    ('diagrams.js', "'reactions: none (no anchors)'", "'reactions: none (no support)'", 1),
+]
+# the graphics chip taken away and given back (an iPad, 26 Dec 2026): the solvers of Model and Simulate ask for a new device
+# and go on from the last state the page has read (shared/gpu.js; the pictures are painted again by shell/shell.js · repaint)
+MODEL_GPU = """/** the device is gone: a new solver, on a new device or on the CPU, takes over the field and the steps the page has read last */
+let gpuBack = null, gpuOut = false; const again = repeats();
+const gpuWatch = () => { const dev = S.device; dev?.lost.then(() => gpuAgain(dev)); };
+const gpuAgain = (dev) => (S.device !== dev || gpuBack ? gpuBack : gpuBack = newDevice(getDevice).then((d) => {
+  gpuBack = null; if (d && gpuOut) { d.destroy(); d = null; }
+  S.device = d; S.spfAuto = 8; gpuWatch();
+  const o = S.solver; if (!o || o.dev !== dev) return;
+  newSolver(false, S.solverGhat);
+  const n = S.solver, u = o.uHost; if (n.setU) n.setU(u); else n.u = Float64Array.from(u);
+  n.steps = o.read; n.snapEvery = o.snapEvery; n.snapshots = o.snapshots.slice(0, 1 + Math.floor(o.read / o.snapEvery)); o.goesOn = null; n.goesOn = o;
+}));
+
+function reseedNow() {"""
+SIM_GPU = """/** the device is gone: a new one takes over the state the page has read last; without one the CPU solver goes on. A run goes on
+ *  by itself (solveChunk), on the CPU solver until the new device is there */
+let gpuBack = null, gpuOut = false; const again = repeats();
+const gpuWatch = () => { const dev = A.device; dev?.lost.then(() => gpuAgain(dev)); };
+const gpuDrop = () => { if (!A.gpu) return; A.gpu = null; if (A.model) A.model.st.iteration = A.model.readAt; };
+const gpuAgain = (dev) => {
+  if (A.device !== dev || gpuBack) return gpuBack;
+  gpuDrop();
+  return gpuBack = newDevice(getDevice).then((d) => {
+    const was = A.backend; gpuBack = null; if (d && gpuOut) { d.destroy(); d = null; }
+    A.device = d; A.gpuAvailable = !!d; gpuWatch();
+    if (A.backend === 'webgpu') { gpuDrop(); if (!d) A.backend = 'cpu'; else if (A.model) makeGpu(); }
+    if (!d) status('WebGPU is gone: the CPU solver goes on', 'warn');
+    qsa('#backend-chips .chip').forEach(c => { c.classList.toggle('on', c.dataset.backend === A.backend); if (c.dataset.backend === 'webgpu') c.disabled = !d; });
+    updateBackendReadout(); updateStatus(); if (!d || A.backend !== was) calib?.onBackend();
+  });
+};
+/** a step failed: was it for the device? Then a new one is there now, or the CPU solver */
+const gpuFailed = async (dev) => { if (!await deviceGone(dev)) return false; gpuOut ||= again(A.model, A.model.readAt); await gpuAgain(dev); return true; };
+const waitIdle ="""
+PATCHES['model'] += [
+    ('app.js', "import { GpuSolver, getDevice } from './solver_gpu.js';\n", "import { GpuSolver, getDevice } from './solver_gpu.js';\nimport { deviceGone, newDevice, repeats } from '../../shared/gpu.js';\n", 1),
+    ('app.js', "has('cpu') ? null : await getDevice();", "has('cpu') ? null : await getDevice(); gpuWatch();", 1),
+    ('app.js', "function reseedNow() {", MODEL_GPU, 1),
+    ('app.js', "// the solver was replaced under this step (new carrier, new seed): carry on with the new one\n",
+     "// the solver was replaced under this step (new carrier, new seed): carry on with the new one\n        if (await deviceGone(s.dev)) { gpuOut ||= again(S.carrier, s.read); await gpuAgain(s.dev); if (s !== S.solver) continue; }\n", 1),
+    # healing that fails on the way (the device went): the lattice of before, not a half-tried one
+    ('app.js', "import { healPass, glidePass, climbPass, applyPins, findMotifs } from './heal.js';\n", "import { healPass, glidePass, climbPass, applyPins, findMotifs, rewind } from './heal.js';\n", 1),
+    ('app.js', "  const s = S.solver, c = S.carrier; if (!s || !c || S.healing || S.seedPending || S.freezing || lockedHint()) return;\n", "  const c = S.carrier; if (!S.solver || !c || S.healing || S.seedPending || S.freezing || lockedHint()) return;\n", 1),
+    ('app.js', "  while (S.pumping) await yieldTask();                                          // let the running batch finish\n  const lines = [];",
+     "  while (S.pumping) await yieldTask();                                          // let the running batch finish\n  if (S.carrier !== c) { S.healing = false; syncHealButtons(); return; }\n  const s = S.solver, u0 = Float64Array.from(s.u), k0 = s.steps, n0 = s.snapshots.length, p0 = S.pins.length;\n  const lines = [];", 1),
+    ('app.js', "  } catch (e) { console.error(e); setStatus('heal error: ' + e.message); S.healError = e.message; }\n", "  } catch (e) { rewind(s, u0, k0, n0); S.pins.length = p0; console.error(e); setStatus('heal error: ' + e.message); S.healError = e.message; }\n", 1),
+    # the steps, the field and the snapshots belong together: a batch that fails leaves them as they were (read: the steps whose field the page has)
+    ('solver_gpu.js', "  async _step(nsteps) {\n    const enc = this.dev.createCommandEncoder();\n",
+     "  get read() { return this.from ?? this.steps; }\n  async _step(nsteps) {\n    const from = this.from = this.steps, shots = this.snapshots;\n    try { return await this._batch(nsteps, shots); } catch (e) { if (this.snapshots === shots) this.steps = from; throw e; } finally { this.from = null; }\n  }\n  async _batch(nsteps, shots) {\n    const enc = this.dev.createCommandEncoder();\n", 1),
+    ('solver_gpu.js', "    for (const { st, isSnap } of snaps) {\n", "    const got = []; let u = this.uHost;\n    for (const { st, isSnap } of snaps) {\n", 1),
+    ('solver_gpu.js', "      if (isSnap) this.snapshots.push(arr);\n      this.uHost = arr;\n    }\n", "      if (isSnap) got.push(arr);\n      u = arr;\n    }\n    if (this.snapshots === shots) { shots.push(...got); this.uHost = u; }      // (else: a new seed came in meanwhile)\n", 1),
+]
+PATCHES['assemble'] += [                                                      # the labels of the bounding box follow the theme, as in Model
+    ('view.js', "    if (this.w) { this.recolour(); this.setStep(this.step, this.tick);", "    if (this.w) { this.recolour(); this.setBBox(); this.setStep(this.step, this.tick);", 1),
+]
+PATCHES['simulate'] += [
+    ('app.js', "import { GpuSolver, getDevice } from './solver_gpu.js';\n", "import { GpuSolver, getDevice } from './solver_gpu.js';\nimport { deviceGone, newDevice, repeats } from '../../shared/gpu.js';\n", 1),
+    ('app.js', "A.device = await getDevice(); A.gpuAvailable = !!A.device;\n", "A.device = await getDevice(); A.gpuAvailable = !!A.device; gpuWatch();\n", 1),
+    ('app.js', "const waitIdle =", SIM_GPU, 1),
+    # readAt: the iteration of the state that the page has (read from the device, or handed to it)
+    ('solver_gpu.js', "    st.iteration = c.iter; st.residual = c.resid; md.kePrev = c.kePrev;\n", "    st.iteration = md.readAt = c.iter; st.residual = c.resid; md.kePrev = c.kePrev;\n", 1),
+    ('solver_gpu.js', "  _uploadState(b) {\n    const md = this.models[b], st = md.st, { N, M, K } = this.sizes, L = this.L, PB = this.PB;\n", "  _uploadState(b) {\n    const md = this.models[b], st = md.st, { N, M, K } = this.sizes, L = this.L, PB = this.PB; md.readAt = st.iteration;\n", 1),
+    ('app.js', "  if (A.busy || !A.model) return;\n  A.busy = true;\n  try {\n    await syncSolver();\n", "  if (A.busy || !A.model) return;\n  A.busy = true; const dev = A.gpu?.dev;\n  try {\n    await syncSolver();\n", 1),
+    ('app.js', "  } catch (e) { console.error(e); status('solver error: ' + e.message, 'warn'); stopRun(); }\n  finally { A.busy = false; }",
+     "  } catch (e) {\n    if (await gpuFailed(dev)) return;                                        // the run goes on with the next frame\n    console.error(e); status('solver error: ' + e.message, 'warn'); stopRun();\n  } finally { A.busy = false; }", 1),
+    ('app.js', "  A.busy = true;\n  try {\n    await syncSolver();\n    const t0 = performance.now();\n    if (A.gpu) {                                                     // GPU: a few", "  A.busy = true; const m = A.model, dev = A.gpu?.dev, end = m.st.iteration + n;\n  try {\n    await syncSolver();\n    const t0 = performance.now();\n    if (A.gpu) {                                                     // GPU: a few", 1),
+    ('app.js', "    afterSteps(); proto.onRunEnd(); finishRun();\n  } finally { A.busy = false; }\n",
+     "    afterSteps(); proto.onRunEnd(); finishRun(); return;\n  } catch (e) { if (A.model === m && !await gpuFailed(dev)) throw e; } finally { A.busy = false; }\n  await new Promise(r => setTimeout(r, 30));                          // the rest of the step, unless something else was asked for meanwhile\n  if (A.model === m && !A.running && !A.busy && m.st.iteration < end) await stepN(end - m.st.iteration);\n", 1),
+    ('app.js', "for (let left = n, first = true; left > 0;) {", "for (let left = n, first = true; left > 0 && A.model === m;) {", 1),      # (a reset during the step)
+    ('app.js', "  if (A.gpu && !A.running) await syncFromGpu();\n  A.results = A.model.results();\n", "  if (A.gpu && !A.running) { const dev = A.gpu.dev; try { await syncFromGpu(); } catch (e) { if (!await gpuFailed(dev)) throw e; } }\n  A.results = A.model.results();\n", 1),
+    ('app.js', "    A.gpu.compileInfo().then((msgs) => { const err", "    const g = A.gpu; g.compileInfo().then((msgs) => { if (A.gpu !== g || gpuBack) return; const err", 1),
+    # the charts of the calibration follow the theme, and come back with the others
+    ('app.js', "view.applyTheme(); knots?.renderChips(); drawChart(); });\n", "view.applyTheme(); knots?.renderChips(); drawChart(); calib?.redraw?.(); });\n", 1),
+]
 # the last line of each app.js: what the shell (weave/workspaces/*.js) calls
 HOOKS = {
     'model': "WS.app = { S, view, api: S.api, openFile, exportLattice, setCarrier, setStatus, loadCarrierByName, setTheme, syncRun, unfreeze, freezeNow, setCentre, nearestCarrierVertex, selectLath, selectVertex, clearSelection, lockedHint };",

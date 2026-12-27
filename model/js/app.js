@@ -5,6 +5,7 @@ import { writeLSHC, MESH_EXT } from './meshio.js';
 import { UP_ROT, upChange, rotatePoints } from './import_pipeline.js';
 import { CpuSolver } from './solver_cpu.js';
 import { GpuSolver, getDevice } from './solver_gpu.js';
+import { deviceGone, newDevice, repeats } from '../../shared/gpu.js';
 import { extractLattice, chargeSummary, traceStrands, edgeStrain, orientationField } from './lattice.js';
 import { View } from './view.js';
 import { valenceHex, FAMILY_HEX, lutColor, misorRGB } from './colormap.js';
@@ -12,7 +13,7 @@ import { MinHeap } from './sparse.js';
 import { frontState, predictGrowth, rDie, rGrow, speedColumn, dtFactor } from './frontspeed.js';
 import { FRONT } from './frontspeed_table.js';
 import { directionsFromNb0 } from './rosy.js';
-import { healPass, glidePass, climbPass, applyPins, findMotifs } from './heal.js';
+import { healPass, glidePass, climbPass, applyPins, findMotifs, rewind } from './heal.js';
 import { freeze, relax, reset, movable, lathBend, lineBend, shape } from './smooth.js';
 import { flipEdge, collapseEdge, splitEdge, healCluster, healAll, toRim, patchSite, patchRim, snapshot, restore, nearestEdge, nearestSite, isRimSite } from './latedit.js';
 
@@ -132,6 +133,18 @@ function newSolver(reseed, ghatRes = null) {
   if (reseed) reseedNow();
 }
 
+/** the device is gone: a new solver, on a new device or on the CPU, takes over the field and the steps the page has read last */
+let gpuBack = null, gpuOut = false; const again = repeats();
+const gpuWatch = () => { const dev = S.device; dev?.lost.then(() => gpuAgain(dev)); };
+const gpuAgain = (dev) => (S.device !== dev || gpuBack ? gpuBack : gpuBack = newDevice(getDevice).then((d) => {
+  gpuBack = null; if (d && gpuOut) { d.destroy(); d = null; }
+  S.device = d; S.spfAuto = 8; gpuWatch();
+  const o = S.solver; if (!o || o.dev !== dev) return;
+  newSolver(false, S.solverGhat);
+  const n = S.solver, u = o.uHost; if (n.setU) n.setU(u); else n.u = Float64Array.from(u);
+  n.steps = o.read; n.snapEvery = o.snapEvery; n.snapshots = o.snapshots.slice(0, 1 + Math.floor(o.read / o.snapEvery)); o.goesOn = null; n.goesOn = o;
+}));
+
 function reseedNow() {
   const c = S.carrier; if (!c || !S.solver) return;
   dropFrozen();                                                                 // a new seed is a new lattice
@@ -246,6 +259,7 @@ async function pump() {
       const s = S.solver, t0 = performance.now(), n = Math.min(S.spfAuto || S.spf, S.target - s.steps);
       try { await s.step(n); } catch (e) {
         if (s !== S.solver) { await yieldTask(); continue; }                   // the solver was replaced under this step (new carrier, new seed): carry on with the new one
+        if (await deviceGone(s.dev)) { gpuOut ||= again(S.carrier, s.read); await gpuAgain(s.dev); if (s !== S.solver) continue; }
         console.error(e); setStatus('solver error: ' + e.message); S.playing = false; syncRun(); S.target = s.steps; break;
       }
       if (s !== S.solver) { await yieldTask(); continue; }
@@ -333,9 +347,11 @@ function updateDirectionReadout() {
 // ------------------------------------------------------------------ healing bound 5–7 pairs (heal.js)
 /** which: 'all' (Heal pairs: the motifs, then the passes ticked beside it) | 'motifs' | 'glide' | 'climb' (one pass alone) */
 async function healNow(which = 'all') {
-  const s = S.solver, c = S.carrier; if (!s || !c || S.healing || S.seedPending || S.freezing || lockedHint()) return;
+  const c = S.carrier; if (!S.solver || !c || S.healing || S.seedPending || S.freezing || lockedHint()) return;
   S.healing = true; S.playing = false; syncRun(); syncHealButtons();
   while (S.pumping) await yieldTask();                                          // let the running batch finish
+  if (S.carrier !== c) { S.healing = false; syncHealButtons(); return; }
+  const s = S.solver, u0 = Float64Array.from(s.u), k0 = s.steps, n0 = s.snapshots.length, p0 = S.pins.length;
   const lines = []; let shown = 0;
   const log = (m) => { lines.push(m); setStatus('healing: ' + m); console.log('[heal] ' + m); };
   const onStep = async (sv) => { if (S.pins.length) applyPins(sv, S.pins); if (sv.steps - shown >= 100) { shown = sv.steps; if (S.carrierView === 'u') view.setFieldColors(sv.u, 'viridis', U_RANGE[0], U_RANGE[1]); } await yieldTask(); };
@@ -358,7 +374,7 @@ async function healNow(which = 'all') {
       rep.climb = await climbPass(s, c, S.a, { hold: 60, every: 5, release: 400, pin, pins: S.pins, log: (m) => log('climb: ' + m), onStep });
     }
     S.healReport = rep;
-  } catch (e) { console.error(e); setStatus('heal error: ' + e.message); S.healError = e.message; }
+  } catch (e) { rewind(s, u0, k0, n0); S.pins.length = p0; console.error(e); setStatus('heal error: ' + e.message); S.healError = e.message; }
   S.healing = false; S.healLog = lines; syncHealButtons();
   if (s === S.solver) { S.target = Math.max(S.target, s.steps); if (S.target > S.maxSteps) { S.maxSteps = S.target; $('nb-max').value = S.maxSteps; $('sl-steps').max = S.maxSteps; } syncStepsUI(); extract(s.u, true); showStep(s.steps); }
   renderHealReadout(true);
@@ -1603,7 +1619,7 @@ async function main() {
   { let t = 'auto'; try { t = WS.storage.getItem('localsh-theme') || 'auto'; } catch (e) { /* ignore */ } setTheme(t); }
   $('sl-steps').max = S.maxSteps; $('nb-max').value = S.maxSteps;
   if (window.top !== window.self) $('modal-download').hidden = true;      // the artifact viewer blocks page downloads
-  S.device = new URLSearchParams(WS.search).has('cpu') ? null : await getDevice();
+  S.device = new URLSearchParams(WS.search).has('cpu') ? null : await getDevice(); gpuWatch();
   await loadManifest();
   const hash = decodeURIComponent(WS.hash.slice(1));
   const wanted = hash && S.manifest.find(m => m.name === hash || m.file.toLowerCase().includes(hash.toLowerCase())) || S.manifest.find(m => m.name === 'v4Cone_sharp') || S.manifest[0];

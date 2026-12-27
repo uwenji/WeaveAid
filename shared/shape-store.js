@@ -2,7 +2,7 @@
 // laths settle on their supports. Simulate sets it; Assemble is told and offers to show it (Ji, 6 Dec 2026: "will it be
 // possible to transfer the relaxed model from simulation to assemble 3d canvas?"; 7 Dec: "Build it as a shared shape").
 // It stands beside the lattice (store.js) and the discretisation (disc-store.js) and goes one way. The lattice stays the
-// design: nothing here changes it, and the shape is dropped when the shared lattice changes.
+// design: nothing here changes it, and the shape is dropped when the shared lattice changes and Assemble shows it no more.
 //
 //   record = { version, source, time, lattice, n, K0, K, N, info }     null until Simulate has shared one
 //   lattice  the version of the shared lattice (store.js) the source showed when it shared the shape
@@ -42,8 +42,8 @@ export const shapeStore = {
   drop() { if (!shapeStore.record) return; shapeStore.record = null; shapeStore.held = {}; tell(); },
   onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 };
-// the shape belongs to one lattice
-store.onChange((lat) => { const r = shapeStore.record; if (r && (!lat || lat.version !== r.lattice)) shapeStore.drop(); });
+// the shape belongs to one lattice. It stays while Assemble still shows that one and is only offered another
+store.onChange((lat) => { const r = shapeStore.record; if (r && (!lat || (lat.version !== r.lattice && store.held.assemble !== r.lattice))) shapeStore.drop(); });
 
 /** the same shape? (every knot within tol, model units) */
 export function sameShape(a, b, tol) {

@@ -133,7 +133,7 @@ td, th, li, p{ overflow-wrap:anywhere; }
   <ul>
     <li><b>Simulate</b> shares the shape by itself when a run ends converged. For a state that has not converged, <b>Results</b> has "Share the shape now" at its end, with a line saying what Assemble has.</li>
     <li><b>Assemble</b> shows a notice on the view when a shape is new: "Show relaxed shape" or "Keep designed shape" (later "Update" or "Keep current"). <b>Display</b> has the switch "relaxed shape" at its top, with how far the knots moved in one line under it (15 Dec: the rest is behind its (i)).</li>
-    <li><b>Limits:</b> the hexagonal weave only; one shape for all History steps (the finished weave, relaxed); the shape belongs to one lattice and one scene and is lost on reload; a new shared lattice drops it.</li>
+    <li><b>Limits:</b> the hexagonal weave only; one shape for all History steps (the finished weave, relaxed); the shape belongs to one lattice and one scene and is lost on reload; it goes when Assemble takes another lattice.</li>
     <li>Code: <code>shared/shape-store.js</code> (the record), <code>workspaces/shape-adapters.js</code> (reading Simulate's state, finding Assemble's knots in it by position, the stand-in the view draws), eight lines in <code>workspaces/assemble.js</code> and <code>simulate.js</code>. Test: <code>node tools/test_shape.cjs</code> with the app running, 49 checks in three parts, about ten minutes (it asks for the v5 dome scene by itself, since the app opens on the cone).</li>
   </ul>
 
@@ -177,21 +177,22 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <li>Code: <code>workspaces/assemble-lengths.js</code> and six lines in <code>workspaces/assemble.js</code>; nothing in <code>assemble/</code> and no patch in the import script. Test: <code>node tools/test_remain.cjs</code> with the app running, four parts (labels, lines, touch, and since 15 Dec woven), about five minutes.</li>
   </ul>
 
-  <h3>The landing preset: the sharp v4 cone</h3>
-  <p>Ji, 10 Dec: the app opens on the setup of Ji's three screenshots and Simulate's saved scene, in whichever workspace it opens.</p>
+  <h3>The landing preset: the snowman</h3>
+  <p>Ji, 10 Dec: the app opens on one setup, in whichever workspace it opens. Until 26 Dec that was the sharp v4 cone. Since 26 Dec it is the snowman (Ji: "we kept snowman as the landing case now").</p>
   <table>
     <tr><th>workspace</th><th>opens on</th><th>with</th></tr>
-    <tr><td>Model</td><td>the surface v4Cone_sharp</td><td>Model option: top of the model +Y, scale × 2, so 40 × 40 × 20 cm and lattice edge a = 4.62 cm. It grows its lattice as before: 103 sites at the step limit</td></tr>
-    <tr><td>Assemble</td><td>that lattice, <code>examples/lattices/v4Cone_sharp_v4_103v.obj</code> (exported from Model, scale 2 in its first line)</td><td>Discretise: lath length 100 cm, overlap by length 6 cm, cut by the weaving order. The result reads 28 pieces · 0 joints · 17 to 55 cm, 16 laths · 22 % offcut · 27 cuts, as in Ji's screenshot</td></tr>
-    <tr><td>Simulate</td><td>Ji's scene, <code>examples/scenes/v4Cone_sharp.json</code>, with the same lattice in <code>examples/meshes/</code></td><td>everything the scene holds: cm and N, scale 2, Material E 1 000 000, G 62 500, density 700, width 1, height 0.2, active beam simple, gravity, supports at all strand ends. The only change to Ji's file: the mesh path points into <code>../meshes/</code></td></tr>
+    <tr><td>Model</td><td>the surface snowmen</td><td>Model option: top of the model +Z, scale × 0.0868, so 30 cm tall and lattice edge a = 2.89 cm. The lattice is there complete, 163 sites: its field is kept in <code>examples/tutorial/</code>, so nobody waits for it to grow. Another edge a grows as always</td></tr>
+    <tr><td>Assemble</td><td>the lattice of the snowman Ji wove, <code>examples/lattices/snowmen_v3_163v_frozen.obj</code></td><td>Discretise: lath length 100 cm, overlap by length 6 cm, cut by the weaving order, as before</td></tr>
+    <tr><td>Simulate</td><td><code>examples/scenes/snowmen.json</code>: the same lattice</td><td>cm and N; material, section and contact as in Ji's cone scene of 10 Dec; gravity, the ground on, one support that holds the knots at the base</td></tr>
   </table>
   <ul>
-    <li><b>One file says it all:</b> <code>examples/landing.json</code>. It names the surface, the lattice and the scene, Model's top and scale, and the discretisation that Assemble and Simulate share. To land on another setup, change the names in it; to land on a scene of your own, save it from Simulate (File, Export, Scene) into <code>examples/scenes/</code> with its lattice in <code>examples/meshes/</code> and name it there. The keys are explained at the top of <code>shared/landing.js</code>. Delete the file and each workspace starts on its own example again, as before.</li>
-    <li><b>When it applies:</b> every time the page is opened. What is changed after that stays until the page is opened again, also the Discretise settings, which the app kept in the browser before. An address that names a file of a workspace's own keeps that file: <code>…/#assemble:torus</code>, <code>…/#model:Bunny</code>, Simulate with <code>?scene=…</code>.</li>
-    <li><b>The lattice is shared as before.</b> Opened on Model, the app hands Model's grown lattice to Assemble and Simulate when you leave Model; opened on Assemble or Simulate, their preset lattice is the shared one and Model may still replace it with its own. All three are the same 103 sites, so nothing changes on the way.</li>
-    <li><b>The mesh:</b> Ji's scene named <code>v4Cone_sharp_v4_103v.obj</code>, which was not in the WeaveAid folder. It is what Model grows by itself on v4Cone_sharp with its standard settings (valence 4 seed, a = 2.3077, 10 000 steps), so it was grown and exported again here. Model's growth gives the same file each time; a Mac with WebGPU may differ in the last digits.</li>
-    <li>The lattice and the scene are also in the Examples window, first in their tabs: "v4 cone, 103 cells" and "v4 cone (cm)".</li>
-    <li>Code: <code>shared/landing.js</code> (reads the file), a few lines in <code>shell/shell.js</code> (read before a workspace starts; the discretisation shared once) and in each <code>workspaces/*.js</code> (Model and Simulate get the preset before their app starts, in the settings they keep; Assemble opens the lattice as its Open does). Nothing in <code>model/</code>, <code>assemble/</code>, <code>simulate/</code>. Test: <code>node tools/test_landing.cjs</code> with the app running, about two minutes (<code>--grow</code>: also Model's growth handed to Assemble).</li>
+    <li><b>The cone again:</b> copy <code>examples/landing-cone.json</code> over <code>examples/landing.json</code>. Nothing else to do. The start card of the tutorial then stands over the cone.</li>
+    <li><b>One file says it all:</b> <code>examples/landing.json</code>. It names the surface, the lattice and the scene, Model's top and scale, the ready lattice (<code>grown</code>, may be left out), and the discretisation that Assemble and Simulate share. To land on another setup, change the names in it; to land on a scene of your own, save it from Simulate (File, Export, Scene) into <code>examples/scenes/</code> with its lattice in <code>examples/meshes/</code> and name it there. The keys are explained at the top of <code>shared/landing.js</code>. Delete the file and each workspace starts on its own example.</li>
+    <li><b>When it applies:</b> every time the page is opened. What is changed after that stays until the page is opened again, also the Discretise settings. An address that names a file of a workspace's own keeps that file: <code>…/#assemble:torus</code>, <code>…/#model:Bunny</code>, Simulate with <code>?scene=…</code>.</li>
+    <li><b>The scale belongs to the snowman.</b> Another surface in Model opens at scale 1, and so does another lattice in Assemble that brings no scale of its own. The snowman comes back at 30 cm. A scale you have set yourself stays. (The cone's scale 2 went over to every surface opened after it.)</li>
+    <li><b>The two lattices.</b> Model's own snowman and the one Ji wove have the same edge a and 163 sites each, but they are not the same lattice: Model's has 22 singular sites, Ji's 20.</li>
+    <li>The scene is also in the Examples window, "snowman (cm)". The cone's lattice and scene are still there.</li>
+    <li>Code: <code>shared/landing.js</code> (reads the file), <code>shared/ready.js</code> (a lattice that is ready), a few lines in <code>shell/shell.js</code> and in each <code>workspaces/*.js</code>. Nothing in <code>model/</code>, <code>assemble/</code>, <code>simulate/</code>. Test: <code>node tools/test_landing.cjs</code> with the app running, about two minutes.</li>
   </ul>
 
   <h3>Examples: the pictures on the dark ground</h3>
@@ -269,6 +270,51 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <li><b>Not offered</b> with Ring to ring, and in the star weave and the hemp leaf: they have laths of their own that are not planned cell by cell.</li>
     <li>Code: <code>workspaces/assemble-woven.js</code> (the order, no page needed; the notice and the action), named edits "Woven" in <code>tools/import_apps.py</code>, <code>set()</code> in <code>shell/disc-panel.js</code>. Test: <code>node tools/test_woven.cjs</code>, 35 checks. Not tried on a real iPhone, iPad or in Safari.</li>
   </ul>
+
+  <h3 id="tutorial">The first visit: weave a snowman, in 12 tasks</h3>
+  <p>Ji, 25 Dec: a tutorial across WeaveAid on the snowman, with a focus on first-time use, progressive disclosure and contextual tips, and interactive walkthroughs. On the slides (<code>workspace-plan/snowman-tutorial-discussion.html</code>) Ji changed the order on 26 Dec: "doing a basic simulation setup that shows a relaxed model in assemble". So it goes Model, Simulate, Assemble, and the snowman is woven on its relaxed shape.</p>
+  <table>
+    <tr><th>workspace</th><th>tasks</th></tr>
+    <tr><td>Model</td><td>1 drag edge length a to about 3 cm · 2 watch the lattice grow · 3 open Simulate</td></tr>
+    <tr><td>Simulate</td><td>4 press run: it leans over · 5 reset, open Anchors · 6 support the base · 7 run again: it stands · 8 open Assemble</td></tr>
+    <tr><td>Assemble</td><td>9 show the relaxed shape · 10 type the length of your laths · 11 weave the first cell · 12 weave to the end</td></tr>
+  </table>
+  <ul>
+    <li><b>The start card</b> stands on the first visit: Start, Open my own surface…, Look around. After that the tutorial is in the ⋯ menu, "Tutorial".</li>
+    <li><b>One line</b> says what to do, with back, on and Leave. A <b>blue ring</b> lies round the control to use. On an upright phone the line lies over the place of the navigation cube, which is hidden for that time. Nothing is blocked: every control works as always, and a task is done when the app shows it is done, whichever way you got there. The arrow does the task for you.</li>
+    <li><b>Skip the wait</b> on the two long runs. It opens what such a run comes to (<code>examples/tutorial/</code>), if it is this very lattice; with another edge a the run stops and goes on with the shape as it is.</li>
+    <li><b>Five tips,</b> each once and only when its thing happens: 5 and 7, supports, the grey ends, clips, joints. They also come outside the tutorial.</li>
+    <li><b>Less on the screen.</b> While the tutorial runs, only the panel of the task is open. The panels, the groups and the Display tags come back as they were when it ends.</li>
+    <li>Code: <code>shell/guide.js</code> and <code>.css</code> (the line, the rings, the tips, the cards; it knows nothing about snowmen), <code>workspaces/tutorial.js</code> (the tasks and what they say). To change a text, change it there. The ready run is made with <code>node tools/make_tutorial_ready.cjs</code>, again only when the solver or the snowman changes. Tests: <code>node tools/test_tutorial.cjs</code>, the whole path with the mouse or a finger, at six sizes, light and dark; <code>node tools/test_tutorial_ways.cjs</code>, back and forth, in from another workspace, a wrong window, a length of your own.</li>
+  </ul>
+
+  <h3>Leaving Model while the lattice still grows</h3>
+  <p>Ji, 26 Dec, on the half-grown lattice that came to Assemble: "I also see that problem before when model still growth and that happened on iPad and iPhone too".</p>
+  <ul>
+    <li><b>The complete lattice is handed on, not the one of that moment.</b> Model grows on while you are in Assemble or Simulate. The workspace keeps what it shows, with a notice: "snowmen is still growing in Model: 43 sites so far. It comes here when it is complete." Then it comes by itself. If you have done something with the lattice that is shown there (a setting, a step of the assembly, a run), you are asked first: Update or Keep this one.</li>
+    <li><b>Take it as it is</b> stops the growth and opens the lattice of now. <b>Keep this lattice</b> leaves the workspace as it is; Model's lattice comes when you open Model and leave it again.</li>
+    <li>A <b>relaxed shape</b> that Assemble shows stays until Assemble takes another lattice.</li>
+    <li><b>Complete</b> means: the lattice closes over the whole surface and 300 steps have brought no new site; on a surface with a rim, 1000 steps; or the step limit. A site that comes after that is offered as a change.</li>
+    <li>Code: <code>shell/shell.js · leave, follow, handOn</code>, <code>workspaces/model.js · lattice.growing, over, stop</code>. Test: <code>node tools/test_growing.cjs</code>.</li>
+  </ul>
+
+  <h3>The graphics chip taken away and given back</h3>
+  <p>Ji, 26 Dec, on the iPad: "work okay until I tried with dark to light", with a picture of a black 3D view. A browser may take the graphics chip away from a page and give it back: an iPad does so to an app in the background or when memory runs short, a laptop after its driver was restarted. The switch by itself keeps its colours, in Chromium and in WebKit; what took the chip away on the iPad is not known.</p>
+  <ul>
+    <li><b>The pictures</b> come back. three.js sets itself up again by itself, but with a black ground, and the labels in the views and the charts are blank. Everything is painted again, as after a change of the theme: <code>keepPictures</code> asks for it, <code>repaint</code> in <code>shell/shell.js</code> does it. A picture that is kept over a change of the theme (the rings of Move pair, the remaining lengths) looks at <code>lost.times</code>.</li>
+    <li><b>The solvers</b> of Model and Simulate go on. A WebGPU device that is gone never comes back, so the solver asks for a new one and starts from the last state the page has read. If there is none, the CPU solver goes on, and Simulate says so. The same when the device goes twice in a row at the same place: the work is too large for the chip.</li>
+    <li>Code: <code>shared/gpu.js</code>, <code>shell/shell.js · repaint, mount</code>, and <code>gpuAgain</code> in <code>model/js/app.js</code> and <code>simulate/js/app.js</code> (patches in <code>tools/import_apps.py</code>). Test: <code>node tools/test_gpu_loss.cjs</code>.</li>
+  </ul>
+
+  <h3 id="claude">Claude works in WeaveAid</h3>
+  <p>⋯ › Connect to Claude. The person says what they want in Claude, Claude does it in the open page. How to connect, from the web page or from your own copy: <a href="connect.html">connect.html</a>. How it is made: <a href="mcp/readme.html">mcp/readme.html</a>.</p>
+  <ul>
+    <li>Code: <code>agent/commands.json</code> (what Claude can do), <code>agent/*.js</code> (the page's side; nothing is loaded from it but the menu item until it is pressed), <code>mcp/</code> (the server for your own computer), <code>mcp/online/</code> (the link on the internet). Test: <code>npm test</code> in <code>mcp/</code>.</li>
+    <li>With the tutorial: the start card goes when Claude changes something, and it does not come up when WeaveAid is shown inside a conversation.</li>
+  </ul>
+
+  <h3>One word for each thing</h3>
+  <p>Assemble's History bar and Check now say sites and knots, as Model does, and Simulate says support for what is added in Anchors (it said both anchor and support). The names in the files stay, and some of the longer (i) texts in Assemble still say crossing.</p>
 
   <h2>New in the second round</h2>
   <p>Built on Ji's notes of 3 December (<code>UI design.md</code>). The first version carried each app's panels over as they were; this round makes the frame around them one UI.</p>
@@ -456,7 +502,7 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <figcaption>The lattice chip in the top bar always says which lattice is the shared one. Its menu is the File menu (Open, Examples, Export, Model option) and below it shows sites, edge a, scale and size and which workspace shows which lattice.</figcaption>
   </figure>
   <ul>
-    <li><b>Model hands its lattice on when you leave it.</b> The first time you open Assemble or Simulate they take it.</li>
+    <li><b>Model hands its lattice on when you leave it.</b> The first time you open Assemble or Simulate they take it. While it still grows it comes when it is complete.</li>
     <li><b>A workspace that already shows a lattice is asked, never overwritten.</b> If the lattice changes after that, a banner on the view offers <i>Update</i> or <i>Keep this one</i>, and the workspace button gets an orange dot.</li>
     <li><b>Each workspace still loads on its own.</b> Assemble and Simulate open their examples and your files as before; what you open there becomes the shared lattice. The app also starts at a workspace directly: <code>…/weave/#assemble</code>, <code>…/weave/#simulate</code>.</li>
     <li><b>Simulate checks the size first.</b> If the laths of the scene are wider than half the lattice edge a, the structure cannot be woven and the solver chokes on it. Simulate then asks: scale the lattice there so the laths fit (a = 5 lath widths), or open it as it is. The real size is the scale you set in Model or in Assemble (File menu, Model option).</li>
@@ -464,7 +510,7 @@ td, th, li, p{ overflow-wrap:anywhere; }
   </ul>
 
   <h2 id="examples">The examples folder</h2>
-  <p>Every example of the three apps is in <code>weave/examples/</code>: <code>surfaces/</code> (27 surfaces for Model), <code>lattices/</code> (26 lattices for Assemble), <code>scenes/</code> with <code>meshes/</code> (7 scenes for Simulate), <code>previews/</code> (the pictures, a light and a dark one each), <code>examples.json</code> (the list, with the numbers each app needs) and <code>landing.json</code> (what the app opens on, see above).</p>
+  <p>Every example of the three apps is in <code>weave/examples/</code>: <code>surfaces/</code> (27 surfaces for Model), <code>lattices/</code> (26 lattices for Assemble), <code>scenes/</code> with <code>meshes/</code> (8 scenes for Simulate), <code>tutorial/</code> (the ready lattice and run of the snowman), <code>previews/</code> (the pictures, a light and a dark one each), <code>examples.json</code> (the list, with the numbers each app needs) and <code>landing.json</code> (what the app opens on, see above).</p>
   <ul>
     <li><b>To take an example out, delete its file.</b> An entry whose file is not there is left out of the Examples window and of Model's own list. Nothing else to do.</li>
     <li><b>To add one,</b> put the file in its folder and add a line to <code>examples.json</code>. <code>node weave/tools/make_example_previews.js</code> makes the pictures that are missing (the app has to be running).</li>
@@ -540,7 +586,9 @@ python3 weave/tools/import_apps.py --only model        # after a change in web/ 
   <p>Third round, in Chromium at 1440 × 900, 1180 × 820, 820 × 1180, 844 × 390 and 390 × 844, with no error in the console. Selection: click, window, Shift and Cmd, the action bar and each of its actions in the three workspaces, with mouse events, with synthetic trackpad wheel events and with touch events (tap, one finger, hold and drag, pinch), and the Classic setting. Panels: every drawn group opens; Model's three heal switches follow and drive the app's ticks; Post Edit freezes, a click tool edits, Unfreeze asks in its popup and drops the edit; the switches of Display in Model and Assemble; the pattern cards in light and dark; Marker's switch; Simulate's Step and max from the play bar; the Display and Monitor buttons.</p>
   <p>The remaining length and the bar's line (9 Dec), in Chromium: every tick of every sub-step of five plans (ideal cone and a cylinder in the hexagonal weave, ring by ring with three weavers, the star weave, star in rounds) for the numbers and the places of the labels; the label beside its lath from four sides; the three ways a remainder is shown; the tag, the laths tag, a weaver switched off, the dark theme; clicks on the bars with the mouse and taps at the size of an upright iPad. Looked at in light at 1440 × 900, 1180 × 820, 820 × 1180, 390 × 844 and 844 × 390, and in dark at 1440 × 900 only. Not tried on a real iPhone or iPad.</p>
   <p>The landing preset and the dark pictures (10 Dec), in Chromium at 1440 × 900 with <code>tools/test_landing.cjs</code>, 29 checks, no error in the console: each workspace opened fresh lands on the cone with Ji's values (Model's surface, top, scale, size and edge a; Assemble's lattice, scale, Discretise values and its result line; every Material and Model option value of Simulate's scene, its Joints panel with the same 28 pieces and 16 laths); <code>#assemble:cone5</code> keeps its own case; Model's grown lattice is the 103 sites and reaches Assemble at scale 2. The Examples window: in light no dark picture is asked for, in dark every picture is the dark one, and all load. Looked at in light at 1180 × 820, in dark at 1440 × 900, 1180 × 820, 390 × 844 and 844 × 390.</p>
-  <div class="note warn"><b>Not tested yet:</b> a real Mac trackpad (two finger turning is recognised from the kind of wheel events it sends, a guess until tried on the Mac), Safari on a real iPhone or iPad, and WebGPU (the test browser has none, so Simulate ran on its CPU solver). While a workspace is hidden its view stops drawing; a running formation or solve goes on at one frame a second.</div>
+  <p>The tutorial, the snowman as landing preset and the growth notice (26 Dec), in Chromium without a graphics card, no error in the console. <code>test_tutorial.cjs</code>: the whole path with the mouse or a finger at 1440 × 900, 1180 × 820, 820 × 1180, 844 × 390, 390 × 844 and 390 × 664 (what Safari leaves of an upright iPhone), 68 checks at each size, light or dark, and the pictures looked at. <code>test_tutorial_ways.cjs</code>: back and forth, in from another workspace and with another surface, a wrong window, a run started early, a lath length of one's own. <code>test_growing.cjs</code>: the seven ways to leave Model while it grows. <code>test_landing.cjs</code>, and the earlier tests of the relaxed shape, the shared joints, Woven and the remaining length. No one who does not know the app has tried the tutorial yet.</p>
+  <p>The lost graphics chip (26 Dec), <code>test_gpu_loss.cjs</code> in Chromium: the canvas of each workspace lost and given back in light, in dark and with the theme switched meanwhile, the picture compared with the one before; the graphics process of the browser ended with labels, bounding boxes and charts on the page, the whole page compared with the one before in the three workspaces; the same while Model grows and while Simulate runs, with WebGPU in software: both end exactly as a run that was left alone; no new device: the CPU solver goes on; the device lost twice while nothing runs, during a step, and with a reset meanwhile. The canvas of Simulate also in WebKitGTK 2.52, the engine of Safari, without WebGPU. Not on a real iPad.</p>
+  <div class="note warn"><b>Not tested yet:</b> a real Mac trackpad (two finger turning is recognised from the kind of wheel events it sends, a guess until tried on the Mac), Safari on a real iPhone or iPad, and WebGPU on a real graphics chip (only in software, in <code>test_gpu_loss.cjs</code>; everything else ran on the CPU solvers). While a workspace is hidden its view stops drawing; a running formation or solve goes on at one frame a second.</div>
 </main>
 </body>
 </html>

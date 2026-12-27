@@ -269,7 +269,7 @@ export class GpuSolver {
   }
 
   _uploadState(b) {
-    const md = this.models[b], st = md.st, { N, M, K } = this.sizes, L = this.L, PB = this.PB;
+    const md = this.models[b], st = md.st, { N, M, K } = this.sizes, L = this.L, PB = this.PB; md.readAt = st.iteration;
     const i = L.i;
     const put64 = (arr, o, x, bits) => { const [lo, hi] = toI64(x, bits); arr[o] = lo; arr[o + 1] = hi; };
     const xw = new Uint32Array(N * 6), x0w = new Uint32Array(N * 6);
@@ -495,7 +495,7 @@ export class GpuSolver {
       const ms = md.scene.solver.mass_scale, kD = rod.updateBendCoupling(st);
       for (let j = 0; j < M; j++) for (let k = 0; k < 3; k++) md.inertia3[3 * j + k] = ms * Math.max(md.kRotStatic[3 * j + k] + kTw[j] + kD[3 * j + k], 1e-12);
     }
-    st.iteration = c.iter; st.residual = c.resid; md.kePrev = c.kePrev;
+    st.iteration = md.readAt = c.iter; st.residual = c.resid; md.kePrev = c.kePrev;
     md.converged = c.done === 1 && c.resid <= md.scene.solver.tol;
     if (history) await this.readHistory(b);
     else this.histRead[b] = c.histN;

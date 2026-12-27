@@ -7,6 +7,7 @@
 // The search is in model-move.js, off the page's thread. Nothing changes before Accept, and Accept is one step of Undo.
 import * as THREE from 'three';
 import { valenceHex } from '../model/js/colormap.js';
+import { lost } from '../shared/gpu.js';
 import { nearestSite } from '../model/js/latedit.js';
 import { icon } from '../shell/icons.js';
 import { engine, pack, packCarrier, shown, takeOver } from './model-move.js';
@@ -154,7 +155,7 @@ export function movePair(m) {
   /** the row tinted in the accent with an ink outline, faint where the lattice hides it; the two sites ringed, an arrow to
    *  where each one goes; by hand the sites it can step with ringed in the accent, the others stepped back */
   function draw() {
-    const v = view(), s = S(), F = s.frozen, is = on() && !!F, mv = move(), sg = v.layers.singular, k = !is ? '' : [st.sig, mv ? mv.key : '', st.a, st.b, (st.partners || []).join('.'), st.steps.join('.'), v.dark, v.sideSign, sg ? sg.uuid : ''].join('|');
+    const v = view(), s = S(), F = s.frozen, is = on() && !!F, mv = move(), sg = v.layers.singular, k = !is ? '' : [st.sig, mv ? mv.key : '', st.a, st.b, (st.partners || []).join('.'), st.steps.join('.'), v.dark, lost.times, v.sideSign, sg ? sg.uuid : ''].join('|');
     if (k === drawn) return; drawn = k;
     v.visible.pair = true; v._setLayer('pair', null);
     const mine = new Set(is ? [...(mv ? mv.from : []), ...(st.a >= 0 ? [st.a] : []), ...(st.b >= 0 ? [st.b] : []), ...(st.partners || [])] : []);
@@ -190,7 +191,7 @@ export function movePair(m) {
   /** a singular site with its ring (ink: it moves; accent: it can), the empty ring where it goes, the dot where it can go
    *  alone, or a 5 or a 7 that is not there yet, its ring broken */
   function ring(v, kind, val) {
-    const empty = kind === 'ghost' || kind === 'step', key = `${kind}|${empty ? '' : val}|${v.dark}`; let tex = rings.get(key); if (tex) return tex;
+    const empty = kind === 'ghost' || kind === 'step', key = `${kind}|${empty ? '' : val}|${v.dark}|${lost.times}`; let tex = rings.get(key); if (tex) return tex;
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), css = (c) => '#' + c.getHexString(), o = (r) => { x.beginPath(); x.arc(64, 64, r, 0, 2 * Math.PI); };
     o(62); x.fillStyle = css(v.colCanvas); x.fill(); x.lineWidth = empty ? 13 : 9; if (kind === 'born') x.setLineDash([24, 2 * Math.PI * 56 / 9 - 24]); o(empty ? 48 : 56); x.strokeStyle = css(kind === 'partner' ? v.colAccent : v.colFg); x.stroke(); x.setLineDash([]);
     if (kind === 'step') { o(42); x.fillStyle = css(v.colAccent); x.fill(); }

@@ -20,6 +20,12 @@ const ident = (o) => { if (!ids.has(o)) ids.set(o, ++nId); return ids.get(o); };
 const CARD = (id, on, dark) => ({ turn: Math.PI / 2, ground: null, frame: null, ends: true, line: 0.9, inlay: on ? '#ffffff' : '#c9a15a',
   family: on ? ['#ffffff', '#ffffff', '#ffffff'] : ['#459ad4', '#4ba986', '#e98e54'], edge: on ? '#2973c7' : dark ? '#f2f2f0' : '#212324' });
 
+/** The scale that came with a lattice (the preset's, or the shared one's) belongs to it: another lattice that brings no scale
+ *  of its own opens at 1 cm a unit, not at the snowman's 0.0868. A scale the user has set stays as it is */
+function ownScale(m) {
+  const q = m.scaleOf, s = S(m), A = m.WS.app; if (!q || s.raw === q.raw) return; m.scaleOf = null;
+  if (Math.abs(s.scale / q.scale - 1) < 1e-6 && !(s.raw.meta?.scale > 0) && !A.MODELS.some((x) => x.id === s.caseId && x.scale > 0)) { m.$('nb-scale').value = 1; A.setScale(1); }
+}
 /** the landing preset (shared/landing.js): Assemble starts on the preset's lattice, as its Open does (app.js · openFile).
  *  The app has started on its own first case by then; the shell waits (busy) until the preset's lattice is in, so that
  *  this is the first lattice it sees. Not when the address names a case (…/#assemble:torus), nor when another
@@ -34,7 +40,7 @@ async function landAt(m) {
     const d = A.parseMesh(file, await r.arrayBuffer()); if (!d.V.length || !d.F.length) throw new Error('no triangles in the file');
     d.meta.header = d.meta.name; d.meta.name = L.name || file.replace(/\.\w+$/, '');
     A.S.step = 0; A.S.caseId = '__file__';                            // (a pattern chosen later writes the address without a case: the next opening lands here again)
-    const sc = L.scale > 0 ? L.scale : d.meta.scale; if (sc > 0) { A.S.scale = sc; A.saveSettings(); }
+    const sc = L.scale > 0 ? L.scale : d.meta.scale; if (sc > 0) { A.S.scale = sc; A.saveSettings(); m.scaleOf = { raw: d, scale: sc }; }
     A.setLattice(d, d.meta.name);
   } catch (e) { console.warn(`weave: the landing lattice ${L.lattice} could not be opened`, e); }
   m.busy = false;
@@ -73,6 +79,7 @@ export default {
   /** before the app starts: its Display section becomes a panel of its own, and the three parts of 2 Discretization
    *  (material · plan · profile) are marked, so that a rail group can show one of them */
   prepare(m) {
+    if (m.landing?.assemble) { try { const o = JSON.parse(m.WS.storage.getItem('sp.settings') || 'null'); if (o && o.scale) { delete o.scale; m.WS.storage.setItem('sp.settings', JSON.stringify(o)); } } catch (e) { /* none kept */ } }   // the preset sets the scale at every opening: the one kept from the last visit belongs to another lattice
     const sec = m.$('sec-display'), aside = document.createElement('aside'), body = document.createElement('div');
     aside.id = 'wv-display'; body.className = 'side-body wv-pad'; sec.classList.add('wv-solo'); sec.open = true;
     sec.addEventListener('toggle', () => { if (!sec.open) sec.open = true; });
@@ -99,7 +106,9 @@ export default {
     const mk = m.$('mk-switch'), mb = m.root.querySelector('#sec-mark > .body');
     if (mk && mb) mb.prepend(switchRow(m, 'Display', { title: mk.title, get: () => mk.getAttribute('aria-checked') === 'true', set: () => mk.click() }));
     // the play bar: "Direction"
-    const hl = m.root.querySelector('#history .hrow.dir .hlabel'); if (hl) { const i = hl.querySelector('.info'); if (i) { hl.title = i.title; i.remove(); } hl.textContent = 'Direction'; }
+    const hl = m.root.querySelector('#history .hrow.dir .hlabel'); if (hl) { const i = hl.querySelector('.info'); if (i) { hl.title = i.title.replace('the strip crossing there', 'the strip it meets there').replace(/crossing/g, 'knot'); i.remove(); } hl.textContent = 'Direction'; }
+    // the numbers beside them say knots
+    for (const e of [m.$('h-filter'), m.root.querySelector('#history .hspeed'), ...[...m.root.querySelectorAll('.subhead')].filter((h) => h.textContent.trim().startsWith('strips, after the cut')).map((h) => h.querySelector('.info'))]) if (e) e.title = e.title.replace(/crossing/g, 'knot');
     // Display: the lath side is a switch
     const ck = m.$('ck-flip'), rt = rowOf(m, 'sl-turn');
     if (ck && rt) { drop(ck.closest('.row')); rt.before(switchRow(m, 'flip the lath side', { title: ck.closest('label')?.title, get: () => ck.checked, set: () => ck.click() })); }
@@ -182,8 +191,9 @@ export default {
   /** the History bar is the play bar here; the numbers of the app's status line stand at its end, without the file name (it is on the lattice chip) */
   run: { host: '#history .hside', text: (m) => (m.$('st-model')?.textContent || '').replace(/\s+/g, ' ').split(' · ').slice(1).join(' · ') },
   lattice: {
+    begun: (m) => m.WS.app.history?.k > 0,                          // a step of the assembly was made
     current(m) {
-      const s = S(m); if (!s.raw || !s.raw.V) return null;
+      const s = S(m); if (!s.raw || !s.raw.V) return null; ownScale(m);
       return { key: `${ident(s.raw)}:${+(+s.scale).toPrecision(7)}`, name: s.name || s.raw.meta?.name || 'lattice', sites: s.raw.V.length / 3 };
     },
     export(m) {
@@ -196,7 +206,7 @@ export default {
       if (!d.V.length || !d.F.length) throw new Error('no triangles in the file');
       d.meta.header = d.meta.name; d.meta.name = lat.name; if (lat.a > 0 && !d.meta.a) d.meta.a = lat.a;
       A.S.step = 0;
-      const sc = lat.scale > 0 ? lat.scale : d.meta.scale; if (sc > 0) { A.S.scale = sc; A.saveSettings(); }
+      const sc = lat.scale > 0 ? lat.scale : d.meta.scale; if (sc > 0) { A.S.scale = sc; A.saveSettings(); m.scaleOf = { raw: d, scale: sc }; }
       A.setLattice(d, d.meta.name);
       const sel = m.$('sel-case'); if (sel && [...sel.options].some(o => o.value === '__file__')) sel.value = '__file__';
       A.status(`lattice ${lat.name} from ${lat.source ? lat.source[0].toUpperCase() + lat.source.slice(1) : 'a file'}`);

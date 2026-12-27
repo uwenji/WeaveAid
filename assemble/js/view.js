@@ -155,7 +155,7 @@ export class View {
     if (this.layers.cuts) this.layers.cuts.material.color.copy(this.colFg);
     this.labelCache.clear();
     if (this.nav) this.nav.applyTheme();
-    if (this.w) { this.recolour(); this.setStep(this.step, this.tick); if (this.markers) this.setMarkers(this.markers); if (this.centreCells) this.setCentres(this.centreCells); }
+    if (this.w) { this.recolour(); this.setBBox(); this.setStep(this.step, this.tick); if (this.markers) this.setMarkers(this.markers); if (this.centreCells) this.setCentres(this.centreCells); }
   }
 
   resize() {

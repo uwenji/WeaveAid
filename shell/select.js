@@ -70,6 +70,10 @@ export function attach(m) {
     const lo = I.l + 8, hi = Math.max(lo, r.width - I.r - w - 8);
     let bx = Math.max(lo, Math.min(hi, x - r.left + 14)), by = y - r.top + 16;
     if (by + h > r.height - I.b - 8) by = y - r.top - h - 14;
+    for (const e of [m.pill || m.$('history'), document.querySelector('#wv-guide .wg-line:not([hidden])')]) {   // clear of the play bar, and of the line of the tutorial
+      const q = e?.getBoundingClientRect(); if (!q || !q.width || bx > q.right - r.left + 6 || bx + w < q.left - r.left - 6 || by + h < q.top - r.top - 6 || by > q.bottom - r.top) continue;
+      const up = Math.min(by, y - r.top - h - 14, q.top - r.top - h - 8); by = up >= 8 ? up : q.bottom - r.top + 8;
+    }
     bar.style.left = Math.round(bx) + 'px'; bar.style.top = Math.round(Math.max(8, by)) + 'px';
   }
   bar.addEventListener('pointerdown', (e) => e.stopPropagation());

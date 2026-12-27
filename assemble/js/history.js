@@ -114,8 +114,8 @@ export class History {
       const cls = ['hs', st.kind]; if (st.guest) cls.push('guest'); if (st.placed) cls.push('placed'); if (st.closes) cls.push('closes'); if (st.closes && !st.rim && st.valence !== 6) cls.push('sing'); if (st.kind === 'close' && !st.nTicks) cls.push('empty');
       const poly = st.closes ? cellGlyph(st.valence, st.rim, 16, plan.kind !== 'sequence' && st.cellIdx === 0 && K === 1 ? START_FILL : null) : '';
       let g1 = '', g2 = '', title;
-      if (st.kind === 'add') { g1 = poly; g2 = lathGlyph(st.cont ? 'cont' : 'add', 16, colourOf ? colourOf(st.piece.id)[0] : '#E8C25A'); if (st.cont) cls.push('cont'); title = `${st.k + 1}: ${st.piece.label} · ${st.nNewCross} crossing${st.nNewCross === 1 ? '' : 's'}`; }
-      else if (st.kind === 'lay') { g1 = poly; g2 = st.closes ? (st.sameFamily ? lathGlyph('cross') : '') : lathGlyph('lay'); title = `${st.k + 1}: ${st.nNewCross} crossing${st.nNewCross === 1 ? '' : 's'} between strips in hand`; }
+      if (st.kind === 'add') { g1 = poly; g2 = lathGlyph(st.cont ? 'cont' : 'add', 16, colourOf ? colourOf(st.piece.id)[0] : '#E8C25A'); if (st.cont) cls.push('cont'); title = `${st.k + 1}: ${st.piece.label} · ${st.nNewCross} knot${st.nNewCross === 1 ? '' : 's'}`; }
+      else if (st.kind === 'lay') { g1 = poly; g2 = st.closes ? (st.sameFamily ? lathGlyph('cross') : '') : lathGlyph('lay'); title = `${st.k + 1}: ${st.nNewCross} knot${st.nNewCross === 1 ? '' : 's'} between laths in hand`; }
       else if (st.kind === 'close') { g1 = poly; g2 = st.sameFamily ? lathGlyph('cross') : ''; title = `${st.k + 1}: woven by its neighbours`; }
       else { g1 = lathGlyph('done'); title = `${st.k + 1}: the weave is complete`; }
       // the weave meets itself in this step (shape.js planTopology): a ring on the chip — a loop round the shape, or round a patch still open
@@ -233,6 +233,6 @@ export class History {
   }
   stopSeq() {
     this.seqPlaying = false; if (this.seqTimer) clearTimeout(this.seqTimer); this.seqTimer = null;
-    const p = $('d-play'); if (!p) return; p.classList.remove('on'); p.title = 'play the crossings of this step (⇧space)'; p.querySelector('.ic-play').hidden = false; p.querySelector('.ic-pause').hidden = true;
+    const p = $('d-play'); if (!p) return; p.classList.remove('on'); p.title = 'play the knots of this step (⇧space)'; p.querySelector('.ic-play').hidden = false; p.querySelector('.ic-pause').hidden = true;
   }
 }
