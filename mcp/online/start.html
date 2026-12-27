@@ -45,13 +45,13 @@ code{ display:block; font:14px/1.4 "IBM Plex Mono",Menlo,monospace; background:v
 <section>
 <h2>3 · Then say what you want</h2>
 <code>Grow a lattice on the snowman, 30 cm high, edge a of 4 cm. Then plan the weaving with laths of 1 m.</code>
-<p class="dim">Claude asks before it uses WeaveAid the first time. In the chat, WeaveAid has to be on under + › Connectors.</p>
+<p class="dim">Claude asks before it uses WeaveAid the first time. In the chat, WeaveAid online has to be switched on under + › Connectors.</p>
 </section>
 <p class="dim">This is a trial. Your lattices stay in your browser. The commands and answers between Claude and the page pass through this address, which keeps them only until they are delivered.</p>
 </main>
 <script>
 const mcp = location.origin + '/mcp'; document.getElementById('url').textContent = mcp;
-document.getElementById('add').href = 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' + encodeURIComponent('WeaveAid') + '&connectorUrl=' + encodeURIComponent(mcp);
+document.getElementById('add').href = 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' + encodeURIComponent('WeaveAid online') + '&connectorUrl=' + encodeURIComponent(mcp);
 if (/iPhone|Android.*Mobile/.test(navigator.userAgent)) document.getElementById('page').before(document.getElementById('phone'));   // what fits this device first
 </script>
 </body>
