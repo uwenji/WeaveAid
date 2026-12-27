@@ -154,7 +154,7 @@ function contactForces(ctx, out) {
 function reactions(ctx, out) {
   const { st, results: r, opts, P } = ctx;
   const fl = r.floor && r.floor.nodes ? r.floor : null;              // the ground's forces on the nodes that rest on it
-  if ((!r.reactions || !r.reactions.size) && !fl) { out.info = r.floor ? 'reactions: none (no anchors, nothing on the ground)' : 'reactions: none (no anchors)'; return; }
+  if ((!r.reactions || !r.reactions.size) && !fl) { out.info = r.floor ? 'reactions: none (no support, nothing on the ground)' : 'reactions: none (no support)'; return; }
   const rows = [];
   for (const [fk, v] of r.reactions || []) { const i = st.nodeFrameIds.get(fk); if (i === undefined) continue; rows.push({ i, F: [v[0], v[1], v[2]], mag: Math.hypot(v[0], v[1], v[2]) }); }
   const nAnch = rows.length;

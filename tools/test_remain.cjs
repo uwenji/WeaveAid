@@ -193,7 +193,7 @@ async function lines(touch) {
   const k = await s.asm((m, app, S, root) => [...root.querySelectorAll('#len-pieces rect.bar')].findIndex((b) => !b.classList.contains('sel')));
   await hit('#len-pieces rect.bar', k); st = await s.state(); t = await tip('#len-pieces rect.bar', k);
   const partial = await s.asm((m, app, S) => { const pc = S.plan.pieceList[S.selSet[0]]; return S.plan.pieces[pc.strand].list.length > 1; });
-  ok(st.lines.strip === t && /: [\d.]+ cm · \d+ crossings/.test(t), `a ${touch ? 'tap' : 'click'} on a strip's bar writes what that bar says in place of "1 strip selected": "${t}"`, st.lines);
+  ok(st.lines.strip === t && /: [\d.]+ cm · \d+ knots/.test(t), `a ${touch ? 'tap' : 'click'} on a strip's bar writes what that bar says in place of "1 strip selected": "${t}"`, st.lines);
   ok(partial ? st.lines.strand === '' : /^strand /.test(st.lines.strand), 'the strands line goes when only a part of a strand is selected', [partial, st.lines.strand]);
   ok(await s.asm((m, app, S, root) => { const b = root.getElementById('btn-lensel-clear'), r = b.getBoundingClientRect(); return r.width > 0 && !root.getElementById('ro-lensel').hidden; }), '"clear" stays beside it');
   // a lath picked in the view
@@ -210,7 +210,7 @@ async function lines(touch) {
     const hover = await s.asm((m, app, S, root) => root.querySelectorAll('#len-strands rect.bar title').length);
     ok(hover > 0, 'the bars keep their hover text for the mouse');
     await s.lattice('cone5', 'hex'); await hit('#len-strands rect.bar', 2); st = await s.state();
-    ok(/^strand 3 of \d+: .* · 1 strip( · (not yet|woven|in hand))?$/.test(st.lines.strand) && /: [\d.]+ cm · \d+ crossings/.test(st.lines.strip), 'a strand of one strip: its line under the strands chart, the strip\'s under the strips chart', st.lines);
+    ok(/^strand 3 of \d+: .* · 1 strip( · (not yet|woven|in hand))?$/.test(st.lines.strand) && /: [\d.]+ cm · \d+ knots/.test(st.lines.strip), 'a strand of one strip: its line under the strands chart, the strip\'s under the strips chart', st.lines);
   }
   ok(!s.errs.length, 'nothing in the console', s.errs.slice(0, 4));
   await s.b.close();

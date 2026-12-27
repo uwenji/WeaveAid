@@ -1,15 +1,16 @@
 {
-  "about": "What the app opens on (Ji, 10 Dec 2026): the sharp v4 cone, 40 x 40 x 20 cm, cut from 100 cm laths with 6 cm joints. Each workspace starts on its file below, with these settings. The keys are explained in shared/landing.js and in readme.html. Delete this file and each workspace starts on its own example again.",
+  "about": "What the app opens on (26 Dec 2026): the snowman that Ji wove, 30 cm tall, its lattice complete, cut from 100 cm laths with 6 cm joints. Each workspace starts on its file below, with these settings. The keys are explained in shared/landing.js and in readme.html. The cone it opened on before is in landing-cone.json: copy that file over this one to have it back. Delete this file and each workspace starts on its own example.",
   "model": {
-    "surface": "v4Cone_sharp",
-    "top": "+y",
-    "scale": 2
+    "surface": "snowmen",
+    "top": "+z",
+    "scale": 0.08684059,
+    "grown": "tutorial/snowman.json"
   },
   "assemble": {
-    "lattice": "lattices/v4Cone_sharp_v4_103v.obj"
+    "lattice": "lattices/snowmen_v3_163v_frozen.obj"
   },
   "simulate": {
-    "scene": "scenes/v4Cone_sharp.json"
+    "scene": "scenes/snowmen.json"
   },
   "discretisation": {
     "lath": 100,

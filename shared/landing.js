@@ -5,6 +5,8 @@
 //   model           surface   the name of a surface in examples.json (surfaces), opened at the start
 //                   top       the axis that is the top of the model (+z, -z, +y, -y, +x, -x), as in Model option
 //                   scale     centimetres per model unit, as in Model option (× model units)
+//                   grown     (optional) the lattice, ready (shared/ready.js): Model opens with it complete. Without it
+//                             Model grows its lattice from the first site when the page opens
 //   assemble        lattice   a lattice file in examples/ (OBJ or STL); its scale is read from the file
 //                   scale     (optional) centimetres per model unit, when the file gives none or another one
 //   simulate        scene     a scene file in examples/ (JSON, as Simulate saves it: File, Export, Scene); its lattice

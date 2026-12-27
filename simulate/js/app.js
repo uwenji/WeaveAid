@@ -12,6 +12,7 @@ import { buildTopology, fkey, fsplit, overFrame, underFrame } from './topology.j
 import { UnitSystem } from './units.js';
 import { CpuSolver, Floor } from './solver_cpu.js';
 import { GpuSolver, getDevice } from './solver_gpu.js';
+import { deviceGone, newDevice, repeats } from '../../shared/gpu.js';
 import { resolveSelector, anchorMasks, nodeQuats, nodeFrames } from './model.js';
 import { toFrame } from './quat.js';
 import { View } from './view.js';
@@ -130,7 +131,7 @@ function resetModel(opts = {}) {
 function makeGpu() {
   try {
     A.gpu = new GpuSolver(A.device, [A.model], { perSubmit: 64 });
-    A.gpu.compileInfo().then((msgs) => { const err = msgs.filter(m => m.startsWith('error')); if (err.length) { console.error(err.join('\n')); status('WebGPU shader errors — switched to the CPU solver', 'warn'); setBackend('cpu'); } });
+    const g = A.gpu; g.compileInfo().then((msgs) => { if (A.gpu !== g || gpuBack) return; const err = msgs.filter(m => m.startsWith('error')); if (err.length) { console.error(err.join('\n')); status('WebGPU shader errors — switched to the CPU solver', 'warn'); setBackend('cpu'); } });
   } catch (e) {
     console.error(e); status('WebGPU solver failed (' + e.message + ') — CPU solver', 'warn'); A.gpu = null; A.backend = 'cpu';
     qsa('#backend-chips .chip').forEach(c => c.classList.toggle('on', c.dataset.backend === 'cpu')); updateBackendReadout?.();
@@ -162,6 +163,25 @@ function updateBackendReadout() {
     ? `f32 arithmetic with 64-bit fixed-point positions, frames, contact parameters and force sums${g ? ` (2^-${g.PB} length, 2^-${g.FB} force)` : ''}; exact, order-independent accumulation — bit-reproducible on this GPU. Contacts stiffer than ~k·w·6e-8 per crossing leave a residual floor: <span class="acc">f64 polish</span> finishes on the CPU.`
     : 'double precision on the CPU — the reference solver (the WebGPU solver runs the same algorithm in f32 with exact fixed-point sums)';
 }
+/** the device is gone: a new one takes over the state the page has read last; without one the CPU solver goes on. A run goes on
+ *  by itself (solveChunk), on the CPU solver until the new device is there */
+let gpuBack = null, gpuOut = false; const again = repeats();
+const gpuWatch = () => { const dev = A.device; dev?.lost.then(() => gpuAgain(dev)); };
+const gpuDrop = () => { if (!A.gpu) return; A.gpu = null; if (A.model) A.model.st.iteration = A.model.readAt; };
+const gpuAgain = (dev) => {
+  if (A.device !== dev || gpuBack) return gpuBack;
+  gpuDrop();
+  return gpuBack = newDevice(getDevice).then((d) => {
+    const was = A.backend; gpuBack = null; if (d && gpuOut) { d.destroy(); d = null; }
+    A.device = d; A.gpuAvailable = !!d; gpuWatch();
+    if (A.backend === 'webgpu') { gpuDrop(); if (!d) A.backend = 'cpu'; else if (A.model) makeGpu(); }
+    if (!d) status('WebGPU is gone: the CPU solver goes on', 'warn');
+    qsa('#backend-chips .chip').forEach(c => { c.classList.toggle('on', c.dataset.backend === A.backend); if (c.dataset.backend === 'webgpu') c.disabled = !d; });
+    updateBackendReadout(); updateStatus(); if (!d || A.backend !== was) calib?.onBackend();
+  });
+};
+/** a step failed: was it for the device? Then a new one is there now, or the CPU solver */
+const gpuFailed = async (dev) => { if (!await deviceGone(dev)) return false; gpuOut ||= again(A.model, A.model.readAt); await gpuAgain(dev); return true; };
 const waitIdle = async () => { while (A.busy) await new Promise(r => setTimeout(r, 10)); };
 /** run fn with the solve loop held off (no chunk can start in between) */
 async function exclusive(fn) { await waitIdle(); A.busy = true; try { return await fn(); } finally { A.busy = false; } }
@@ -184,7 +204,7 @@ async function syncSolver() {
     try {
       A.model.rebuildGoals();
       if (A.gpu) { try { A.gpu.updateParams(0); } catch (e) { disposeGpu(); makeGpu(); } }
-      status('live update: loads / anchors / material applied to the running state (Reset restarts from the woven geometry)');
+      status('live update: loads, supports and material applied to the running state (Reset restarts from the woven geometry)');
     } catch (e) { status(`live update failed (${e.message}) — Reset`, 'warn'); }
   } else if (A.gpu) A.gpu._uploadParams(0);
   A.goalSig = sig; A.paramSig = psig;
@@ -207,7 +227,7 @@ function stopRun() { A.running = false; const b = $('btn-run'); if (b) { b.textC
 
 async function solveChunk() {
   if (A.busy || !A.model) return;
-  A.busy = true;
+  A.busy = true; const dev = A.gpu?.dev;
   try {
     await syncSolver();
     const t0 = performance.now(), m = A.model, sp = A.scene.solver;
@@ -229,8 +249,10 @@ async function solveChunk() {
       if (m.converged || m.st.iteration >= A.runUntil) { stopRun(); proto.onRunEnd(); finishRun(); }
     }
     A.elapsed += (performance.now() - t0) / 1000;
-  } catch (e) { console.error(e); status('solver error: ' + e.message, 'warn'); stopRun(); }
-  finally { A.busy = false; }
+  } catch (e) {
+    if (await gpuFailed(dev)) return;                                        // the run goes on with the next frame
+    console.error(e); status('solver error: ' + e.message, 'warn'); stopRun();
+  } finally { A.busy = false; }
 }
 
 /** Step: n iterations (stops early at convergence) */
@@ -238,13 +260,13 @@ async function stepN(n) {
   if (!A.model || A.busy) return;
   stopRun();
   n = proto.clampStep(n);                                            // never past the end of a pending settle
-  A.busy = true;
+  A.busy = true; const m = A.model, dev = A.gpu?.dev, end = m.st.iteration + n;
   try {
     await syncSolver();
     const t0 = performance.now();
     if (A.gpu) {                                                     // GPU: a few synced chunks, so the knot charts cover the step
       const ch = Math.max(256, Math.ceil(n / 12));
-      for (let left = n, first = true; left > 0;) { const k = Math.min(ch, left); const ctl = (await A.gpu.step(k, { force: first }))[0]; first = false; left -= k; if (left > 0 && khist.K) { await syncFromGpu(); recordKnots(); } if (ctl && ctl.done === 1) break; }
+      for (let left = n, first = true; left > 0 && A.model === m;) { const k = Math.min(ch, left); const ctl = (await A.gpu.step(k, { force: first }))[0]; first = false; left -= k; if (left > 0 && khist.K) { await syncFromGpu(); recordKnots(); } if (ctl && ctl.done === 1) break; }
       await syncFromGpu();                                           // the host model carries the final state
     }
     else {                                                           // in chunks, so that the knot charts cover the step
@@ -253,8 +275,10 @@ async function stepN(n) {
       for (let left = n; left > 0 && !A.model.converged;) { const k = Math.min(ch, left); A.model.step(k); left -= k; recordKnots(); }
     }
     A.elapsed += (performance.now() - t0) / 1000;
-    afterSteps(); proto.onRunEnd(); finishRun();
-  } finally { A.busy = false; }
+    afterSteps(); proto.onRunEnd(); finishRun(); return;
+  } catch (e) { if (A.model === m && !await gpuFailed(dev)) throw e; } finally { A.busy = false; }
+  await new Promise(r => setTimeout(r, 30));                          // the rest of the step, unless something else was asked for meanwhile
+  if (A.model === m && !A.running && !A.busy && m.st.iteration < end) await stepN(end - m.st.iteration);
 }
 
 function afterSteps() {
@@ -319,7 +343,7 @@ const cssv = (n) => getComputedStyle(WS.host).getPropertyValue(n).trim();
 // =========================================================================================================== results
 async function refreshResults() {
   if (!A.model) return;
-  if (A.gpu && !A.running) await syncFromGpu();
+  if (A.gpu && !A.running) { const dev = A.gpu.dev; try { await syncFromGpu(); } catch (e) { if (!await gpuFailed(dev)) throw e; } }
   A.results = A.model.results();
   A.dirty.results = false;
   display.applyColouring(); display.refreshDiagram(); updateExtremes(); calib?.onResults?.(); disc?.onResults();
@@ -423,7 +447,7 @@ function updateSelectionReadouts() {
   const n = A.selection.length, last = A.selection[n - 1];
   const txt = n ? `${n} selected · last (${last[0]}, ${last[1]}) ${A.topo.isOver(last[0], last[1]) ? 'over' : 'under'}` : '';
   qsa('.sel-readout').forEach(el => { el.textContent = txt; });
-  $('btn-addload').textContent = `Add to selection (${n})`; $('btn-addanchor').textContent = `Add for selection (${n})`;
+  $('btn-addload').textContent = `Add to selection (${n})`; $('btn-addanchor').textContent = `Add support (${n})`;
   updateAssignReadout(); updateZExtent();
 }
 /** the height range of the crossing frames as displayed (the placeholders of the Z-range boxes) */
@@ -450,7 +474,7 @@ function boxSelect(x0, y0, x1, y1, add = false, remove = false) {
   const inside = view.nodesInRect(x0, y0, x1, y1, st.nodeFrameIds.values());
   const frames = []; for (const [fk, nid] of st.nodeFrameIds) if (inside.has(nid)) frames.push(fsplit(fk));
   mergeSelection(frames, remove ? 'remove' : add ? 'add' : 'replace');
-  status(`box: ${frames.length} frame(s) ${remove ? 'removed' : add ? 'added' : 'selected'} · ${A.selection.length} selected`);
+  status(`window: ${frames.length} ${remove ? 'taken off' : add ? 'added' : 'selected'}${remove || add ? ` · ${A.selection.length} selected` : ''}`);
 }
 function mergeSelection(frames, how) {
   const cur = new Map(A.selection.map(f => [selKey(f), f]));
@@ -694,7 +718,7 @@ function updateSummaries() {
   $('sum-material').textContent = `${sc.units} · E ${fmt(sc.material.E, 3)} · ${fmt(sc.section.width, 4)}×${fmt(sc.section.height, 4)}${sc.hasPieceGroups ? ` · ${Object.keys(sc.hybrid.pieces).length} piece${Object.keys(sc.hybrid.pieces).length === 1 ? '' : 's'}` : ''}`;
   $('sum-contact').textContent = `μ ${fmt(sc.contact.mu, 3)} · k ${fmt(sc.contact.strength, 3)}${sc.contact.locked ? ' · locked' : ''}`;
   $('sum-loads').textContent = `${sc.loads.gravity.enabled ? 'gravity · ' : ''}${sc.loads.point.length} point`;
-  $('sum-anchors').textContent = `${sc.anchors.length} anchor${sc.anchors.length === 1 ? '' : 's'}${sc.floor.enabled && sc.floor.z != null ? ' · ground' : ''}`;
+  $('sum-anchors').textContent = `${sc.anchors.length} support${sc.anchors.length === 1 ? '' : 's'}${sc.floor.enabled && sc.floor.z != null ? ' · ground' : ''}`;
   updateFloorReadout();
   $('sum-solve').textContent = A.backend === 'webgpu' ? 'WebGPU' : 'CPU f64';
   $('sum-utm').textContent = probeOf(sc) ? `probe (${sc.utm.probe.frame})` : '';
@@ -726,7 +750,7 @@ function updateFloorReadout() {
   const s = g.summary(), An = A.model.anchors, free = An.fixedNodes.length === 0 && An.rotClamps.length === 0;
   const Lc = A.model.loads.const, W = [0, 0, 0]; for (let i = 0; i < Lc.length; i++) W[i % 3] += Lc[i];
   const v3 = (a) => `(${a.map(v => fmt(v, 4)).join(', ')})`;
-  el.textContent = `on the ground: ${s.nodes} node${s.nodes === 1 ? '' : 's'}${s.slipping ? ` (${s.slipping} sliding)` : ''} · ΣF ${v3(s.sum)} ${u.force}\nloads Σ ${v3(W)} ${u.force}${free ? ' · no anchors: the model is free to fall, slide and tip' : ''}`;
+  el.textContent = `on the ground: ${s.nodes} node${s.nodes === 1 ? '' : 's'}${s.slipping ? ` (${s.slipping} sliding)` : ''} · ΣF ${v3(s.sum)} ${u.force}\nloads Σ ${v3(W)} ${u.force}${free ? ' · no support: the model is free to fall, slide and tip' : ''}`;
 }
 /** one point load as an editable row: the components in the load's space (world, or the frame axes X width / Y normal /
  *  Z tangent) and the magnitude, which rescales the vector */
@@ -747,7 +771,7 @@ function renderLists() {
   const sc = A.scene; if (!sc) return;
   const u = sc.units;
   $('list-loads').innerHTML = sc.loads.point.map((pl, i) => loadRow(pl, i, u)).join('') || '<div class="hint">no point loads</div>';
-  $('list-anchors').innerHTML = sc.anchors.map((a, i) => `<div class="item"><span class="grow">${i}: ${selectorLabel(a.select).padEnd(16)} ${fixLabel(a.fix)}</span><button class="lnk" data-sel-anchor="${i}">select</button><button class="x" data-del-anchor="${i}" title="remove">×</button></div>`).join('') || '<div class="hint">no anchors — the model is free</div>';
+  $('list-anchors').innerHTML = sc.anchors.map((a, i) => `<div class="item"><span class="grow">${i}: ${selectorLabel(a.select).padEnd(16)} ${fixLabel(a.fix)}</span><button class="lnk" data-sel-anchor="${i}">select</button><button class="x" data-del-anchor="${i}" title="remove">×</button></div>`).join('') || '<div class="hint">no support yet: the model is free</div>';
 }
 
 // =========================================================================================================== UTM
@@ -856,7 +880,7 @@ async function readFileList(files) {
     if (!A.scene) { sc.addAnchor({ type: 'all_start' }, [1, 1, 1, 0, 0, 0], 'starts'); sc.addAnchor({ type: 'all_end' }, [1, 1, 1, 0, 0, 0], 'ends'); }
     sc.name = m.name.replace(/\.\w+$/, '');
     setScene(sc, new Uint8Array(await m.arrayBuffer()), m.name);
-    status(`new scene on ${m.name} (settings kept from the previous scene; anchors at the strand ends)`);
+    status(`new scene on ${m.name} (settings kept from the previous scene; supports at the strand ends)`);
   }
   if (csvs.length && A.scene) { loadUtmText(await csvs[0].text(), csvs[0].name); $('sec-utm').open = true; }
 }
@@ -936,7 +960,7 @@ async function init() {
   { const js = +store.get('jointStroke', 3.5) || 3.5; $('sl-jstroke').value = js; $('out-jstroke').textContent = js.toFixed(1); view.setJointStroke(js); }
   const theme = store.get('theme', 'auto'); setTheme(theme);
   bindNav(); bindPanels();
-  A.device = await getDevice(); A.gpuAvailable = !!A.device;
+  A.device = await getDevice(); A.gpuAvailable = !!A.device; gpuWatch();
   A.backend = A.gpuAvailable && store.get('backend', 'webgpu') === 'webgpu' ? 'webgpu' : 'cpu';
   qsa('#backend-chips .chip').forEach(c => { c.classList.toggle('on', c.dataset.backend === A.backend); if (c.dataset.backend === 'webgpu' && !A.gpuAvailable) c.disabled = true; });
   updateBackendReadout(); updateStatus();
@@ -1140,7 +1164,7 @@ function bindPanels() {
   $('btn-addanchor').onclick = () => {
     if (!A.selection.length) { status('select first: click a lath beside a knot', 'warn'); return; }
     const sel = A.selection.length === 1 ? { type: 'frame', id: [...A.selection[0]] } : { type: 'knots', ids: A.selection.map(f => [...f]) };
-    A.scene.addAnchor(sel, fixMask()); refreshOverlays(); onSceneEdited(); status(`anchor added: ${A.selection.length} frame(s)`);
+    A.scene.addAnchor(sel, fixMask()); refreshOverlays(); onSceneEdited(); status(`support added at the selection (${A.selection.length})`);
   };
   qsa('[data-anchorsel]').forEach(b => { b.onclick = () => { A.scene.addAnchor({ type: b.dataset.anchorsel }, fixMask(), b.dataset.anchorsel); refreshOverlays(); onSceneEdited(); }; });
   $('list-anchors').onclick = (e) => {
@@ -1150,7 +1174,7 @@ function bindPanels() {
   };
   // ground: a goal edit like the anchors — applied to the running state at the next Run / Step
   const floorEdit = (msg) => { syncFloorInputs(); refreshOverlays({ keepLists: true }); onSceneEdited(); if (msg) status(msg); };
-  const floorSays = () => { const fl = A.scene.floor, u = A.scene.units; return `ground at Z ${fmt(+fl.z, 4)} ${u.length}, μ ${fmt(+fl.mu, 3)}${A.scene.anchors.length ? '' : ' — no anchors: the model is free to fall, slide and tip as a whole'}`; };
+  const floorSays = () => { const fl = A.scene.floor, u = A.scene.units; return `ground at Z ${fmt(+fl.z, 4)} ${u.length}, μ ${fmt(+fl.mu, 3)}${A.scene.anchors.length ? '' : ' — no support: the model is free to fall, slide and tip as a whole'}`; };
   $('ck-floor').onchange = () => {
     const fl = A.scene.floor; fl.enabled = $('ck-floor').checked;
     if (fl.enabled && fl.z == null) fl.z = lowestPoint();              // first time: under the laths as they are
@@ -1179,7 +1203,7 @@ function bindPanels() {
   $('btn-replay').onclick = runReplay; $('btn-replay-stop').onclick = () => replayAbort?.abort();
   // view
   $('theme-switch').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
-  sysDark.addEventListener('change', () => { $('theme-switch').setAttribute('aria-checked', String(isDark())); view.applyTheme(); knots?.renderChips(); drawChart(); });
+  sysDark.addEventListener('change', () => { $('theme-switch').setAttribute('aria-checked', String(isDark())); view.applyTheme(); knots?.renderChips(); drawChart(); calib?.redraw?.(); });
   qsa('#layer-chips .chip').forEach(c => { c.onclick = () => { c.classList.toggle('on'); view.setVisible(c.dataset.layer, c.classList.contains('on')); if (c.dataset.layer === 'frames') refreshOverlays(); }; });
   $('sl-deform').oninput = (e) => { $('out-deform').textContent = e.target.value; view.setDeform(+e.target.value); display.refreshJoints(); display.refreshDiagram(); };
   $('sl-arrow').oninput = (e) => { $('out-arrow').textContent = (+e.target.value).toFixed(1); refreshOverlays(); };

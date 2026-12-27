@@ -478,6 +478,10 @@
    "file": "scenes/v4Cone_sharp.json"
   },
   {
+   "name": "snowman (cm)",
+   "file": "scenes/snowmen.json"
+  },
+  {
    "name": "v5 dome (cm)",
    "file": "scenes/v5dome_cm.json"
   },
