@@ -150,10 +150,11 @@ async function save(f) {
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0))])); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30e3); }
   S.files = S.files.filter((x) => x !== f); if (!S.files.length) S.files = null; draw();
 }
+const guide = () => window.open(new URL('../connect.html', import.meta.url).href, '_blank', 'noopener');
 function panel(anchor) {
   const menu = window.weave.openMenu(anchor, [{ head: 'Claude' }, { html: '<div class="wv-conn"></div>' }], { width: 300 }); if (!menu) return;
   box = menu.querySelector('.wv-conn');
-  box.addEventListener('click', (e) => { const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'go') go(true); else if (c === 'off') { disconnect(); window.weave.closeMenu(); } else if (c === 'copy') { navigator.clipboard?.writeText(`Connect to WeaveAid. The code of my page is ${spoken()}.`).then(() => { S.copied = true; draw(); setTimeout(() => { S.copied = false; draw(); }, 2500); }, () => {}); } else if (c?.startsWith('save ')) save(S.files[+c.slice(5)]); else if (c === 'help') window.open(new URL('../connect.html', import.meta.url).href, '_blank', 'noopener'); });
+  box.addEventListener('click', (e) => { const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'go') go(true); else if (c === 'off') { disconnect(); window.weave.closeMenu(); } else if (c === 'copy') { navigator.clipboard?.writeText(`Connect to WeaveAid. The code of my page is ${spoken()}.`).then(() => { S.copied = true; draw(); setTimeout(() => { S.copied = false; draw(); }, 2500); }, () => {}); } else if (c?.startsWith('save ')) save(S.files[+c.slice(5)]); else if (c === 'help') guide(); });
   if (S.at === 'none') S.at = 'off'; if (S.at === 'off' && !S.note) go(); fill();
 }
 /** Connect; before the list of commands is read, this page does not know yet which way it goes */
@@ -164,6 +165,7 @@ function go(pressed) {
 
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('connect.css', import.meta.url).href; document.head.append(css);
 window.weave.more.push(() => ({ icon: 'connect', label: S.at === 'on' ? 'Claude is connected' : 'Connect to Claude', cur: S.at === 'on', run: () => panel(document.getElementById('wv-more')) }));
+window.weave.more.push(() => ({ icon: 'info', label: 'How to connect MCP', sub: 'WeaveAid with your Claude, step by step', run: guide }));
 const how = performance.getEntriesByType('navigation')[0]?.type, back = store(sessionStorage, ON) && store(sessionStorage, PAGE) && (how === 'reload' || (TOUCH && how === 'back_forward'));
 // a reload comes back by itself; a copy of the tab does not, or it would take the line from the first one. (A phone that
 // threw the page away to save memory loads it again as a step in the history.)
