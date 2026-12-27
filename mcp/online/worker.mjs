@@ -17,14 +17,14 @@ import weaveaid from '../../agent/commands.json';
 import * as view from './view.mjs';
 
 const LIST = weaveaid, APP = LIST.app, V = 1, VERSION = '0.2.0';
-const HOLD = 30e3, CALL = 45e3, KEEP = 15 * 60e3, GONE = 60 * 60e3, BIG = 900 * 1024, SMALL = 4096, LONG = 100e3, QUEUE = 4, RATE = 90, TALK = 240, SOON = 2 * 60e3, DAY = 24 * 60 * 60e3;   // for one page: 90 commands and 240 messages a minute
+const HOLD = 30e3, CALL = 45e3, KEEP = 15 * 60e3, GONE = 60 * 60e3, BIG = 900 * 1024, SMALL = 4096, LONG = 100e3, QUEUE = 4, RATE = 90, TALK = 240, SOON = 20e3, DAY = 24 * 60 * 60e3;   // for one page: 90 commands and 240 messages a minute
 const hex = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 /** as people write it: small letters, without the hyphen, O for 0, I and L for 1 */
 export const tidy = (code) => String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
 const parse = (s) => { try { const d = JSON.parse(s); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
 
 export class Room extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); this.wait = new Map(); this.back = new Set(); this.n = Date.now() % 1e9; this.times = []; this.talk = []; }
+  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); this.wait = new Map(); this.back = new Set(); this.dropped = new Set(); this.n = Date.now() % 1e9; this.times = []; this.talk = []; }
   #page() { return this.ctx.getWebSockets().find((s) => s.deserializeAttachment()?.on) || null; }
   #awake() { const s = this.#page(); return s && !s.deserializeAttachment().away ? s : null; }
   async fetch() {
@@ -51,43 +51,51 @@ export class Room extends DurableObject {
     if (d.t === 'done') {
       const r = d.error != null ? { error: String(d.error).slice(0, 4000) } : { ok: d.ok }, w = this.wait.get(d.id); if (w) { this.wait.delete(d.id); w.end(r); return say({ t: 'ok', id: d.id }); }
       const kept = await this.#kept(), k = kept.find((x) => x.id === d.id); if (!k || k.done) return say({ t: 'ok', id: d.id });   // nobody waits any more: it is told with the next call
-      delete k.args; Object.assign(k, { at: Date.now(), done: true, ...(r.error ? { error: r.error } : { said: JSON.stringify(r.ok?.data ?? {}).length > LONG ? { note: 'The answer was too long to keep. Ask again.' } : r.ok?.data ?? {} }) }); await this.ctx.storage.put('kept', kept); say({ t: 'ok', id: d.id });
+      delete k.args; Object.assign(k, { at: Date.now(), done: true, ...(r.error ? { error: r.error } : { said: JSON.stringify(r.ok?.data ?? {}).length > LONG ? { note: 'The answer was too long to keep. Ask again.' } : { ...r.ok?.data, ...(r.ok?.pictures?.length ? { picture: `not kept: ${APP.id}_picture shows the view as it is now` } : {}) } }) }); await this.ctx.storage.put('kept', kept); say({ t: 'ok', id: d.id });
     }
   }
   #later(id, w) { return { id, cmd: w.cmd, at: Date.now(), ...(w.got ? { got: true } : { args: w.args }) }; }
-  async #kept() { return ((await this.ctx.storage.get('kept')) || []).filter((k) => Date.now() - k.at < KEEP).slice(-12); }
+  async #kept() { const late = (k) => !k.done && !k.got && Date.now() - k.at > KEEP; return ((await this.ctx.storage.get('kept')) || []).slice(-12).map((k) => (late(k) ? { id: k.id, cmd: k.cmd, at: k.at, done: true, error: `Not done: ${APP.name} did not come to the front within ${KEEP / 60e3} minutes.` } : k)); }
   /** the page is there (again): whoever waits goes on, and what was kept is done now */
   async #here(s) {
     // what has no answer yet is sent (again): the page knows a number that it has seen. "again": it had arrived before
     const kept = await this.#kept(), send = (id, k) => { try { s.send(JSON.stringify({ t: 'do', id, cmd: k.cmd, args: k.args || {}, ...(k.got ? { again: true } : {}) })); } catch { /* closed: the next one */ } };
     for (const k of kept) if (!k.done) send(k.id, k); for (const [id, w] of this.wait) { w.s = s; send(id, w); }
-    for (const f of [...this.back]) f();
+    await this.ctx.storage.delete('vain'); for (const f of [...this.back]) f();
   }
   webSocketClose(s) { this.#left(s); } webSocketError(s) { this.#left(s); }
   #left(s) {
-    const on = s.deserializeAttachment()?.on; try { s.serializeAttachment({ on: false }); } catch { /* closed */ } if (!on || this.#page()) return; this.ctx.storage.setAlarm(Date.now() + GONE); this.ctx.storage.put('left', Date.now());
+    const on = s.deserializeAttachment()?.on; try { s.serializeAttachment({ on: false }); } catch { /* closed */ } if (!on || this.#page()) return; this.ctx.storage.setAlarm(Date.now() + GONE);
     const lost = []; for (const [id, w] of this.wait) if (w.s === s) { this.wait.delete(id); lost.push(this.#later(id, w)); w.end(w.got ? { left: true } : { asleep: true, kept: true }); }
     if (lost.length) this.ctx.blockConcurrencyWhile(async () => this.ctx.storage.put('kept', [...await this.#kept(), ...lost]));   // the page may still finish it and tell when it is back
   }
   async alarm() { if (this.#page() && !(await this.ctx.storage.get('ended'))) return this.ctx.storage.setAlarm(Date.now() + GONE); await this.ctx.storage.deleteAll(); }
 
+  /** the person stopped it in Claude: what has not begun is not done, what is at work stops */
+  async drop(key) {
+    this.dropped.add(key); setTimeout(() => this.dropped.delete(key), 60e3);
+    for (const [id, w] of this.wait) if (w.key === key) { this.wait.delete(id); try { w.s.send(JSON.stringify({ t: 'stop', id })); } catch { /* closed */ } w.end({ stopped: true }); }
+  }
+  /** Claude takes back what still waits for the page */
+  async forget() { const kept = await this.#kept(), open = kept.filter((k) => !k.done && !k.got); if (open.length) await this.ctx.storage.put('kept', kept.filter((k) => !open.includes(k))); return open.map((k) => k.cmd); }
   /** one command. → { ok } | { error } | { asleep, kept } | { none } ; meanwhile: what was done since the last call */
-  async call(cmd, args, read) {
+  async call(cmd, args, read, key) {
     const now = Date.now(); this.times = this.times.filter((t) => now - t < 60e3); if (this.times.length >= RATE) return { error: 'Too many commands in one minute. Wait a moment.' }; this.times.push(now);
     if (!(await this.ctx.storage.get('owner'))) return { none: true }; if (!(await this.ctx.storage.get('met'))) await this.ctx.storage.put('met', true);
-    // a page that sleeps: worth waiting for when it has just gone (the person goes from Claude to WeaveAid), not later
+    // a page that sleeps: worth waiting for, the person may be on the way from Claude to WeaveAid. But not again and again
     let s = this.#awake(); if (!s) {
-      const gone = this.#page()?.deserializeAttachment().away ?? await this.ctx.storage.get('left') ?? 0, full = (await this.#kept()).filter((k) => !k.done && !k.got).length >= QUEUE;
-      await this.#until(full ? 0 : now - gone > SOON ? 1500 : read ? HOLD / 3 : HOLD); s = this.#awake(); if (!(await this.ctx.storage.get('owner'))) return { none: true };
+      const vain = (await this.ctx.storage.get('vain')) || 0, full = (await this.#kept()).filter((k) => !k.done && !k.got).length >= QUEUE;
+      await this.#until(full ? 0 : now - vain < SOON ? 1500 : read ? HOLD / 3 : HOLD); s = this.#awake(); if (!(await this.ctx.storage.get('owner'))) return { none: true }; if (this.dropped.has(key)) return { stopped: true }; if (!s) await this.ctx.storage.put('vain', Date.now());
     }
     const kept = await this.#kept(), done = kept.filter((k) => k.done), extra = done.length ? { meanwhile: done.map(({ cmd, said, error }) => ({ command: cmd, ...(error ? { error } : { answer: said }) })) } : {}; if (s && await this.ctx.storage.get('anew')) { extra.anew = true; await this.ctx.storage.delete('anew'); }
     if (!s) {
-      if (read) return { asleep: true, ...extra }; const open = kept.filter((k) => !k.done && !k.got); if (open.length >= QUEUE) return { asleep: true, full: true, ...extra };
+      if (done.length) await this.ctx.storage.put('kept', kept.filter((k) => !k.done)); const open = kept.filter((k) => !k.done && !k.got); Object.assign(extra, { gone: !this.#page(), waits: open.map((k) => k.cmd) });
+      if (read) return { asleep: true, ...extra }; if (open.length >= QUEUE) return { asleep: true, full: true, ...extra };
       await this.ctx.storage.put('kept', [...kept.filter((k) => !k.done), { id: ++this.n, cmd, args, at: Date.now() }]); return { asleep: true, kept: true, ...extra };
     }
     if (done.length) await this.ctx.storage.put('kept', kept.filter((k) => !k.done));
     const id = ++this.n, r = await new Promise((end) => {
-      const w = { s, cmd, args, got: false, end: (v) => { clearTimeout(t); end(v); } }, t = setTimeout(async () => { this.wait.delete(id); await this.ctx.storage.put('kept', [...await this.#kept(), this.#later(id, w)]); end(w.got ? { working: true } : { asleep: true, kept: true }); }, Math.max(5e3, now + CALL - Date.now()));
+      const w = { s, cmd, args, key, got: false, end: (v) => { clearTimeout(t); end(v); } }, t = setTimeout(async () => { this.wait.delete(id); await this.ctx.storage.put('kept', [...await this.#kept(), this.#later(id, w)]); end(w.got ? { working: true } : { asleep: true, kept: true }); }, Math.max(5e3, now + CALL - Date.now()));
       this.wait.set(id, w); try { s.send(JSON.stringify({ t: 'do', id, cmd, args })); } catch { this.#left(s); }
     });
     return { ...(r.left ? { error: 'WeaveAid went to sleep or was closed while it worked. Ask the person to bring it to the front, then look again before going on.' } : r), ...extra };
@@ -99,15 +107,17 @@ export class Room extends DurableObject {
 const INSIDE = /^https:\/\/([a-z0-9-]+\.)+claudemcpcontent\.com$/;                              // where Claude puts a page that it shows in a conversation
 const text = (t) => ({ type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t) });
 const PAGE = { type: 'string', minLength: 8, maxLength: 40, description: 'the code that the WeaveAid page of this person shows under ⋯ › Connect to Claude, for example K7Q2M-X9P4T. The same one in every call; ask the person for it once' };
-const HOW = [`${APP.name} is not connected. Tell the person, in your own words:`, `1. Open ${APP.open.at(-1)} on the device they want to see it on.`, `2. Open ${APP.connect}.`, '3. Give you the code it shows, or press "Copy for Claude" there and paste it here.'].join('\n');
+const place = (env, link) => (env.APP === 'here' ? link + '/' : env.APP || APP.open.at(-1));       // where WeaveAid itself is
+const HOW = (app) => [`${APP.name} is not connected. Tell the person, in your own words:`, `1. Open ${app} on the device they want to see it on.`, `2. Open ${APP.connect}.`, '3. Give you the code it shows, or press "Copy for Claude" there and paste it here.'].join('\n');
 const ASLEEP = `${APP.name} is not in front on this device, so it sleeps.`;
-async function run(env, c, { page, ...args }) {
-  const code = tidy(page); if (code.length !== 10 && code.length !== 30) return { content: [text(`This is not a code of ${APP.name}: it has ten letters and digits. ${HOW}`)], isError: true };
+async function run(env, c, { page, forget_waiting, ...args }, app, signal, stay) {
+  const code = tidy(page); if (code.length !== 10 && code.length !== 30) return { content: [text(`This is not a code of ${APP.name}: it has ten letters and digits. ${HOW(app)}`)], isError: true };
   if (c.input.wait_s) args.wait_s = Math.min(args.wait_s ?? 35, 35);                                        // the page answers before Claude's app loses patience
-  const room = env.ROOMS.get(env.ROOMS.idFromName(await hex(`${APP.id} ${code}`))), r = await room.call(c.name, args, !!c.read);
-  if (r.none) return { content: [text(`No page with this code. It may have been closed for long, or the code is mistyped. ${HOW}`)], isError: true };
-  const more = { ...(r.anew ? { loaded_again: `${APP.name} was loaded again since your last command: a lattice or a plan may be gone. Look before you go on.` } : {}), ...(r.meanwhile ? { done_meanwhile: r.meanwhile } : {}) };
-  if (r.asleep) return { content: [text({ ...more, waiting: r.kept ? `${ASLEEP} The command is kept and is done as soon as the person brings ${APP.name} to the front. Tell them that; look again when they are back.` : r.full ? `${ASLEEP} Several commands wait already: ask the person to bring it to the front first.` : `${ASLEEP} Ask the person to bring it to the front, then look again.` })] };
+  const room = env.ROOMS.get(env.ROOMS.idFromName(await hex(`${APP.id} ${code}`))), key = crypto.randomUUID(); signal?.addEventListener('abort', () => stay(room.drop(key).catch(() => {})), { once: true });
+  const back = forget_waiting ? await room.forget() : null, r = await room.call(c.name, args, !!c.read, key); if (r.stopped) return { content: [text('Stopped: this was not done.')], isError: true };
+  if (r.none) return { content: [text(`No page with this code. It may have been closed for long, or the code is mistyped. ${HOW(app)}`)], isError: true };
+  const more = { ...(back ? { taken_back: back } : {}), ...(r.anew ? { loaded_again: `${APP.name} was loaded again since your last command: a lattice or a plan may be gone. Look before you go on.` } : {}), ...(r.meanwhile ? { done_meanwhile: r.meanwhile } : {}) };
+  if (r.asleep) return { content: [text({ ...more, ...(r.waits?.length ? { waiting_before: r.waits } : {}), waiting: `${ASLEEP} ${r.kept ? `The command is kept and is done when the person brings ${APP.name} to the front within ${KEEP / 60e3} minutes. Tell them that; look again when they are back. (${APP.id}_look with forget_waiting takes it back.)` : r.full ? 'Several commands wait already: ask the person to bring it to the front first.' : 'Ask the person to bring it to the front, then look again.'}${r.gone ? ` If it is in front already, it was opened anew and has another code: ask for the one it shows now.` : ''}` })] };
   if (r.working) return { content: [text({ ...more, working: 'Still at work. The answer comes with the next command: look again in a moment.' })] };
   if (r.error) return { content: [text(r.error), ...(Object.keys(more).length ? [text(more)] : [])], isError: true };
   const said = JSON.stringify({ ...more, ...(r.ok?.data ?? {}) }), content = [text(said.length > LONG ? `${said.slice(0, LONG)} … (cut)` : said)];
@@ -120,31 +130,32 @@ const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', fresh = () => [...crypto.getRand
 // made once, not for every request: checking the forms is most of the work, and the free plan gives a request 10 ms
 const TOOLS = LIST.commands.map((c) => {
   const input = { ...c.input }; if (input.wait_s) input.wait_s = { ...input.wait_s, maximum: 35, description: 'the longest wait in seconds, default 35' }; if (c.reads) delete input[c.reads.field];   // files of the person's computer: not from here
+  if (c.name === 'look') input.forget_waiting = { type: 'boolean', description: 'true: take back the commands that still wait for a sleeping page, for example when the person has changed their mind' };
   return { c, name: `${APP.id}_${c.name}`, def: {
     title: c.title, description: c.description + (FILES[c.name] ? ` ${FILES[c.name].said}` : ''),
     inputSchema: fromJsonSchema({ type: 'object', properties: { page: PAGE, ...input }, required: ['page', ...(c.required || [])], additionalProperties: false }),
     annotations: { title: c.title, readOnlyHint: !!c.read, destructiveHint: false, idempotentHint: !!c.read, openWorldHint: false },
   } };
 }), NOTHING = fromJsonSchema({ type: 'object', properties: {}, additionalProperties: false });
-const handler = (env, link) => createMcpHandler(() => {
+const handler = (env, link, stay) => createMcpHandler(() => {
+  const app = place(env, link);
   const srv = new McpServer({ name: 'weaveaid', title: APP.name, version: VERSION }, { instructions: APP.instructions + NOTE });
-  for (const { c, name, def } of TOOLS) srv.registerTool(name, def, (args) => run(env, c, args || {}).catch((e) => { console.error(c.name, e?.message); return { content: [text('The link did not work. Try again in a moment.')], isError: true }; }));
+  for (const { c, name, def } of TOOLS) srv.registerTool(name, def, (args, ctx) => run(env, c, args || {}, app, ctx?.mcpReq?.signal, stay).catch((e) => { console.error(c.name, e?.message); return { content: [text('The link did not work. Try again in a moment.')], isError: true }; }));
   // the page inside the conversation: it comes with a code of its own
-  const app = env.APP === 'here' ? link + '/' : env.APP || APP.open.at(-1);
   srv.registerTool('weaveaid_show', {
     title: 'Show WeaveAid here', description: 'Shows WeaveAid inside this conversation and gives its code ("page") for the other commands. Use it when the person has no WeaveAid page open, on a phone always. The same page stays in the conversation. If it starts again from the beginning (Claude unloads what is far out of sight), it keeps its code but not its lattice: look before you go on.', inputSchema: NOTHING,
     annotations: { title: 'Show WeaveAid here', readOnlyHint: true, destructiveHint: false, openWorldHint: false }, _meta: { ui: { resourceUri: view.uri }, 'ui/resourceUri': view.uri },
   }, () => { const page = fresh(); return { content: [text({ page, note: `WeaveAid opens in the conversation. Use this "page" in every command. If ${APP.name} does not appear, ask the person to open ${app} and to give you the code it shows.` })], structuredContent: { page, link: link.replace(/^http/, 'ws') } }; });
   srv.registerResource('WeaveAid', view.uri, { mimeType: view.mime }, () => ({ contents: [{ uri: view.uri, mimeType: view.mime, text: view.html(app), _meta: { ui: { csp: view.csp(app, link), prefersBorder: false } } }] }));
   return srv;
-}, { keepAliveMs: 10e3, maxRequestBodySize: 64 * 1024, responseMode: 'sse' });
+}, { keepAliveMs: 5e3, maxRequestBodySize: 64 * 1024, responseMode: 'sse' });
 
 export default {
-  async fetch(q, env) {
+  async fetch(q, env, ctx) {
     const u = new URL(q.url), plain = (status, t) => new Response(t + '\n', { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' } });
     if (u.pathname === '/mcp') {
-      if (q.method === 'POST') { const body = await q.text(); if (body.length > 64 * 1024 || /^\s*\[/.test(body)) return plain(400, 'One request at a time.'); q = new Request(q, { body }); }   // no lists of requests: one could hold a hundred commands
-      return handler(env, u.origin).fetch(q);
+      if (q.method === 'POST') { const body = await q.text(); if (body.length > 64 * 1024 || /^\s*\[/.test(body)) return plain(400, 'One request at a time.'); q = new Request(q, { body, signal: q.signal }); }   // no lists of requests: one could hold a hundred commands
+      return handler(env, u.origin, (p) => ctx.waitUntil(p)).fetch(q);
     }
     const id = /^\/page\/([0-9a-f]{64})$/.exec(u.pathname)?.[1];
     if (id) {
@@ -152,6 +163,6 @@ export default {
       const from = q.headers.get('origin'); if (!from || !(APP.origins.includes(from) || (env.ORIGINS || '').split(' ').includes(from) || from === u.origin || INSIDE.test(from))) return plain(403, 'Not from this page.');
       return env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(q);
     }
-    return u.pathname === '/' ? plain(200, `The link between Claude and ${APP.name}. ${APP.name} itself: ${APP.open.at(-1)}`) : plain(404, 'Nothing here.');
+    return u.pathname === '/' ? plain(200, `The link between Claude and ${APP.name}. ${APP.name} itself: ${place(env, u.origin)}`) : plain(404, 'Nothing here.');
   },
 };

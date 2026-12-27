@@ -24,7 +24,7 @@ let titles = {}, box = null, chip = null;
 
 function set(at, note = '') { S.at = at; S.note = note; draw(); }
 function close(note = '', at = 'off') { clearTimeout(S.timer); const w = S.ws; S.ws = null; for (const s of S.stops.values()) s.gone = true; S.stops.clear(); try { w?.close(1000); } catch { /* closed */ } awake.stop(); out.clear(); set(at, note); }
-function disconnect() { if (online() && S.ws?.readyState === 1) S.ws.send('{"t":"bye"}'); store(sessionStorage, ON, null); store(sessionStorage, PAGE, null); S.met = false; close(); }
+function disconnect() { if (online()) { if (S.ws?.readyState === 1 && S.at === 'on') S.ws.send('{"t":"bye"}'); else bye(mine()); } store(sessionStorage, ON, null); store(sessionStorage, PAGE, null); S.met = false; close(); }
 
 function open(again = false) {
   if (online()) return far(again);
@@ -82,6 +82,7 @@ async function far(again) {
     if (d.t === 'ok') { if (d.id != null) out.delete(d.id); else for (const m of out.values()) ws.send(m); return; }
     if (d.t === 'version') { store(sessionStorage, ON, null); return close('This page is older than the link. Reload it.', 'none'); }
     if (d.t === 'replaced') { store(sessionStorage, ON, null); store(sessionStorage, PAGE, null); own = null; return close('A copy of this page took over.'); }
+    if (d.t === 'stop') { seen.add(d.id); const s = S.stops.get(d.id); if (s) s.gone = true; return; }             // the person stopped it in Claude
     if (d.t === 'do' && S.at === 'on') {
       S.met = true; ws.send(JSON.stringify({ t: 'got', id: d.id })); if (seen.has(d.id)) return; seen.add(d.id); if (seen.size > 60) seen.delete(seen.values().next().value);
       if (d.again) return tell({ t: 'done', id: d.id, error: 'WeaveAid was loaded again while this was at work, so it was not finished. Look before you go on.' }); doit(d, tell);
@@ -92,6 +93,12 @@ async function far(again) {
     if (store(sessionStorage, ON) || S.at === 'on') { set('back'); S.timer = setTimeout(() => far(true), Math.min(15e3, 300 * 1.6 ** S.tries++)); } else { awake.stop(); set('none'); } };
 }
 const tell = (d) => { let m = JSON.stringify(d); if (d.t === 'done') { if (m.length > 850e3) m = JSON.stringify({ t: 'done', id: d.id, ok: { data: { ...(JSON.stringify(d.ok?.data ?? {}).length < 90e3 ? d.ok?.data : {}), note: 'The picture or the answer was too big to send.' } } }); out.set(d.id, m); } if (S.ws?.readyState === 1 && S.at === 'on') S.ws.send(m); };
+/** Disconnect while the line is broken: the link hears of it as soon as it can be reached */
+async function bye(me, n = 0) {
+  let ws, done = false; try { ws = new WebSocket(`${at()}/page/${await hex(`${APP} ${me.code}`)}`); } catch { return; } const slow = setTimeout(() => ws.close(), 12e3);
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', v: V, app: APP, token: me.token })); ws.onmessage = ({ data }) => { if (data.includes('"on"')) { done = true; ws.send('{"t":"bye"}'); } };
+  ws.onclose = (e) => { clearTimeout(slow); if (!done && e.code !== 4003 && n < 6) setTimeout(() => bye(me, n + 1), 3e3 * 2 ** n); };
+}
 function wake() {
   if (!online() || !store(sessionStorage, ON) || document.hidden) return; const w = S.ws;
   if (w?.readyState === 1) { w.send('{"t":"here"}'); clearTimeout(pulse); pulse = setTimeout(() => { if (S.ws === w) { w.onclose(); w.close(); } }, 4000); return; }

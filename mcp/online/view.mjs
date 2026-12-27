@@ -42,14 +42,14 @@ function start(home) {
   window.matchMedia = (q) => { const m = media(q); if (!/prefers-color-scheme/.test(q)) return m; const want = /dark/.test(q), is = () => (dark == null ? m.matches : dark === want), wake = new Map(), add = (f) => { const g = () => f({ matches: is(), media: q }); wake.set(f, g); asks.add(g); m.addEventListener('change', g); }, off = (f) => { asks.delete(wake.get(f)); m.removeEventListener('change', wake.get(f)); };
     return { media: q, get matches() { return is(); }, addEventListener: (_, f) => add(f), removeEventListener: (_, f) => off(f), addListener: add, removeListener: off }; };
   // small in the conversation: one button makes it large (Claude wants the person to press it). Large: room for the chat line over it
-  const at = {}, big = document.createElement('button'); big.type = 'button'; big.textContent = 'Open large'; big.style.cssText = 'position:fixed;z-index:99;left:50%;top:64px;transform:translateX(-50%);font:600 15px "IBM Plex Sans",sans-serif;color:#fff;background:#2973c7;border:0;border-radius:22px;padding:11px 20px;box-shadow:0 4px 14px #0004';
+  const at = {}, big = document.createElement('button'); big.type = 'button'; big.textContent = 'Open large'; big.style.cssText = 'position:fixed;z-index:40;left:50%;top:64px;transform:translateX(-50%);font:600 15px "IBM Plex Sans",sans-serif;color:#fff;background:#2973c7;border:0;border-radius:22px;padding:11px 20px;box-shadow:0 4px 14px #0004';
   big.addEventListener('click', () => call('ui/request-display-mode', { mode: 'fullscreen' }).then((r) => fit({ displayMode: r?.mode }), () => {}));
   let high = 0; function fit(c) {
     Object.assign(at, c); const box = at.containerDimensions || {}, h = Math.min(620, box.maxHeight || box.height || 620); if (h !== high && at.displayMode !== 'fullscreen') { high = h; say({ method: 'ui/notifications/size-changed', params: { height: h } }); }
     if (at.theme && (at.theme === 'dark') !== dark) { dark = at.theme === 'dark'; for (const g of [...asks]) g(); }
     const wv = document.getElementById('wv'), s = at.safeAreaInsets; if (!wv) return addEventListener('DOMContentLoaded', () => fit({}), { once: true });
     if (s) { wv.style.inset = `${s.top || 0}px ${s.right || 0}px ${s.bottom || 0}px ${s.left || 0}px`; dispatchEvent(new Event('resize')); }
-    if (at.displayMode === 'inline' && (at.availableDisplayModes || []).includes('fullscreen')) document.body.append(big); else big.remove();
+    if (at.displayMode === 'inline' && (at.availableDisplayModes || []).includes('fullscreen')) wv.append(big); else big.remove();
   }
 }
 export const uri = 'ui://weaveaid/page', mime = 'text/html;profile=mcp-app';

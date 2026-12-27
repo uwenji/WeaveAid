@@ -1,0 +1,9 @@
+// The folder that puts the trial online from a Mac with a double click (put-online/):
+//   node trial.mjs && node pack.mjs <folder>      needs wrangler (npx) to pack the link into one file
+import { execFileSync } from 'node:child_process'; import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import { dirname, join, resolve } from 'node:path'; import { fileURLToPath } from 'node:url'; import { tmpdir } from 'node:os';
+const here = dirname(fileURLToPath(import.meta.url)), to = resolve(process.argv[2]), tmp = mkdtempSync(join(tmpdir(), 'pack-'));
+execFileSync(process.env.WRANGLER || 'npx', [...(process.env.WRANGLER ? [] : ['--yes', 'wrangler@4.177.0']), 'deploy', '--dry-run', '--outdir', tmp, '-c', join(here, 'wrangler.trial.jsonc')], { stdio: 'pipe', env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });
+const page = readdirSync(tmp).find((f) => f.endsWith('index.html')); let js = readFileSync(join(tmp, 'worker.js'), 'utf8'); const n = js.length;
+js = js.replace(/^import (\w+) from "\.\/[^"]*index\.html";$/m, (_, v) => `var ${v} = ${JSON.stringify(readFileSync(join(tmp, page), 'utf8'))};`).replace(/^\/\/# sourceMappingURL.*$/m, ''); if (js.length <= n) throw new Error('the page is not in the link');
+rmSync(to, { recursive: true, force: true }); mkdirSync(to, { recursive: true }); writeFileSync(join(to, 'worker.js'), js); cpSync(join(here, 'trial'), join(to, 'app'), { recursive: true }); cpSync(join(here, 'put-online'), to, { recursive: true });
+const c = readFileSync(join(here, 'wrangler.trial.jsonc'), 'utf8').replace('"main": "worker.mjs",', '"main": "worker.js",\n  "no_bundle": true,').replace('"directory": "trial"', '"directory": "app"'); writeFileSync(join(to, 'wrangler.jsonc'), c); rmSync(tmp, { recursive: true });

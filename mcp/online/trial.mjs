@@ -6,4 +6,5 @@ const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..', '.
 rmSync(to, { recursive: true, force: true });
 for (const d of ['agent', 'assemble', 'examples', 'icons', 'model', 'shared', 'shell', 'simulate', 'workspaces', 'index.html', 'readme.html', 'coi-sw.js', 'sources.json']) cpSync(join(root, d), join(to, d), { recursive: true, filter: (f) => !OUT.test(relative(root, f)) });
 const list = join(to, 'agent', 'commands.json'), d = JSON.parse(readFileSync(list, 'utf8')); d.app.relay = 'here'; writeFileSync(list, JSON.stringify(d, null, 2));
-writeFileSync(join(to, '_headers'), '/*\n  Access-Control-Allow-Origin: *\n');       // as GitHub Pages does: the page inside a conversation fetches its files from here
+cpSync(join(here, 'start.html'), join(to, 'start.html'));                                          // how to add it to Claude, with its own address
+writeFileSync(join(to, '_headers'), '/*\n  Access-Control-Allow-Origin: *\n  X-Robots-Tag: noindex\n');       // as GitHub Pages does: the page inside a conversation fetches its files from here
