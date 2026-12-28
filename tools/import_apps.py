@@ -283,7 +283,7 @@ WORDS = [
 ]
 PATCHES['simulate'] += WORDS
 # the same words in Assemble and Simulate as in the snowman tutorial (26 Dec 2026): a site and a knot, not a cell and a
-# crossing; Anchors is the panel, what is added there is a support
+# crossing, a support and not an anchor (28 Dec 2026: the panel too; workspaces/simulate-text.js changes the words of the page itself)
 PATCHES['assemble'] += [
     ('app.js', '${w.nV} cells · ${w.nE} crossings · ${w.strands.length} strands`;', '${w.nV} sites · ${w.nE} knots · ${w.strands.length} strands`;', 1),
     ('app.js', 'with fewer than ${2 * k + 1} crossings', 'with fewer than ${2 * k + 1} knots', 1),
@@ -305,6 +305,7 @@ PATCHES['simulate'] += [
     ('app.js', "`box: ${frames.length} frame(s) ${remove ? 'removed' : add ? 'added' : 'selected'} · ${A.selection.length} selected`", "`window: ${frames.length} ${remove ? 'taken off' : add ? 'added' : 'selected'}${remove || add ? ` · ${A.selection.length} selected` : ''}`", 1),
     ('diagrams.js', '(no anchors, nothing on the ground)', '(no support, nothing on the ground)', 1),
     ('diagrams.js', "'reactions: none (no anchors)'", "'reactions: none (no support)'", 1),
+    ('export3dm.js', "'WeaveSim::4 supports & loads::anchors', `anchor ${f[0]},${f[1]}`", "'WeaveSim::4 supports & loads::supports', `support ${f[0]},${f[1]}`", 1),
 ]
 # the graphics chip taken away and given back (an iPad, 26 Dec 2026): the solvers of Model and Simulate ask for a new device
 # and go on from the last state the page has read (shared/gpu.js; the pictures are painted again by shell/shell.js · repaint)

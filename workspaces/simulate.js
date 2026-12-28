@@ -1,4 +1,4 @@
-// Simulate: WeaveSim as a workspace. The lattice as a woven structure of laths: loads, anchors, the solver, the Monitor.
+// Simulate: WeaveSim as a workspace. The lattice as a woven structure of laths: loads, supports, the solver, the Monitor.
 // See workspaces/model.js for what a definition holds.
 import { safeName } from '../shared/lattice.js';
 import { optionPanel, rowOf, OPTION, drop, leaveOut } from './common.js';
@@ -161,7 +161,7 @@ export default {
       { icon: 'gravity', label: 'Gravity', click: 'ck-grav', on: checked('ck-grav') },
       { icon: 'point-load', label: 'Point load', focus: 'nb-lmag' },
     ] },
-    { id: 'anchors', name: 'Anchors', icon: 'support', title: 'Anchors: supports, the ground', sections: ['sec-anchors'], bare: true, tools: [
+    { id: 'anchors', name: 'Supports', icon: 'support', title: 'Supports: where the weave is held, and the ground', sections: ['sec-anchors'], bare: true, tools: [
       { icon: 'support', label: 'Add support', click: 'btn-addanchor', title: 'a support for the selection' },
       { icon: 'ground', label: 'Ground', click: 'ck-floor', on: checked('ck-floor') },
     ] },
@@ -198,7 +198,7 @@ export default {
       const btn = (icon, id, label, title) => { const b = m.$(id); return b && !b.disabled ? { icon, label: label || b.textContent.trim(), title, run: () => b.click() } : null; };
       if (a.ctx === 'laths') return a.lathSel.size + a.pieceSel.size ? [btn('material', 'btn-assign', '', 'the selected laths get the material and section of this group')] : [];
       const sel = a.selection, n = sel.length; if (!n) return [];
-      const support = btn('support', 'btn-addanchor', `Add support (${n})`, 'a support at the selected knots, with the fixed directions ticked in Anchors');
+      const support = btn('support', 'btn-addanchor', `Add support (${n})`, 'a support at the selected knots, with the fixed directions ticked in Supports');
       const load = btn('point-load', 'btn-addload', `Add load (${n})`, 'a point load at the selected knots, with the vector and magnitude set in Loads');
       const follow = { icon: 'pick-knots', label: 'Follow in Monitor', title: 'the charts of the Monitor follow these knots', run: () => { m.panels.open('monitor'); m.$('btn-knotsel')?.click(); } };
       const probe = n === 1 ? { icon: 'probe', label: 'Probe here', title: 'the probe of the UTM test presses on this knot', run: () => {

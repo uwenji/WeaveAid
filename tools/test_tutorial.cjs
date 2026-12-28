@@ -70,7 +70,7 @@ const ok = (what, cond, got) => { if (cond) { pass++; console.log('  ok   ' + wh
   await task(2, /Open Simulate/); await ring();
   await task(3, /Press run and wait/, 60000); await shot('run'); await ring(); await draw(false);
   await done(3, /leans over/, 70000, 'it leans over'); await shot('leans');
-  await tip('supports'); await task(4, /Press reset/); await shot('reset'); await ring(); s = await until((s) => s.it === 0, 5000, 'reset'); await until((s) => /^Open Anchors/.test(s.text), 4000, 'then Anchors'); await sleep(300); await ring();
+  await tip('supports'); await task(4, /Press reset/); await shot('reset'); await ring(); s = await until((s) => s.it === 0, 5000, 'reset'); await until((s) => /^Open Supports/.test(s.text), 4000, 'then Supports'); await sleep(300); await ring();
 
   // 6 a window over the base
   s = await task(5, /window over the base/); await shot('window');

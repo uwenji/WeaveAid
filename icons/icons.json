@@ -356,13 +356,13 @@
  {
   "name": "support",
   "label": "Support",
-  "used": "Simulate · Anchors",
+  "used": "Simulate · Supports",
   "no": 62
  },
  {
   "name": "ground",
   "label": "Ground",
-  "used": "Simulate · Anchors",
+  "used": "Simulate · Supports",
   "no": 63
  },
  {

@@ -14,7 +14,7 @@ export const examplesBase = new URL('../examples/', import.meta.url).href;
 export const KINDS = [
   { id: 'surfaces', name: 'Surfaces', ws: 'model', icon: 'surface', blurb: 'A surface for Model to grow a lattice on.' },
   { id: 'lattices', name: 'Lattices', ws: 'assemble', icon: 'lattice', blurb: 'A finished lattice. It opens in Assemble, or in Simulate when you are there.' },
-  { id: 'scenes', name: 'Scenes', ws: 'simulate', icon: 'simulate', blurb: 'A lattice with its loads, anchors and material. It opens in Simulate.' },
+  { id: 'scenes', name: 'Scenes', ws: 'simulate', icon: 'simulate', blurb: 'A lattice with its loads, supports and material. It opens in Simulate.' },
 ];
 const stem = (file) => file.split('/').pop().replace(/\.\w+$/, '');
 const there = (url) => fetch(url, { method: 'HEAD' }).then(r => r.ok).catch(() => false);

@@ -343,7 +343,7 @@ export async function exportRhino({ scene, topo, mesh = null, st = null, results
   if (opt.supports) {
     for (const a of scene.anchors) {
       let fids = []; try { fids = resolveSelector(a.select, topo); } catch (e) { fids = []; }
-      for (const f of fids) w.dot(topo.frameOrigin(f[0], f[1]), fixLabel(a.fix), 'WeaveSim::4 supports & loads::anchors', `anchor ${f[0]},${f[1]}`, { strand: f[0], k: f[1], fix: fixLabel(a.fix), name: a.name || '' });
+      for (const f of fids) w.dot(topo.frameOrigin(f[0], f[1]), fixLabel(a.fix), 'WeaveSim::4 supports & loads::supports', `support ${f[0]},${f[1]}`, { strand: f[0], k: f[1], fix: fixLabel(a.fix), name: a.name || '' });
     }
     const mag = (pl) => Math.hypot(...pl.F);
     const fmax = Math.max(0, ...scene.loads.point.map(mag)) || 1.0;
