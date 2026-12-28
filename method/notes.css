@@ -1,0 +1,19 @@
+/* Weave, the notes page: dates, lists and sources. The rest is pages.css. */
+.wp-nt-dates{ list-style: none; margin: 14px 0 18px; padding: 0; max-width: 54em; }
+.wp-nt-dates li{ position: relative; display: grid; grid-template-columns: 5.6em 6.4em minmax(0, 1fr); gap: 0 14px; padding: 7px 0 7px 26px; font-size: 15px; line-height: 1.45; }
+.wp-nt-dates li::before{ content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+.wp-nt-dates li:first-child::before{ top: 14px; } .wp-nt-dates li:last-child::before{ bottom: calc(100% - 18px); }
+.wp-nt-dates li::after{ content: ''; position: absolute; left: 3px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--dot, var(--accent)); box-shadow: 0 0 0 2px var(--canvas); }
+.wp-nt-dates li[data-ws="model"]{ --dot: var(--fam-b); } .wp-nt-dates li[data-ws="assemble"]{ --dot: var(--fam-c); } .wp-nt-dates li[data-ws="simulate"]{ --dot: var(--fam-a); } .wp-nt-dates li[data-ws="weave"]{ --dot: var(--fg); }
+.wp-nt-dates .d{ font: 400 13px/1.65 var(--font-mono); color: var(--dim-ink); white-space: nowrap; } .wp-nt-dates .w{ font-weight: 600; }
+.wp-nt-list{ margin: 8px 0 16px; padding-left: 1.2em; max-width: 42em; } .wp-nt-list li{ padding: 2px 0; }
+.wp-nt-src{ list-style: none; margin: 8px 0 18px; padding: 0; max-width: 54em; border-top: 1px solid var(--border); }
+.wp-nt-src li{ padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.45; } .wp-nt-src .r{ display: block; overflow-wrap: anywhere; } .wp-nt-src .u{ display: block; color: var(--dim-ink); }
+.wp-nt-lane{ fill: none; stroke-linejoin: round; } .wp-nt-lane.edge{ stroke: var(--canvas); } .wp-nt-lane.a{ stroke: var(--fam-a); } .wp-nt-lane.b{ stroke: var(--fam-b); } .wp-nt-lane.c{ stroke: var(--fam-c); }
+.wp-nt-dot{ fill: var(--canvas); stroke: var(--fg); stroke-width: 1.6; }
+.wp-nt-name{ font: 600 13px/1 var(--font-ui); fill: var(--fg); } .wp-nt-name .was{ font-weight: 400; fill: var(--dim-ink); }
+.wp-nt-bar{ fill: var(--fam-x); opacity: .55; } .wp-nt-bar.us{ fill: var(--accent); opacity: 1; }
+.wp-nt-n{ font: 400 13px/1 var(--font-ui); fill: var(--fg); } .wp-nt-n.us{ font-weight: 600; } .wp-nt-v{ font: 500 12.5px/1 var(--font-mono); fill: var(--fg); }
+@media (max-width: 640px){
+  .wp-nt-dates li{ grid-template-columns: 5.4em minmax(0, 1fr); } .wp-nt-dates .t{ grid-column: 1 / -1; }
+}

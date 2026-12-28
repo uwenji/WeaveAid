@@ -1,0 +1,48 @@
+/* Weave, the method pages: simulate-figures.css, the look of the figures that show the v5 dome (simulate-figures.js).
+   After pages.css and figures-live.css. Line widths as on the other pages: 1, 1.2, 1.5, 2, 3. */
+.wp-dm{ --dm-pale: color-mix(in srgb, var(--fam-x) 26%, var(--panel)); }
+.wp-dm-e{ fill: none; stroke: var(--lath-edge); stroke-linecap: butt; stroke-linejoin: round; }
+.wp-dm-l{ fill: none; stroke: var(--fam-b); stroke-linecap: butt; stroke-linejoin: round; }
+.wp-dm-l.pale{ stroke: var(--dm-pale); }
+.wp-dm-was{ fill: none; stroke: var(--dim-ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
+.wp-dm-key{ stroke: var(--border); stroke-width: 1; }
+.wp-dm-force path{ stroke: var(--accent); stroke-width: 1.5; }
+.wp-dm-force .head{ fill: var(--accent); stroke: none; }
+.wp-dm-sup{ fill: var(--fg); stroke: var(--panel); stroke-width: 1.2; }
+.wp-dm-knot{ fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.wp-dm-knot.open{ fill: var(--panel); }
+.wp-dm-held{ fill: var(--panel); stroke: var(--fg); stroke-width: 1.5; }
+.wp-dm-load path{ stroke: var(--fg); stroke-width: 2; }
+.wp-dm-load .head{ fill: var(--fg); stroke: none; }
+.wp-dm-load.halo path{ stroke: var(--panel); stroke-width: 6; }
+.wp-dm-load.halo .head{ fill: var(--panel); stroke: var(--panel); stroke-width: 4; stroke-linejoin: round; }
+.wp-dm-grid{ stroke: var(--border); stroke-width: 1; }
+.wp-dm-tick, .wp-dm-axis{ stroke: var(--dim-ink); stroke-width: 1; fill: none; }
+.wp-dm-tol{ fill: none; stroke: var(--dim-ink); stroke-width: 1; stroke-dasharray: 4 3; }
+.wp-dm-line{ fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.wp-dm-line.a{ stroke: var(--accent); }
+.wp-dm-line.b{ stroke: var(--fg); }
+.wp-dm-line.c{ stroke: var(--fam-c); }
+.wp-dm-line.d{ stroke: var(--dim-ink); }
+.wp-dm-track{ fill: var(--panel-2); }
+.wp-dm-bar{ fill: var(--accent); }
+.wp-dm-ground{ fill: none; stroke: var(--accent); stroke-width: 2; }
+.wp-dm-dot{ stroke: var(--panel); stroke-width: 1.2; }
+.wp-dm-dot.a{ fill: var(--accent); }
+.wp-dm-dot.b{ fill: var(--fg); }
+.wp-dm-dot.test{ fill: var(--panel); stroke: var(--fg); stroke-width: 1.5; }
+.wp-dm-dot.bad{ fill: var(--panel); stroke: var(--bad); stroke-width: 2; }
+.wp-dm-past{ fill: var(--bad); opacity: .08; }
+.wp-dm-side{ fill: var(--fam-b); stroke: var(--lath-edge); stroke-width: 1; stroke-linejoin: round; }
+.wp-dm-cut{ fill: var(--fam-a); stroke: var(--lath-edge); stroke-width: 1; }
+.wp-dm-cut.in{ fill-opacity: .55; stroke: var(--bad); stroke-width: 1.5; }
+.wp-dm-back{ opacity: .22; }
+.wp-dm-rib{ fill: var(--fam-b); stroke: var(--fam-b); stroke-width: .6; stroke-linejoin: round; }
+.wp-dm-rim{ fill: none; stroke: var(--lath-edge); stroke-width: 1; stroke-linejoin: round; }
+/* the machine's file and the rounds of a fit */
+.wp-csv-card{ fill: var(--panel-2); stroke: var(--border); stroke-width: 1; }
+.wp-csv-on{ fill: color-mix(in srgb, var(--accent) 18%, transparent); }
+.wp-csv-t{ font: 400 12.5px/1 var(--font-mono); fill: var(--fg); } .wp-csv-t.head{ font-size: 11.5px; fill: var(--dim-ink); } .wp-csv-t.next{ fill: var(--dim-ink); } .wp-csv-t.on{ font-weight: 500; }
+.wp-dm-line.try{ stroke-width: 1; opacity: .75; } .wp-dm-line.many{ opacity: .4; } .wp-dm-line.best{ stroke-width: 2; }
+.wp-dm-dot.old{ fill: var(--dim-ink); opacity: .45; }
+.wp-dm .wp-own-val{ min-width: 5.2em; }

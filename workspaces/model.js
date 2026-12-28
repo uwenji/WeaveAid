@@ -122,7 +122,7 @@ function landAt(m) {
 
 export default {
   id: 'model', name: 'Model', icon: 'model', blurb: 'grow the lattice on a surface, edit it',
-  docs: [{ label: 'The lattice equations', sub: 'how Model grows a lattice', href: 'model/Tri-Weave-Lattice-Equations.html' }],
+  docs: [{ label: 'Guide and method', sub: 'how to use Model, how it grows a lattice', href: 'method/model.html' }],
   /** before the app starts. The growth chart was a strip fixed on top of the Setup: it becomes a section that folds like
    *  the others (Ji, 3 Dec). The File section becomes the Model option panel; opening, the examples and the export are
    *  in the File menu. The example surfaces come from weave/examples/surfaces/: only those whose file is there. */

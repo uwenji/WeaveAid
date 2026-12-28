@@ -316,6 +316,9 @@ td, th, li, p{ overflow-wrap:anywhere; }
   <h3>One word for each thing</h3>
   <p>Assemble's History bar and Check now say sites and knots, as Model does, and Simulate says support everywhere: in the toolbar, the panel, Display, the tutorial and the layer of the Rhino file (it said both anchor and support; the toolbar and the panel changed on 28 Dec). The names in the scene files and in the code stay (<code>anchors</code>), so older files open as before, and some of the longer (i) texts in Assemble still say crossing.</p>
 
+  <h3>Guide and method, one page for each workspace</h3>
+  <p>The More menu now opens <code>method/model.html</code>, <code>method/assemble.html</code> and <code>method/simulate.html</code>. Each page has two views: Guide says what a tool does, Method says how it works, with the equations and their place in the code. The earlier pages (<code>Tri-Weave-Lattice-Equations.html</code>, <code>WeaveTogether-Method.html</code>, <code>theory.html</code>) keep their addresses.</p>
+
   <h2>New in the second round</h2>
   <p>Built on Ji's notes of 3 December (<code>UI design.md</code>). The first version carried each app's panels over as they were; this round makes the frame around them one UI.</p>
   <table>
@@ -556,6 +559,7 @@ td, th, li, p{ overflow-wrap:anywhere; }
     <tr><td class="mono">workspaces/</td><td>one file per workspace: its groups, tools, panels, run controls, lattice hand-over</td><td>by hand</td></tr>
     <tr><td class="mono">shared/</td><td>the lattice store, the lattice file reader and writer, three.js</td><td>by hand, <code>vendor/</code> by the import</td></tr>
     <tr><td class="mono">model/ assemble/ simulate/</td><td>the three apps as workspaces</td><td>the import script: do not edit, change the app and import again</td></tr>
+    <tr><td class="mono">method/</td><td>the pages Guide and method for Model, Assemble and Simulate, and their notes page, with the figures and data they draw</td><td>by hand, outside this repository; the three earlier pages stay in the folders of the apps</td></tr>
     <tr><td class="mono">tools/</td><td><code>import_apps.py</code>, <code>split_icon_sheet.js</code>, <code>make_example_previews.js</code>, and the scripts of the first stand-in icons</td><td>by hand</td></tr>
   </table>
   <h3>Bringing in a newer version of an app</h3>

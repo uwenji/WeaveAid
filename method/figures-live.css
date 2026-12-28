@@ -1,0 +1,138 @@
+/* Weave, the method pages: the figures that draw themselves at the reader's hand (figures-live.js). An addition to pages.css: theme tokens only,
+   the line widths of pages.css (1, 1.2, 1.5, 2, 3), words in Plex Sans, numbers in Plex Mono, laths with their thin edge. */
+/* a live figure draws itself in screen pixels: its drawing must never widen the block it stands in */
+.wp-own{ contain: inline-size; } .wp-own .wp-chart-stage{ min-width: 0; }
+.wp-own .wp-chart-stage svg{ margin: 0 auto; overflow: visible; }
+.wp-own-read{ display: flex; flex-wrap: wrap; justify-content: center; gap: 2px .7em; margin: 6px auto 0; max-width: none; font: 400 12.5px/1.45 var(--font-mono); color: var(--dim-ink); }
+.wp-own-read span:not(:last-child)::after{ content: "\00b7"; margin-left: .7em; color: var(--dim-ink); }
+.wp-own-read span{ white-space: nowrap; } .wp-own-read b{ font-weight: 500; color: var(--fg); }
+.wp-own-t{ font: 400 12.5px/1 var(--font-ui); fill: var(--dim-ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; } .wp-own-t.strong{ fill: var(--fg); font-weight: 500; }
+.wp-own-t.num{ font: 400 11.5px/1 var(--font-mono); } .wp-own-t.num.strong{ font-weight: 500; font-size: 12px; }
+/* a slider */
+.wp-own-slider{ display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px auto 0; max-width: 460px; }
+.wp-own-name{ font-size: 13.5px; font-weight: 500; white-space: nowrap; } .wp-own-name i, .wp-own-name .m{ font-family: "KaTeX_Main", "Times New Roman", serif; font-size: 1.12em; font-style: normal; }
+.wp-own-val{ min-width: 3.6em; font: 500 12.5px/1 var(--font-mono); text-align: right; }
+.wp-own-slider input{ flex: 1; min-width: 0; height: 28px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.wp-own-slider input::-webkit-slider-runnable-track{ height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--wv-sel) var(--at, 0%), var(--border) var(--at, 0%)); }
+.wp-own-slider input::-moz-range-track{ height: 4px; border-radius: 2px; background: var(--border); } .wp-own-slider input::-moz-range-progress{ height: 4px; border-radius: 2px; background: var(--wv-sel); }
+.wp-own-slider input::-webkit-slider-thumb{ -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; border: 2px solid var(--panel); background: var(--wv-sel); box-shadow: 0 0 0 1px var(--wv-sel); }
+.wp-own-slider input::-moz-range-thumb{ width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--panel); background: var(--wv-sel); box-shadow: 0 0 0 1px var(--wv-sel); }
+.wp-own-ticks{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 0; }
+.wp-own-tick{ height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; } .wp-own-tick:hover{ background: var(--wv-hot); }
+.wp-fig-step.only{ padding: 0 5px; } .wp-fig-step.only .n{ width: 20px; height: 20px; font-weight: 600; font-size: 12px; }
+@media (pointer: coarse){ .wp-own-slider input{ height: 40px; } .wp-own-tick{ height: 38px; } }
+/* M1, curvature */
+.wp-cv-tri{ stroke: var(--lat); stroke-width: 1; stroke-linejoin: round; } .wp-cv-tri.sheet{ fill: var(--surf); } .wp-cv-tri.gone{ fill: none; stroke: var(--dim-ink); stroke-dasharray: 2 4; opacity: .55; }
+.wp-cv-tri.more{ fill: color-mix(in srgb, var(--accent) 26%, var(--surf)); }
+.wp-cv-shade{ fill: var(--surf-shade); stroke: none; pointer-events: none; }
+.wp-cv-cut{ fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.wp-cv-arrow path{ stroke: var(--accent); stroke-width: 1.5; } .wp-cv-arrow .head{ fill: var(--accent); stroke: none; }
+.wp-cv-disc circle{ stroke: var(--disc-ink); stroke-width: 1; fill: var(--panel); } .wp-cv-disc text{ font: 600 12px/1 var(--font-mono); fill: var(--disc-ink); } .wp-cv-disc.v6 circle{ fill: #fff; }
+.wp-cv-disc.v3 circle{ fill: var(--v3); } .wp-cv-disc.v4 circle{ fill: var(--v4); } .wp-cv-disc.v5 circle{ fill: var(--v5); } .wp-cv-disc.v7 circle{ fill: var(--v7); } .wp-cv-disc.v8 circle{ fill: var(--v8); }
+.wp-fig-step .n.wp-cv-n, .wp-fig-step.on .n.wp-cv-n{ color: var(--disc-ink); border: 1px solid var(--disc-ink); background: #fff; } .wp-fig-step .n.wp-cv-n.v3{ background: var(--v3) !important; } .wp-fig-step .n.wp-cv-n.v4{ background: var(--v4) !important; } .wp-fig-step .n.wp-cv-n.v5{ background: var(--v5) !important; } .wp-fig-step .n.wp-cv-n.v7{ background: var(--v7) !important; } .wp-fig-step .n.wp-cv-n.v8{ background: var(--v8) !important; }
+.wp-fig-step.on.only{ box-shadow: 0 0 0 2px var(--wv-sel); }
+@media (pointer: coarse){ .wp-fig-step.only{ padding: 0 9px; } }
+/* M2, stripes */
+.wp-st-ground{ fill: var(--panel); }
+.wp-st-crest{ fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .42; } .wp-st-crest.fa{ stroke: var(--fam-a); } .wp-st-crest.fb{ stroke: var(--fam-b); } .wp-st-crest.fc{ stroke: var(--fam-c); } .wp-st-crest.pale{ opacity: .13; } .wp-st-crest.ends{ opacity: .95; }
+.wp-st-lath{ fill: none; } .wp-st-lath.edge{ stroke: var(--lath-edge); } .wp-st-lath.fa{ stroke: var(--fam-a); } .wp-st-lath.fb{ stroke: var(--fam-b); } .wp-st-lath.fc{ stroke: var(--fam-c); }
+.wp-st-site{ fill: var(--fg); } .wp-st-edge{ fill: none; stroke: var(--fg); stroke-linecap: round; }
+.wp-st-gauge path{ stroke: var(--fg); stroke-width: 1.5; } .wp-st-gauge .head{ fill: var(--fg); stroke: none; }
+/* M3, the start pattern */
+.wp-sd{ position: relative; margin: 0 auto; } .wp-sd-tile{ position: absolute; border-radius: 6px; } .wp-sd svg{ position: absolute; left: 0; top: 0; }
+.wp-sd-peak{ fill: var(--fg); stroke: var(--panel); stroke-width: 1; } .wp-sd-sign{ font: 500 18px/1 var(--font-ui); fill: var(--fg); }
+/* M6, the ring round a tip */
+.wp-rg-sheet{ fill: var(--surf); stroke: var(--surf-line); stroke-width: 1; stroke-linejoin: round; } .wp-rg-gone{ fill: none; stroke: var(--dim-ink); stroke-width: 1; stroke-dasharray: 2 4; opacity: .6; }
+.wp-rg-ring{ fill: none; stroke: var(--surf-line); stroke-width: 1.5; }
+.wp-rg-cross{ fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; } .wp-rg-cross.ghost{ stroke: var(--fg); opacity: .22; stroke-width: 1.5; } .wp-rg-cross.edge{ stroke: var(--accent); stroke-width: 2; }
+/* A15, pieces against lath length */
+.wp-lnf .wp-own-read{ display: grid; grid-template-columns: repeat(4, auto); gap: 2px 18px; justify-content: center; } .wp-lnf .wp-own-read span{ text-align: right; } .wp-lnf .wp-own-read span:nth-child(4n+1){ text-align: left; font-family: var(--font-ui); } .wp-lnf .wp-own-read span:first-child{ color: var(--accent); font-weight: 500; } .wp-lnf .wp-own-read span::after{ content: none; }
+@media (max-width: 480px){ .wp-lnf .wp-own-read{ gap: 2px 9px; font-size: 12px; } }
+.wp-ln-grid{ fill: none; stroke: var(--border); stroke-width: 1; } .wp-ln{ fill: none; stroke-width: 2; stroke-linejoin: round; } .wp-ln.order{ stroke: var(--accent); } .wp-ln.least{ stroke: var(--dim); }
+.wp-ln-at{ fill: none; stroke: var(--fg); stroke-width: 1; opacity: .55; } .wp-ln-dot{ stroke: var(--panel); stroke-width: 2; } .wp-ln-dot.order{ fill: var(--accent); } .wp-ln-dot.least{ fill: var(--dim-ink); }
+.wp-ln-suits{ fill: none; stroke: var(--fg); stroke-width: 1.5; } .wp-ln-lead{ fill: none; stroke: var(--fg); stroke-width: 1; stroke-dasharray: 2 3; } .wp-ln-hit{ fill: transparent; cursor: ew-resize; touch-action: pan-y; }
+.wp-ln-t{ font: 400 12.5px/1 var(--font-ui); fill: var(--dim-ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; } .wp-ln-t.order{ fill: var(--accent); font-weight: 500; } .wp-ln-t.strong{ fill: var(--fg); font-weight: 600; }
+/* A1, over and under */
+.wp-ou-hand{ fill: var(--fam-a); stroke: var(--fg); stroke-width: 1.5; } .wp-ou-come{ fill: color-mix(in srgb, var(--fg) 7%, transparent); stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 3.5 3; opacity: .8; }
+.wp-ou-arrow path{ stroke: #fff; stroke-width: 2; } .wp-ou-arrow .head{ fill: #fff; stroke: none; }
+.wp-ou-ring{ fill: none; stroke: var(--accent); stroke-width: 2; }
+.wp-ou-tag rect{ fill: var(--panel-2); stroke: var(--border); } .wp-ou-tag text{ font: 500 13px/1 var(--font-ui); fill: var(--fg); } .wp-ou-tag.on rect{ fill: var(--wv-sel); stroke: var(--wv-sel); } .wp-ou-tag.on text{ fill: #fff; } .wp-ou-tag.next{ opacity: .6; }
+.wp-ou-side{ fill: none; stroke: var(--fam-a); stroke-linecap: butt; } .wp-ou-side.edge{ stroke: var(--fg); } .wp-ou-side.come{ stroke: var(--fg); opacity: .8; } .wp-ou-side.gap{ stroke: var(--panel); }
+/* A3, loose ends in the way */
+.wp-lo-woven{ fill: none; opacity: .3; } .wp-lo-woven.fa{ stroke: var(--fam-a); } .wp-lo-woven.fb{ stroke: var(--fam-b); } .wp-lo-woven.fc{ stroke: var(--fam-c); }
+.wp-lo-patch{ fill: none; stroke: var(--dim-ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.wp-lo-sweep{ fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.wp-lo-end{ fill: none; stroke: var(--dim); opacity: .6; } .wp-lo-end.hit{ stroke: var(--warn); opacity: 1; }
+.wp-lo-hand{ fill: none; stroke: var(--fam-a); } .wp-lo-hand.edge{ stroke: var(--fg); }
+.wp-lo-tip{ fill: var(--panel); stroke: var(--dim); stroke-width: 2; } .wp-lo-tip.hit{ stroke: var(--warn); } .wp-lo-tip.hand{ stroke: var(--fam-a); stroke-width: 3; }
+.wp-lo-grip{ fill: transparent; cursor: grab; touch-action: none; } .wp-lo-grip:active{ cursor: grabbing; }
+/* a choice of two or three over the drawing: drawn as the page's row of states (.wp-fig-steps), without numbers */
+.wp-own-choice{ display: flex; flex-wrap: wrap; justify-content: center; align-items: center; width: fit-content; max-width: 100%; margin: 0 auto 10px; padding: 2px; gap: 2px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); }
+.wp-own-choice .wp-own-tick{ height: 28px; padding: 0 11px; border: 0; border-radius: 8px; background: none; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.wp-own-choice .wp-own-tick:hover{ background: var(--wv-hot); }
+.wp-own-choice .wp-own-tick.on{ background: var(--panel); box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgba(0,0,0,.08); }
+.wp-own-choice .wp-own-name{ padding: 0 6px 0 8px; font-weight: 400; color: var(--dim-ink); font-size: 12.5px; }
+@media (pointer: coarse){ .wp-own-choice .wp-own-tick{ height: 38px; } }
+/* room between what steers a figure and its caption, as under the page's other figures */
+.wp-own-slider + .wp-fig-cap, .wp-own-ticks + .wp-fig-cap, .wp-own-read + .wp-fig-cap{ margin-top: 12px; }
+/* A4, the five patterns step by step: the states are names, not a sequence, so no play button and no numbers at them */
+.wp-pp .wp-fig-bar .wp-fig-play, .wp-pp .wp-fig-step .n{ display: none; } .wp-pp .wp-fig-step{ padding: 0 11px; } @media (max-width: 460px){ .wp-pp .wp-fig-step{ padding: 0 5px; } }
+.wp-pp-in{ position: relative; margin: 0 auto; } .wp-pp-in canvas{ display: block; } .wp-pp-in svg{ position: absolute; left: 0; top: 0; pointer-events: none; } .wp-pp .wp-own-val{ min-width: 5.8em; } .wp-pp .wp-own-read i{ font-family: "KaTeX_Main", "Times New Roman", serif; font-style: italic; font-size: 1.08em; }
+/* M4, the growth equation live: the states are starts, not a sequence */
+.wp-lv .wp-fig-bar .wp-fig-play, .wp-lv .wp-fig-step .n{ display: none; } .wp-lv .wp-fig-step{ padding: 0 11px; } .wp-lv-sheet{ border-radius: 6px; } .wp-lv-lat{ fill: none; stroke: #fff; stroke-width: 1; opacity: .8; } .wp-lv .wp-chart-stage svg{ overflow: hidden; border-radius: 6px; } .wp-lv-row{ justify-content: center; }
+/* S1, the bookmark */
+.wp-bk-lath{ fill: none; stroke: var(--fam-a); stroke-linejoin: round; stroke-linecap: butt; } .wp-bk-lath.edge{ stroke: var(--lath-edge); } .wp-bk-other{ fill: none; stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 3 4; opacity: .8; }
+.wp-bk-node{ fill: var(--panel); stroke: var(--fam-a); stroke-width: 1.5; } .wp-bk-cross{ fill: var(--fam-b); stroke: var(--lath-edge); stroke-width: 1; } .wp-bk-mark{ fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.wp-bk-way path{ stroke: var(--fg); stroke-width: 1.5; } .wp-bk-way .head{ fill: var(--fg); stroke: none; }
+.wp-bk-line{ fill: none; stroke-width: 2; stroke-linejoin: round; } .wp-bk-line.on{ stroke: var(--accent); } .wp-bk-line.pale{ stroke: var(--dim); stroke-width: 1.2; opacity: .6; } .wp-bk-line.jump{ stroke-dasharray: 2 3; stroke-width: 1.5; }
+/* S2, the gap */
+.wp-gp-a{ fill: var(--fam-a); stroke: var(--lath-edge); stroke-width: 1; } .wp-gp-axis{ fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 8 3 2 3; opacity: .7; } .wp-gp-in{ fill: #fff !important; stroke: none; } .wp-gp-b{ fill: var(--fam-b); stroke: var(--lath-edge); stroke-width: 1.2; stroke-linejoin: round; }
+.wp-gp-ext{ fill: none; stroke: var(--fg); stroke-width: 1; stroke-dasharray: 2 3; opacity: .75; } .wp-gp-dim{ fill: none; stroke: var(--fg); stroke-width: 1.5; } .wp-gp-centre{ fill: var(--fg); stroke: var(--panel); stroke-width: 1; }
+.wp-gp-push path{ stroke: #fff; stroke-width: 3; } .wp-gp-push .head{ fill: #fff; stroke: none; } .wp-gp-touch{ fill: #fff; stroke: var(--fg); stroke-width: 1.5; }
+.wp-gp-lever, .wp-gp-turn{ fill: none; stroke: var(--accent); stroke-width: 2; } .wp-gp-turnhead path{ stroke: none; } .wp-gp-turnhead .head{ fill: var(--accent); }
+.wp-ln-grid.zero{ stroke: var(--dim); } .wp-gp-line{ fill: none; stroke-width: 2; stroke-linejoin: round; } .wp-gp-line.height{ stroke: var(--fg); } .wp-gp-line.lever{ stroke: var(--accent); } .wp-gp-dot.height{ fill: var(--fg); } .wp-gp-dot.lever{ fill: var(--accent); }
+.wp-gp-name{ font: 500 12.5px/1 var(--font-ui); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; } .wp-gp-name.height{ fill: var(--fg); } .wp-gp-name.lever{ fill: var(--accent); }
+/* S3, no passing through */
+.wp-tr-b{ fill-opacity: .88; } .wp-tr-was{ fill: none; stroke: var(--dim-ink); stroke-width: 1; stroke-dasharray: 3 4; } .wp-tr-in{ font: 600 13px/1 var(--font-ui); fill: #212324; }
+.wp-tr-push path{ stroke: var(--fg); stroke-width: 3; } .wp-tr-push .head{ fill: var(--fg); stroke: none; } .wp-tr-push.down path{ stroke: var(--bad); } .wp-tr-push.down .head{ fill: var(--bad); stroke: none; } .wp-tr-push.halo path, .wp-tr-push.halo .head{ stroke: var(--panel); stroke-width: 6; stroke-linejoin: round; fill: none; }
+.wp-tr-say{ font: 500 13px/1 var(--font-ui); fill: var(--fg); } .wp-tr-say.bad{ fill: var(--bad); font-weight: 600; } .wp-tr .wp-own-val{ min-width: 5.2em; }
+/* S4, the rod and its frame */
+.wp-rd .wp-chart-stage{ cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .wp-rd .wp-chart-stage:active{ cursor: grabbing; }
+.wp-rd-x path{ stroke: var(--bad); stroke-width: 2; } .wp-rd-x .head{ fill: var(--bad); stroke: none; } .wp-rd-y path{ stroke: var(--ok); stroke-width: 2; } .wp-rd-y .head{ fill: var(--ok); stroke: none; } .wp-rd-z path{ stroke: var(--accent); stroke-width: 2; } .wp-rd-z .head{ fill: var(--accent); stroke: none; }
+.wp-rd-t{ font: 600 13px/1 var(--font-ui); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; } .wp-rd-t.x{ fill: var(--bad); } .wp-rd-t.y{ fill: var(--ok); } .wp-rd-t.z{ fill: var(--accent); }
+.wp-rd-name{ font: 400 13px/1 var(--font-ui); fill: var(--fg); } .wp-rd-name.on{ font-weight: 600; } .wp-rd-num{ font: 500 12.5px/1 var(--font-mono); fill: var(--fg); } .wp-rd-track{ fill: var(--panel-2); } .wp-rd-bar.x{ fill: var(--bad); } .wp-rd-bar.y{ fill: var(--ok); } .wp-rd-bar.z{ fill: var(--accent); }
+.wp-rd .wp-own-val{ min-width: 7em; }
+/* S5, a lath in compression, and S6, the arch that settles */
+.wp-bc-lath{ fill: none; stroke: var(--fam-b); stroke-linecap: round; } .wp-bc-lath.edge{ stroke: var(--lath-edge); } .wp-bc-first{ fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .75; } .wp-bc-pin{ fill: var(--panel); stroke: var(--fg); stroke-width: 1.5; stroke-linejoin: round; }
+.wp-bc-q path{ stroke: var(--dim); stroke-width: 1.5; } .wp-bc-q .head{ fill: var(--dim); stroke: none; } .wp-bc-p path{ stroke: var(--fg); stroke-width: 3; } .wp-bc-p .head{ fill: var(--fg); stroke: none; }
+.wp-bc-curve{ fill: none; stroke: var(--accent); stroke-width: 2; } .wp-bc-dot{ fill: var(--panel); stroke: var(--fg); stroke-width: 1.5; }
+.wp-ar-node{ fill: var(--fg); } .wp-ar-k{ stroke-width: 1.5; stroke-linejoin: round; } .wp-ar-stop{ fill: none; stroke: var(--fg); stroke-width: 1.2; } .wp-ar .wp-fig-bar .wp-fig-play{ display: none; } .wp-ar .wp-own-val{ min-width: 3.6em; }
+/* S7, one round of the solver */
+.wp-lo-box{ cursor: pointer; } .wp-lo-box rect{ fill: var(--panel); stroke: var(--border); stroke-width: 1.2; } .wp-lo-box:hover rect{ fill: var(--wv-hot); } .wp-lo-box.on rect{ fill: var(--wv-hot); stroke: var(--wv-sel); stroke-width: 2; } .wp-lo-box:focus{ outline: none; } .wp-lo-box:focus-visible rect{ stroke: var(--wv-sel); stroke-width: 3; }
+.wp-lo-box circle{ fill: var(--panel-2); } .wp-lo-box.on circle{ fill: var(--wv-sel); } .wp-lo-box .n{ font: 600 11px/1 var(--font-mono); fill: var(--dim-ink); } .wp-lo-box.on .n{ fill: #fff; } .wp-lo-box .t{ font: 400 13px/1 var(--font-ui); fill: var(--fg); } .wp-lo-box.on .t{ font-weight: 600; }
+.wp-lo-way path{ stroke: var(--dim); stroke-width: 1.5; } .wp-lo-way .head{ fill: var(--dim); stroke: none; } .wp-lo-way.on path{ stroke: var(--wv-sel); stroke-width: 2; } .wp-lo-way.on .head{ fill: var(--wv-sel); stroke: none; }
+.wp-lo-a{ fill: none; stroke: var(--fam-a); stroke-linejoin: round; } .wp-lo-a.edge{ stroke: var(--lath-edge); opacity: 1; } .wp-lo-b{ fill: var(--fam-b); stroke: var(--lath-edge); stroke-width: 1; } .wp-lo-old{ opacity: .4; } .wp-lo-axis{ fill: none; stroke: #fff; stroke-width: 1; opacity: .7; } .wp-lo-dot{ fill: #fff; stroke: #212324; stroke-width: 1.5; } .wp-lo-in{ font: 600 13px/1 var(--font-ui); fill: #fff; paint-order: stroke; stroke: var(--fam-a); stroke-width: 4px; }
+.wp-lo-f path{ stroke: var(--fg); stroke-width: 3; } .wp-lo-f .head{ fill: var(--fg); stroke: none; } .wp-lo-f.small path{ stroke-width: 2; } .wp-lo-f.small .head{ stroke: none; } .wp-lo-over{ fill: var(--bad); stroke: none; }
+.wp-lo-fr.z path{ stroke: #fff; stroke-width: 2; } .wp-lo-fr.z .head{ fill: #fff; stroke: none; } .wp-lo-fr.y path{ stroke: var(--ok); stroke-width: 2; } .wp-lo-fr.y .head{ fill: var(--ok); stroke: none; } .wp-lo .wp-fig-steps{ display: none; }
+
+/* on a phone the line of numbers may break inside a piece */
+@media (max-width: 480px){ .wp-own-read span{ white-space: normal; text-align: center; } }
+/* S8, stick and slide */
+.wp-sk-spring{ stroke: #212324; stroke-width: 3; } .wp-sk-a{ fill: #212324; stroke: #fff; stroke-width: 1.5; } .wp-sk-b{ fill: #fff; stroke: #212324; stroke-width: 1.5; } .wp-sk .wp-tr-push path{ stroke: #212324; } .wp-sk .wp-tr-push .head{ fill: #212324; stroke: none; }
+/* S13, short rod segments */
+.wp-sg-soft{ fill: none; stroke: var(--dim-ink); stroke-width: 1.2; stroke-dasharray: 3 4; } .wp-sg-rod{ fill: none; stroke: var(--fam-b); stroke-linejoin: round; stroke-linecap: round; } .wp-sg-rod.edge{ stroke: var(--lath-edge); } .wp-sg .wp-bk-node{ stroke: var(--fg); } .wp-sg .wp-bk-node.knot{ fill: var(--fg); stroke: var(--panel); }
+.wp-sg-bar{ fill: var(--border); } .wp-sg-bar.on{ fill: var(--accent); }
+/* S14, the shares of the push */
+.wp-sh-rest{ fill: var(--fam-a); opacity: .28; } .wp-sh-part path{ stroke: var(--accent); stroke-width: 3; } .wp-sh-part .head{ fill: var(--accent); stroke: none; }
+/* S15, dents */
+.wp-dn-was{ fill: none; stroke: #fff; stroke-width: 1.2; stroke-dasharray: 3 4; opacity: .8; } .wp-dn-all{ stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 3 4; } .wp-dn .wp-tr-push path{ stroke: #212324; } .wp-dn .wp-tr-push .head{ fill: #212324; stroke: none; }
+
+/* several weavers (fig-weavers): the weavers' colours are the app's (assemble/js/weavers.js) */
+.wp-cw{ --cw-A: #1F6FBF; --cw-B: #C9A227; --cw-C: #3A9E5C; } .wp-cw .wA{ --cw: var(--cw-A); } .wp-cw .wB{ --cw: var(--cw-B); } .wp-cw .wC{ --cw: var(--cw-C); }
+.wp-cw .wp-fig-bar .wp-fig-play, .wp-cw .wp-fig-step .n{ display: none; } .wp-cw .wp-fig-step{ padding: 0 13px; } .wp-cw .wp-own-val{ min-width: 6.4em; }
+.wp-cw .wp-chart-stage{ touch-action: pan-y; user-select: none; -webkit-user-select: none; } .wp-cw-in{ position: relative; margin: 0 auto; } .wp-cw-in canvas{ display: block; cursor: grab; } .wp-cw-in canvas:active{ cursor: grabbing; }
+.wp-cw-in svg{ position: absolute; left: 0; top: 0; pointer-events: none; } .wp-cw-in svg.wp-cw-tracks{ position: static; display: block; margin-top: 6px; }
+.wp-cw-start{ fill: var(--panel); stroke: var(--cw); stroke-width: 2.5; } .wp-cw-at circle{ fill: var(--cw); stroke: var(--panel); stroke-width: 1.5; } .wp-cw-at text, .wp-cw-chip text{ font: 600 12.5px/1 var(--font-ui); fill: #fff; } .wp-cw-at.done circle{ fill: var(--panel); stroke: var(--cw); stroke-width: 2; } .wp-cw-at.done text{ fill: var(--fg); }
+.wp-cw-jump path{ stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 5 4; } .wp-cw-jump .head{ fill: var(--bad); stroke: none; }
+.wp-cw-chip rect{ fill: var(--cw); } .wp-cw-track{ fill: var(--panel-2); } .wp-cw-span{ fill: var(--cw); opacity: .24; } .wp-cw-made{ fill: var(--cw); opacity: .62; } .wp-cw-tick{ stroke: var(--bad); stroke-width: 2; } .wp-cw-now{ stroke: var(--fg); stroke-width: 1.5; fill: none; }
+.wp-cw-num{ font: 400 12.5px/1 var(--font-ui); fill: var(--dim-ink); } .wp-cw-num .v{ font: 500 12.5px/1 var(--font-mono); fill: var(--fg); }

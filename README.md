@@ -25,7 +25,7 @@ Open a surface (STL, OBJ, PLY or OFF) or pick one of the example surfaces, and a
 - **Edit.** Heal 5–7 pairs in the field. Post Edit freezes the lattice, then single sites and edges can be healed, patched, split, flipped or collapsed.
 - **Export.** The lattice as an OBJ file.
 
-How it works: "The lattice equations", in the app's More menu.
+How it works: [Guide and method](https://uwenji.github.io/WeaveAid/method/model.html), also in the app's More menu.
 
 ## Assemble
 
@@ -40,7 +40,7 @@ The lattice becomes a weave that a person, or several people, can make by hand.
 - **History bar.** Plays the plan one strip at a time, with its direction and its over and under sequence.
 - **Export.** The weaving plan as JSON and the strips as CSV.
 
-How it works: "Guide and method", in the app's More menu.
+How it works: [Guide and method](https://uwenji.github.io/WeaveAid/method/assemble.html), also in the app's More menu.
 
 ## Simulate
 
@@ -53,7 +53,7 @@ The laths are woven on the lattice and relaxed under load.
 - **Results.** The strands with their pieces and the moment at every joint, member diagrams and colours in the view, convergence and knot charts in the Monitor. The relaxed shape is shared with Assemble, which can draw its weave on it.
 - **Export.** Scene and results as JSON, a screenshot, and a Rhino .3dm file.
 
-How it works: "Theory", in the app's More menu.
+How it works: [Guide and method](https://uwenji.github.io/WeaveAid/method/simulate.html), also in the app's More menu.
 
 ## In the view
 

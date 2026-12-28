@@ -391,6 +391,9 @@ PAGES = {
         (r'<li>Calibration on one topology .*?</li>', '<li>Values fitted on one weave may not hold for another shape.</li>'),
     ],
 }
+# the help pages of WeaveAid itself, in method/: the links of the three apps go there. The apps' own pages come along as they are
+HELP = {'model/Tri-Weave-Lattice-Equations.html': 'method/model.html', 'assemble/WeaveTogether-Method.html': 'method/assemble.html',
+        'simulate/theory.html': 'method/simulate.html'}
 # the last line of each app.js: what the shell (weave/workspaces/*.js) calls
 HOOKS = {
     'model': "WS.app = { S, view, api: S.api, openFile, exportLattice, setCarrier, setStatus, loadCarrierByName, setTheme, syncRun, unfreeze, freezeNow, setCentre, nearestCarrierVertex, selectLath, selectVertex, clearSelection, lockedHint };",
@@ -564,7 +567,10 @@ def import_app(ws, src, copy_big=False):
     if out.exists():
         shutil.rmtree(out)
     (out / 'js').mkdir(parents=True)
-    (out / 'workspace.html').write_text(page_fragment((src / 'index.html').read_text(encoding='utf-8'), ws), encoding='utf-8')
+    page = page_fragment((src / 'index.html').read_text(encoding='utf-8'), ws)
+    for old, new in HELP.items():
+        page = page.replace(f'href="{old}"', f'href="{new}"')
+    (out / 'workspace.html').write_text(page, encoding='utf-8')
     dropped = []
     (out / 'style.css').write_text(host_css((src / 'style.css').read_text(encoding='utf-8'), dropped), encoding='utf-8')
     if len(dropped) != 1:
