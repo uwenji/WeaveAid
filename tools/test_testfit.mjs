@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks of shared/testfit/ without a browser:   node tools/test_testfit.mjs [test folder]
 // With a test folder (case.json and data/) it also replays that test for a few short steps and checks the sheet's
-// over-lath check both ways, and runs the workflow's checks on it. About 40 seconds with the folder of PET-G S26, 1 second
+// over-lath check both ways, and runs the workflow's checks on it. About 40 seconds with a test folder, 1 second
 // without. With --workflow after the folder it also runs a fit of one generation through the workflow (4 minutes more).
 import fs from 'node:fs'; import path from 'node:path';
 import * as TF from '../shared/testfit/index.js';

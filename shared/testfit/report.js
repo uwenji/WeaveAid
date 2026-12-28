@@ -1,5 +1,4 @@
-// Test fit · the report of a fit as one page (Ji, 19 Dec 2026: "an export report like the template of
-// PETG_S26_fit_20261219.html … only topics 1 to 6 … export the screenshot image of the intersection").
+// Test fit · the report of a fit as one page, with the pictures of the knots (Ji, 19 Dec 2026).
 //
 //   const html = reportPage(test, R)        DOM-free: it runs in the page, in a worker and in Node
 //
@@ -11,8 +10,8 @@
 //   held, sens     does the test hold each value, and the objective when it is changed by a fifth
 //   log, message   every replay of the search ({gen, values, J, force_rel, slide_rel, bend_rel}), and why it stopped
 //   pictures       shots.js · knotPictures, or null · made: the date
-// The page carries everything it shows: the graphs are drawn in it, the pictures are inside it. Its six sections are those
-// of the S26 page of 19 Dec: force, slides, bending, the knots as the model has them, the values, what the graphs say.
+// The page carries everything it shows: the graphs are drawn in it, the pictures are inside it. Its six sections:
+// force, slides, bending, the knots as the model has them, the values, what the graphs say.
 // The last one is written by rule from the numbers; it compares and does not explain.
 import * as TF from './index.js';
 

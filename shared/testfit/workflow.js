@@ -56,7 +56,7 @@ export function search(test, { noise = 0, evalBatch, state = null, onGeneration 
 }
 
 /** does the test hold each value: each one × 0.8 and × 1.25 against the set, and the set once more with twice the
- *  iterations (the replay's noise at this set; S26, 19 Dec 2026: 0.013, against 0.022 with the scene's own values).
+ *  iterations (the replay's noise at this set).
  *  noise: the replay's noise at the scene's own values (baseline). A value counts as held against the larger of the two
  *  noises, so that a set which happens to replay quietly does not make its values look firmer than the test is.
  *  -> {J0, sens, base (the replay of the set), twice, noise_at_set, held, thresholds} */
