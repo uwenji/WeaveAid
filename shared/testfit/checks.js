@@ -1,7 +1,6 @@
 // Test fit · the checks a test has to pass before its numbers may steer a fit.
-// Each of them stands for a wrong turn that a good-looking misfit hid in the first calibration of PET-G S26 (Dec 2026):
-// a weave lying upside down, slides compared by size only, steps that had not come to rest, a zero taken over the whole
-// test, a knot the camera lost where it slid most, and a search that ranked sets by differences below the replay's noise.
+// A small misfit alone does not say that a test was read the right way, so the files, the lattice and one replay are looked
+// at first.
 //
 //   dataChecks(test)                  from the files and the sheet alone, no replay
 //   modelChecks(test, topo)           needs the lattice: is the lath with the O tape on top in the model?
@@ -83,7 +82,7 @@ export function dataChecks(test) {
       const one = o.under_tapes.filter(v => v === 1).length, sh = one / Math.max(o.t.length, 1);
       if (one) { rows.push(`${cName(test, set)} ${pct(sh)} of its frames`); states.push(sh > 0.5 ? 'warn' : 'ok'); }
     }
-    if (rows.length) out.push(C('slip_one', 'Frames read from one under tape', worst(states), rows.join(' · '), 'There the other under tape was covered, and the under lath kept the curvature of the last frame that had both. On S26 such a reading is good to about 2 mm along the under lath. The fit can count such a frame as half a frame (fit.weights "quality").'));
+    if (rows.length) out.push(C('slip_one', 'Frames read from one under tape', worst(states), rows.join(' · '), 'There the other under tape was covered, and the under lath kept the curvature of the last frame that had both. The fit can count such a frame as half a frame (fit.weights "quality").'));
     out.push(C('slip_bend', 'Bending of the laths in the slip file', have.length === sets.length ? 'ok' : 'unknown', have.length ? have.join(', ') : 'not in the file', have.length === sets.length ? 'The curvature of both laths at each knot is in the file, so the replay can be compared with it (fit.bend_weight).' : 'An export of the tracker from 18 Dec 2026 on carries the curvature of both laths (curved reading).', have.length === sets.length ? '' : 'Export again with a camera and curved laths.'));
   }
   // 6 the two under readings (flat reading only: the curved model ties them together)

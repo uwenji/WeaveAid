@@ -382,6 +382,14 @@ PATCHES['simulate'] += [
     # the charts of the calibration follow the theme, and come back with the others
     ('app.js', "view.applyTheme(); knots?.renderChips(); drawChart(); });\n", "view.applyTheme(); knots?.renderChips(); drawChart(); calib?.redraw?.(); });\n", 1),
 ]
+# the help pages: (regular expression, replacement), each found once. How a test is fitted is said in the app, not in Theory
+PAGES = {
+    'simulate/theory.html': [
+        (r' \(up to [\d.]+ in the force calibration example, README\)', ''),
+        (r' Calibration itself lives in the app .*? replicas are averaged\.', ' A physical test is fitted in the app, in the group Test.'),
+        (r'<li>Calibration on one topology .*?</li>', '<li>Values fitted on one weave may not hold for another shape.</li>'),
+    ],
+}
 # the last line of each app.js: what the shell (weave/workspaces/*.js) calls
 HOOKS = {
     'model': "WS.app = { S, view, api: S.api, openFile, exportLattice, setCarrier, setStatus, loadCarrierByName, setTheme, syncRun, unfreeze, freezeNow, setCentre, nearestCarrierVertex, selectLath, selectVertex, clearSelection, lockedHint };",
@@ -586,6 +594,10 @@ def import_app(ws, src, copy_big=False):
             continue
         t = doc.read_text(encoding='utf-8')
         t2 = re.sub(r'href="index\.html(#[^"]*)?"', f'href="../#{ws}"', t).replace('href="README.html"', f'href="{spec.get("readme", "../readme.html")}"')
+        for find, new in PAGES.get(f'{ws}/{doc.name}', []):
+            t2, n = re.subn(find, lambda _: new, t2)
+            if n != 1:
+                fail(f'{ws}/{doc.name}: expected once, found {n} times: {find}')
         if t2 != t:
             doc.write_text(t2, encoding='utf-8')
     n_js = len(list((out / 'js').glob('*.js')))

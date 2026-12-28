@@ -107,7 +107,7 @@ export function overAgrees(topo, edge, overFrame, top = [0, 0, 1]) {
 
 /** where the knot c sits along its over and its under lath [scene length]: the arc length of the contact point on each.
  *  elastic: add the elastic offset of the stick spring, split along the two laths, which is what a camera sees as the
- *  crossing of the two centre lines (slides.js of WeaveSim, 27 Nov 2026). Off by default: the first S26 fits were made without. */
+ *  crossing of the two centre lines (slides.js of WeaveSim, 27 Nov 2026). Off by default. */
 function arcs(sv, topo, arc0, c, overFrame = null, elastic = false) {
   const st = sv.st, c0 = sv.contact, X = st.X, edge = st.knotEdges[c], os = overSide(topo, edge, overFrame), a = [0, 0], P = [null, null], T = [null, null];
   for (let side = 0; side < 2; side++) {

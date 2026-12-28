@@ -800,7 +800,7 @@ html[data-depth="plain"] .only-plain { display: block; }
   </div>
   <div class="eq" id="eq-resid" data-where="solver_cpu.js · CpuSolver.step, forceRef"><script type="math/tex">r = \max\Big(\frac{\max_{\text{free } i}|\mathbf F_i|}{F_{\text{ref}}},\ \frac{\max_j|\cQ{\mathbf T_j}|}{F_{\text{ref}}\,l_{\min}}\Big) \le 10^{-4}, \qquad F_{\text{ref}} = \max\big(|\mathbf f|,\ |N|,\ |M|/\bar l_{\min},\ \cF{F_n}\big)</script></div>
   <div class="col tech">
-    <p>Here $l_{\min}$ is the shortest segment or joint length, so a torque counts like the force that would make it over that length. On woven structures the residual typically plateaus at 10⁻² to 10⁻¹ (up to 0.7 in the force calibration example, README): stick–slip switching is non-smooth, so a few crossings keep toggling once the shape has settled. Treat a flat strain-energy trace as converged; a regularised friction law is the known next improvement.</p>
+    <p>Here $l_{\min}$ is the shortest segment or joint length, so a torque counts like the force that would make it over that length. On woven structures the residual typically plateaus at 10⁻² to 10⁻¹: stick–slip switching is non-smooth, so a few crossings keep toggling once the shape has settled. Treat a flat strain-energy trace as converged; a regularised friction law is the known next improvement.</p>
     <p>Kangaroo 2, the Grasshopper solver the project started in, is built on projective dynamics: each goal projects its particles onto its own constraint and the solver moves every particle to the weighted average of the projections, $\mathbf x_i \leftarrow \mathbf x_i + \sum_g w_g\mathbf m_{g,i}/\sum_g w_g$. For a linear spring of stiffness $k$ towards a target, WeaveSim's position update is $\sum k(\mathbf p-\mathbf x)/(m_s\sum k)$ — the same Jacobi step at $m_s = 1$ with $w = k$. The differences are elsewhere:</p>
   </div>
   <div class="tbl tech">
@@ -948,7 +948,7 @@ html[data-depth="plain"] .only-plain { display: block; }
     </table>
   </div>
   <div class="col">
-    <p class="tech">The rule of thumb for reviewers: if an answer still depends on a converged parameter, the model has not converged — that dependence is the diagnostic, not something to fit. Calibration itself lives in the app (section 10 Calibration): UTM tests are replayed as a force-controlled cable pull with load–unload cycles, the objective compares displacements on the same branch of the same cycle, and the fit is a Latin hypercube followed by Nelder–Mead or CMA-ES. Because stick–slip makes the replay chaotic (eight replicas perturbed by 10⁻⁹ of the model size give objectives 0.13–0.21 at the synthetic truth), replicas are averaged.</p>
+    <p class="tech">The rule of thumb for reviewers: if an answer still depends on a converged parameter, the model has not converged — that dependence is the diagnostic, not something to fit. A physical test is fitted in the app, in the group Test.</p>
     <h3>Known limits</h3>
     <ul>
       <li>The rod as implemented (§4): section properties are constant along each segment; shear uses the coefficient $\kappa_s = 5/6$ of a solid rectangle; torsion is St Venant's ($GJ$), without warping restraint; and each frame's rotational inertia is lumped and fictitious, so it shapes only the pseudo-dynamics of the relaxation (§11), not the equilibria.</li>
@@ -960,7 +960,7 @@ html[data-depth="plain"] .only-plain { display: block; }
       <li>Creep is a sequence of equilibria through the activation, not a time integration (§4).</li>
       <li>Convergence is judged node by node (§11). Where the internal forces are far larger than the loads — a dense weave of thick laths — a model can pass the tolerance while its supports do not yet balance the loads: a resultant spread over thousands of nodes is small at each of them. The Results list the unbalanced resultant (loads + reactions + ground); a model that stands free on the ground is held to it by its six rigid-body freedoms.</li>
       <li>The ground (§11) acts at the nodes of the laths, not along the segments between them, and without a lever arm on the frames; a model without anchors moves on it as one rigid body (two separate pieces would each need their own six freedoms).</li>
-      <li>Calibration on one topology may not transfer to another: a dome pre-compresses its crossings, a saddle can starve them of normal force, so the same $\mu$ does different work. This transfer is itself a research question of the project.</li>
+      <li>Values fitted on one weave may not hold for another shape.</li>
     </ul>
   </div>
 </section>
