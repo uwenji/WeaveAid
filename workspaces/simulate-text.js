@@ -43,7 +43,7 @@ export const TIPS = {
   mech: 'Rotational (scissor) friction, and the seat law: a lath dents the one it lies on. Both apply on Reset. Their colours in Display: contact type, pressure, utilisation, seat depth, scissor moment.',
   // Loads
   point: 'Select in the view: click a lath beside a knot, Shift-click adds or removes, drag a window for many. Set the vector and the magnitude, then Add.',
-  // Anchors
+  // Supports
   zrange: 'Selects every lath at a knot between the two heights. An empty box means that end of the model; the grey numbers are its lowest and highest knot. Shift-click Select to add.',
   ground: 'A level plane that no lath can pass. A lath that reaches it is pushed back and held sideways by friction μ. At lowest puts it under the lowest point of the laths. Without supports the model can slide and tip on it.',
   fix: 'What a support holds. X Y Z stop movement, rX rY rZ stop rotation. Pin: X Y Z. Fixed: all six.',
@@ -62,13 +62,14 @@ export const TIPS = {
 
 /** not this file's to change: the Discretisation panel and the Results that Assemble and Simulate share (shell/disc-panel.js), the Model option rows */
 const OTHERS = '.wv-disc, #sec-results, .wv-mo';
-const WORD = [[/\bcrossings\b/g, 'knots'], [/\bCrossings\b/g, 'Knots'], [/\bcrossing\b/g, 'knot'], [/\bCrossing\b/g, 'Knot']];
+const WORD = [[/\bcrossings\b/g, 'knots'], [/\bCrossings\b/g, 'Knots'], [/\bcrossing\b/g, 'knot'], [/\bCrossing\b/g, 'Knot'],
+  [/\banchors\b/g, 'supports'], [/\bAnchors\b/g, 'Supports'], [/\banchor\b/g, 'support'], [/\bAnchor\b/g, 'Support']];
 const say = (s) => WORD.reduce((t, [a, b]) => t.replace(a, b), s);
-/** 6: "crossing" is "knot" in everything the page shows or says on hover */
+/** 6: "crossing" is "knot" and "anchor" is "support" in everything the page shows or says on hover. The names in the files and in the code stay (scene.anchors) */
 function words(root) {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) { const e = n.parentElement; if (!e || /^(STYLE|SCRIPT)$/.test(e.tagName) || e.closest(OTHERS)) continue; const t = say(n.textContent); if (t !== n.textContent) n.textContent = t; }
-  for (const e of root.querySelectorAll('[title], [data-tip], [aria-label], optgroup[label]')) { if (e.closest(OTHERS)) continue; for (const a of ['title', 'data-tip', 'aria-label', 'label']) { const v = e.getAttribute(a); if (v && /crossing/i.test(v)) e.setAttribute(a, say(v)); } }
+  for (const e of root.querySelectorAll('[title], [data-tip], [aria-label], optgroup[label]')) { if (e.closest(OTHERS)) continue; for (const a of ['title', 'data-tip', 'aria-label', 'label']) { const v = e.getAttribute(a); if (v && /crossing|anchor/i.test(v)) e.setAttribute(a, say(v)); } }
 }
 
 /** the (i) of `key` at the end of `at` (a label, a small heading, the summary of a fold), or after it with `after`.
@@ -119,7 +120,7 @@ export function tidy(m) {
   const ud = $('ck-udl')?.closest('label'); if (ud) ud.title = 'a uniformly distributed load, per length of lath or per area';
   const h3 = q('#sec-loads h3'); if (h3) info(h3, 'point');                                                                             // 5: how to select is asked for, not standing (the app's line: WORDS)
 
-  // ---- Anchors
+  // ---- Supports
   for (const [id, t, tip] of [['btn-sel-start', 'starts', 'select the first knot of every strand'], ['btn-sel-end', 'ends', 'select the last knot of every strand']]) { const b = $(id); if (b) { b.textContent = t; b.title = tip; } }
   info(hintOf('row-selz'), 'zrange'); drop($('ro-zrange'));                                                                             // 3: the extent is the grey numbers in the two boxes
   info(hintOf('row-floor'), 'ground'); info(hintOf('fix-dofs'), 'fix');

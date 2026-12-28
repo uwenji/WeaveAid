@@ -5,7 +5,7 @@
 // assemble"). 12 tasks, five tips, a start card and a last card, as in the slides of 26 Dec.
 //
 // Every sentence of the tutorial is in this file. The words are the project's: lattice, site, knot, lath, piece, joint;
-// "cell" is the opening the laths close, "Anchors" is the panel, what is added there is a support, a "step" is a step of
+// "cell" is the opening the laths close, "Supports" is the panel where a support is added, a "step" is a step of
 // the assembly, so the parts of the tutorial are tasks.
 //
 // Nothing is acted out: the tasks use the controls of the apps, and the runs are real runs. "Skip the wait" opens what
@@ -219,7 +219,7 @@ export function snowman(api) {
       skip: { title: 'stops the run and goes on', can: () => it() > 0, run: () => 'next' },
       after: () => si().WS.app.stopRun() },
 
-    { id: 'reset', ws: 'simulate', text: () => (it() > 0 ? 'Press reset, the round arrow. Then open Anchors.' : 'Open Anchors.'),
+    { id: 'reset', ws: 'simulate', text: () => (it() > 0 ? 'Press reset, the round arrow. Then open Supports.' : 'Open Supports.'),
       rings: () => [it() > 0 ? { el: si().root.querySelector('.wv-pill [data-rb="2"]'), round: true } : { el: document.querySelector('#wv-rail [data-g="anchors"]') }],
       done: () => it() === 0 && !running() && state.group.simulate === 'anchors' && si().panels.visible('setup'),
       do: async () => { if (it() > 0) click('btn-reset'); await wait(250); si().setGroup('anchors'); si().panels.open('setup'); } },
@@ -305,7 +305,7 @@ export function snowman(api) {
     { id: 'five-seven', ws: 'model', html: '<p>At a <b>5</b>, five triangles meet: the shape closes like a ball.</p><p>At a <b>7</b>, seven meet: it opens like a saddle.</p>',
       when: () => { const s = S(), l = s?.lat; if (!l || !l.valence || s.frozen || (guide.on ? !(guide.task >= 2 || (guide.task === 1 && guide.phase === 'ok')) || !covers() : s.solver.steps < 500 || !(rests() || settled()))) return null; five = null; return at5() ? at5 : null; },
       stays: () => !!S()?.lat && !S().frozen },
-    { id: 'supports', ws: 'simulate', html: 'Simulate shows how the material responds. A support, added in Anchors, holds it in place.',
+    { id: 'supports', ws: 'simulate', html: 'Simulate shows how the material responds. A support holds it in place. Add one in Supports.',
       when: () => (it() > 0 && !running() && !held() ? () => { const r = baseRect(); return r && { x: r.r - (r.r - r.l) * 0.12, y: (r.t + r.b) / 2 }; } : null),
       stays: () => !held() && !running() && !A().selection.length && !(guide.on && guide.task > 4) },   // (it would lie where the window is drawn)
     { id: 'grey-ends', ws: 'assemble', html: 'The grey ends are not woven yet.',
