@@ -14,7 +14,7 @@
 //   2  one control          what the tool row, the play bar or the bar at the pointer does is not offered again in the
 //                           panel (Ji, 3 Dec). It stays under "All", which has no tool row
 //   3  explain on demand    how something works is behind the (i) beside the label it belongs to, in about 45 words at
-//                           most; the long story is the Theory page (More)
+//                           most; the long story is the page Guide and method (More)
 //   4  a readout is a result  a number to decide on, in one line; nothing to report, nothing shown; values that follow
 //                           from the fields above go one level down
 //   5  instruct in place    an instruction stands where the action happens, while it happens (the hint on the view, an
@@ -37,7 +37,7 @@ export const TIPS = {
   groups: 'Groups give laths, or single pieces between joints, a material, section and active beam of their own. Click laths in the view, or use Select pieces, then Assign. Clearing the joints drops the piece assignments.',
   embed: 'Stiffness and strength across the grain. Used by the seat law (Contact, knot mechanics) and by the pressure and contact type colours in Display.',
   section: 'Ix, Iy and J follow from width and height. Tick to type them yourself. Below: the stiffnesses and the self-weight the solver uses.',
-  beam: 'Each lath is an elastic rod: it bends about both axes, twists, stretches and shears. Activation 1: the lath is flat at rest, so weaving it prestresses it. 0: at rest as built. The equations are in Theory (More).',
+  beam: 'Each lath is an elastic rod: it bends about both axes, twists, stretches and shears. Activation 1: the lath is flat at rest, so weaving it prestresses it. 0: at rest as built. The equations are in Guide and method (More).',
   // Contact
   strength: 'Stiffness of the spring that keeps two laths apart at a knot. A good value is 20 to 50 times the transverse stiffness of a lath, 4 EIx / l³.',
   mech: 'Rotational (scissor) friction, and the seat law: a lath dents the one it lies on. Both apply on Reset. Their colours in Display: contact type, pressure, utilisation, seat depth, scissor moment.',

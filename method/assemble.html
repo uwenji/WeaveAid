@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assemble · From a lattice to a plan you can weave · Weave</title>
+<meta name="description" content="What the Assemble workspace of Weave does, part by part, and the method beneath it.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/plex/plex.css">
+<link rel="stylesheet" href="../simulate/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="figures-live.css">
+<link rel="stylesheet" href="simulate-figures.css">
+<link rel="stylesheet" href="eq-tools.css">
+<script src="pages.js"></script>
+<script defer src="data/app.js"></script>
+<script defer src="data/snowman.js"></script>
+<script defer src="data/snowman-plan.js"></script>
+<script defer src="data/snowman-plans.js"></script>
+<script defer src="data/snowman-below.js"></script>
+<script defer src="data/assemble-shots.js"></script>
+<script defer src="data/assemble-layers.js"></script>
+<script defer src="data/assemble-marks.js"></script>
+<script defer src="data/assemble-woven.js"></script>
+<script defer src="data/assemble-patterns.js"></script>
+<script defer src="data/assemble-chips.js"></script>
+<script defer src="../simulate/vendor/katex/katex.min.js"></script>
+<script defer src="figures.js"></script>
+<script defer src="assemble-figures.js"></script>
+<script defer src="figures-live.js"></script>
+<script defer src="data/snowman-lengths.js"></script>
+<script defer src="data/pattern-plans.js"></script>
+<script defer src="data/canopy-crew.js"></script>
+<script defer src="live/fig-overunder.js"></script>
+<script defer src="live/fig-graph.js"></script>
+<script defer src="live/fig-lengths.js"></script>
+<script defer src="live/fig-loose.js"></script>
+<script defer src="live/fig-patternplay.js"></script>
+<script defer src="live/fig-weavers.js"></script>
+<script defer src="data/simulate-snowman.js"></script>
+<script defer src="simulate-figures.js"></script>
+<script defer src="data/eq-code.js"></script>
+<script defer src="eq-tools.js"></script>
+</head>
+<body data-page="assemble" data-app="../" data-app-public="https://uwenji.github.io/WeaveAid/">
+<main class="wp-page">
+
+  <!-- ============================================================ the first screen -->
+  <section class="wp-hero" id="top" data-nav="Assemble" data-icon="assemble">
+    <div class="wp-hero-head">
+      <div class="wp-kicker">Weave · Assemble</div>
+      <h1>From a lattice to a plan you can weave</h1>
+      <p class="wp-lede">Assemble turns a lattice into a weaving plan: which lath to take, where it goes, and over or under at each knot, one lath at a time. With the plan comes the list of what to cut.</p>
+    </div>
+    <div class="wp-hero-io">
+      <dl class="wp-io">
+        <div><dt>Comes in</dt><dd>A lattice: from Model, from a file, or from Examples.</dd></div>
+        <div><dt>You get</dt><dd>A weaving plan to follow step by step, and the pieces to cut from your laths.</dd></div>
+        <div><dt>After this page</dt><dd>You can read a step at the table, choose how the laths are cut, plan for one weaver or several, and tell the plan what you have already woven.</dd></div>
+      </dl>
+    </div>
+    <figure id="fig-hero"></figure>
+  </section>
+
+  <section class="wp-method wp-method-block" id="m-count" aria-label="Method: the count behind the picture">
+    <span class="tag">Method · the count behind the picture</span>
+    <h3>163 sites, 162 steps, 25 pieces</h3>
+    <p>The snowman&rsquo;s lattice has 163 sites and 483 knots. Its 11 strands are all closed rings, 36 to 253&nbsp;cm long. The plan of this page weaves them in 162 steps, and 155 of these steps close a site. Five strands are longer than a lath of 100&nbsp;cm, so the plan cuts the 11 strands into 25 pieces.</p>
+  </section>
+
+  <section class="wp-map" aria-label="The parts of this page">
+    <h2>The page follows Assemble&rsquo;s rail</h2>
+    <p>First how to start, then the rail group by group, then what lies outside the rail.</p>
+    <div class="wp-map-list" data-part="map"></div>
+  </section>
+
+  <!-- ============================================================ the parts. This pass: the outline of each. -->
+  <section class="wp-sec" id="start" data-nav="Start" data-icon="open" data-where="File menu · Discretise · History bar" data-sum="Take a lattice, type the lath length, play the first steps and read one.">
+    <h2>Start</h2>
+    <p class="wp-sec-lede">To start, you take a lattice and type the length of your laths. The History bar then plays the plan, one lath at a time.</p>
+    <h3 class="wp-fig-h">One lath at a time</h3>
+    <figure class="wp-fig-in" id="fig-step"></figure>
+    <ol class="wp-steps"><li><b>Take a lattice.</b> Model hands its lattice over the first time you open Assemble. Later, when Model has a newer one, a notice on the view offers <b>Update</b> or <b>Keep this one</b>. The File menu also has <b>Open a lattice…</b> and <b>Examples…</b> for other lattices.</li><li><b>Say how large it is.</b> <b>Model option…</b> in the File menu holds the top of the model, the scale and the size. The snowman of this page was grown on a shape 30&nbsp;cm tall. Its lattice measures 29.2&nbsp;cm, and this is the size Assemble shows.</li><li><b>Type the length of your laths.</b> It is <b>lath length</b> in Discretise. This page uses 100&nbsp;cm.</li><li><b>Step through the plan.</b> The next button of the History bar shows one step: one lath, and the knots it makes.</li></ol>
+    <p class="wp-tl-t">Reading a step, at the table</p>
+    <dl class="wp-tl">
+      <div><dt><b>which lath</b></dt><dd>The lath in strong colour is the one in your hand. A label at each end says how much of it is left.</dd></div>
+      <div><dt><b>where</b></dt><dd>The marked site is the one this step works on.</dd></div>
+      <div><dt><b>over or under</b></dt><dd>The tags beside <b>Direction</b> give the knots of the step in the order you make them, each over or under.</dd></div>
+      <div><dt><b>then</b></dt><dd>Most steps close a site: every knot round it is made. Press next.</dd></div>
+    </dl>
+    <h3 class="wp-fig-h">Over and under at one knot</h3>
+    <figure class="wp-fig-in" id="fig-overunder"></figure>
+    <h3 class="wp-fig-h">Assemble’s screen</h3>
+    <figure class="wp-fig-in" id="fig-screen"></figure>
+    <p>For the table without a screen, <b>Export</b> in the File menu gives <b>Strips</b>: a table with a row for every knot of every piece, over or under, and the piece it crosses.</p>
+    <p class="wp-note">The snowman tutorial in the app walks through these steps, in its tasks 9 to 12.</p>
+    <div class="wp-method wp-method-block" id="m-start-1">
+      <span class="tag">Method · Start</span>
+      <h3>From the lattice to the weave</h3>
+      <p>A knot sits at the middle of every edge of the lattice: 483 on the snowman. A strand passes from knot to knot, straight on, and over and under alternate along it. The strands run in three directions, the three families. <a href="model.html#display">Model’s page</a> shows one knot up close.</p>
+      <h3 class="wp-fig-h">The weave is a graph</h3>
+    <figure class="wp-fig-in" id="fig-graph"></figure>
+      <p>With the hexagonal weave, Assemble changes neither the lattice nor the strands. It sets the pattern, cuts each strand into pieces, and puts the pieces in an order to weave.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="pattern" data-group="pattern" data-sum="The weave pattern on the lattice, and its centre.">
+    <h2>Pattern</h2>
+    <p class="wp-sec-lede">Pattern sets the weave pattern on the lattice, and its centre.</p>
+    <p>A pattern is a rule for which laths there are and which one lies on top. The lattice stays the same. Pattern shows five cards, one for each pattern. The snowman and the rest of this page use <b>Hexagonal weave</b>, the plain one: a lath along every strand, over and under in turn.</p>
+    <h3 class="wp-fig-h">The five patterns on one patch of the snowman</h3>
+    <figure class="wp-fig-in" id="fig-patterns"></figure>
+    <p>Below the cards you say where a star is centred: <b>Pick…</b> a site, or <b>Every singular</b>. Without either, Assemble takes the highest singular site. The same place holds <b>strips</b>, <b>order</b>, <b>rounds</b>, <b>centre strips</b> and <b>mirror image</b>, each for the pattern it belongs to.</p>
+    <p class="wp-note">Choosing a pattern makes the plan again.</p>
+    <div class="wp-method wp-method-block" id="m-pattern-1">
+      <span class="tag">Method · Pattern</span>
+      <h3>Three ways to make a pattern</h3>
+      <p>Every pattern starts from the hexagonal weave and changes one thing. Star in rounds keeps the strands and changes over and under. Mad weave weaves a finer lattice, derived from this one, by a rule of its own. Star weave and Hemp leaf add strips that the lattice does not have, beside the weave’s own or between them.</p>
+      <p>Whatever the pattern, the result is again strands with knots, and a ring of knots round every site. So Discretise, Plan and the History bar read every pattern in the same way.</p>
+      <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">pattern</th><th scope="col">what changes</th></tr></thead><tbody><tr><th scope="row">Hexagonal weave</th><td data-h="what changes">nothing: a lath along every strand, over and under in turn</td></tr><tr><th scope="row">Star weave</th><td data-h="what changes">every strand in 2 to 5 strips</td></tr><tr><th scope="row">Star in rounds</th><td data-h="what changes">over and under, read as rounds of wide strips</td></tr><tr><th scope="row">Hemp leaf</th><td data-h="what changes">strips through the middle of the sites</td></tr><tr><th scope="row">Mad weave</th><td data-h="what changes">a finer lattice; every strip goes over two and under one of the one direction, and under two and over one of the other</td></tr></tbody></table></div>
+      <h3 class="wp-fig-h">The five patterns, step by step</h3>
+    <figure class="wp-fig-in" id="fig-patternplay"></figure>
+      <p>Where strips are wide, three of them lie on each other in nearly every triangle of the lattice. So a pattern can be three strips deep, and the view draws them at three levels.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="discretise" data-group="disc" data-sum="The lath length, the overlap, and where the joints go.">
+    <h2>Discretise</h2>
+    <p class="wp-sec-lede">Discretise sets the lath length and the overlap, and where the joints go.</p>
+    <p>A strand is usually longer than a lath. Discretise cuts it into pieces that overlap at joints. The snowman has 11 strands of 36 to 253&nbsp;cm, and 5 of them are longer than a lath of 100&nbsp;cm.</p>
+    <h3 class="wp-fig-h">One strand, four rules</h3>
+    <figure class="wp-fig-in" id="fig-cuts"></figure>
+    <dl class="wp-tl">
+      <div><dt><b>lath length</b></dt><dd>The length of the laths you have.</dd></div>
+      <div><dt><b>overlap</b></dt><dd>How far two pieces lie on each other at a joint. <b>by knots</b>: they share that many knots, up to 10. <b>by length</b>: a joint of that length, as it is milled into solid timber. Assemble weaves it over whole knots: the 6&nbsp;cm of this page become 4 knots.</dd></div>
+      <div><dt><b>Suggest length</b></dt><dd>Lists the lengths at or below yours, each with the laths and the offcut it needs. For the snowman, 50&nbsp;cm needs 17 laths with 3&nbsp;% offcut, and 100&nbsp;cm needs 19 with 20&nbsp;%.</dd></div>
+      <div><dt><b>cut</b></dt><dd>The rule for where the joints go. The table below has the four rules.</dd></div>
+      <div><dt><b>the result</b><span class="w">the line under cut</span></dt><dd>Pieces, joints, laths, offcut and cuts, with its warnings.</dd></div>
+    </dl>
+    <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">cut</th><th scope="col">where the joints go</th><th scope="col">on the snowman</th></tr></thead><tbody><tr><th scope="row">by the weaving order</th><td data-h="where the joints go">where the plan needs a new piece, so every piece is woven in one go</td><td data-h="on the snowman">25 pieces from 19 laths, 20&nbsp;% offcut</td></tr><tr><th scope="row">even</th><td data-h="where the joints go">the fewest pieces, as equal as they can be</td><td data-h="on the snowman">19 pieces from 17 laths, 12&nbsp;%</td></tr><tr><th scope="row">full laths</th><td data-h="where the joints go">whole laths, and one remainder for each strand</td><td data-h="on the snowman">19 pieces from 16 laths, 6&nbsp;%</td></tr><tr><th scope="row">one length</th><td data-h="where the joints go">whole laths; longer overlaps take up the difference, up to three times the overlap. Beyond that, as by even</td><td data-h="on the snowman">19 pieces from 17 laths, 9&nbsp;%</td></tr></tbody></table></div>
+    <h3 class="wp-fig-h">A joint</h3>
+    <figure class="wp-fig-in" id="fig-joint"></figure>
+    <p>Under <b>advanced</b>, <b>holds after</b> is the number of knots a piece must pass before it holds by itself. A knot needs a clip until both laths through it hold.</p>
+    <p class="wp-note"><b>Needs update</b> shows when Simulate has changed the joints. <b>Update</b> takes them; <b>Keep current</b> stays with the joints of Assemble.</p>
+    <div class="wp-method wp-method-block" id="m-discretise-1">
+      <span class="tag">Method · Discretise</span>
+      <h3>How many pieces</h3>
+      <p>Take a strand of length <i>L</i>, laths of length <i>S</i> and an overlap of length <i>j</i>. Every piece after the first adds <i>S</i> − <i>j</i>.</p>
+      <div class="wp-eq"><div class="wp-tex block">n = \left\lceil \frac{L - j}{S - j} \right\rceil</div><div class="here">A strand that closes into a ring has no free end, so it takes <span class="wp-mono">⌈L / (S − j)⌉</span> pieces and as many joints. All 11 strands of the snowman are rings.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-discretise-2">
+      <span class="tag">Method · Discretise</span>
+      <h3>The rules</h3>
+      <p><b>even</b> gives the <i>n</i> pieces one length. With the overlap by knots a piece ends at a knot, so they come out as equal as the knots allow.</p>
+      <div class="wp-eq"><div class="wp-tex block">T = \frac{L + n_j\, j}{n}</div><div class="here"><i>n<sub>j</sub></i> is the number of joints: <i>n</i> − 1 on an open strand, <i>n</i> on a ring.</div></div>
+      <p><b>full laths</b> cuts nothing but the last piece of a strand: every other piece is a whole lath. <b>one length</b> makes every piece a whole lath and lets the overlaps take up the difference.</p>
+      <div class="wp-eq"><div class="wp-tex block">j' = \frac{n\,S - L}{n_j} \le 3\,j</div><div class="here">The overlap may grow to three times the one asked for. Beyond that the strand is cut as by even.</div></div>
+      <p><b>by the weaving order</b> is not a formula: the plan itself cuts a strand where it needs a new piece. Plan, below, says where that is.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-discretise-3">
+      <span class="tag">Method · Discretise</span>
+      <h3>Laths and offcut</h3>
+      <p>The pieces are packed into laths longest first, each into the first lath that still has room for it. The offcut is what is left of those laths, in per cent of their length. A cut is counted for each piece, less one for each lath that is used up to its end.</p>
+      <h3 class="wp-fig-h">Pieces against lath length</h3>
+    <figure class="wp-fig-in" id="fig-lengths"></figure>
+    </div>
+    <div class="wp-method wp-method-block" id="m-discretise-4">
+      <span class="tag">Method · Discretise</span>
+      <h3>A joint is a place on its strand</h3>
+      <p>A joint is kept as a stretch of its strand, counted in knots. Assemble and Simulate read the same joints, which is why a change in one shows in the other as Needs update.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="plan" data-group="plan" data-sum="Where the weaving starts, the method, the number of weavers.">
+    <h2>Plan</h2>
+    <p class="wp-sec-lede">Plan sets where the weaving starts, the method, and the number of weavers.</p>
+    <h3 class="wp-fig-h">One lattice, three orders</h3>
+    <figure class="wp-fig-in" id="fig-orders"></figure>
+    <dl class="wp-tl">
+      <div><dt><b>start</b></dt><dd><b>auto</b>, or <b>picked on the surface</b>: press <b>Pick start…</b> and click a site. With cell tour, auto tries the start rules in the table below and keeps the start that suits the profile best. On the snowman that is the flattest site, the one farthest from any singular site. With ring to ring, auto starts at the lowest rim, or elsewhere when most strands would turn back from there: a cone starts at its apex. A closed shape has no rim, so it starts at the lower end of its longest axis: the snowman’s base.</dd></div>
+      <div><dt><b>method</b></dt><dd><b>cell tour</b> works on one site at each step, in rings outward from the start: 162 steps on the snowman. <b>ring to ring</b> goes knot by knot, one ring of sites before the next. A step there is the knots one lath makes in a row: 108 steps.</dd></div>
+      <div><dt><b>weavers</b></dt><dd>1 to 6 people who weave at the same time, each from a start of their own, each with a colour and a track in the History bar. With two, the snowman takes 156 steps and 37 pieces instead of 25.</dd></div>
+    </dl>
+    <p>With cell tour the woven part grows as a patch round the start. With ring to ring it grows as a band, ring upon ring.</p>
+    <p class="wp-note">A new start, method or number of weavers makes the plan again.</p>
+    <div class="wp-method wp-method-block" id="m-plan-1">
+      <span class="tag">Method · Plan</span>
+      <h3>How the cell tour goes</h3>
+      <p>The tour goes from site to site in rings round the start. A step is one lath through one site: the lath on which most of the site’s knots lie. A lath is woven on from where it already is. So a site that needs a lath which ends close by waits until the lath is there, and the tour takes the nearest site that can be woven. Where the tour comes back to a strand far from its woven part, a new piece starts and is joined where the two meet.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-plan-2">
+      <span class="tag">Method · Plan</span>
+      <h3>The four starts of the cell tour</h3>
+      <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">start</th><th scope="col">the site</th></tr></thead><tbody><tr><th scope="row">most reachable</th><td data-h="the site">from which half of the singular sites are reached soonest</td></tr><tr><th scope="row">centre of the singular sites</th><td data-h="the site">with the smallest sum of distances to them</td></tr><tr><th scope="row">flattest</th><td data-h="the site">the regular site farthest from any singular site</td></tr><tr><th scope="row">rim</th><td data-h="the site">the lowest site of a rim; a tube is woven round that rim first</td></tr></tbody></table></div>
+      <p>Auto makes a plan from each and keeps the one with the best fit. A closed shape has no rim, so there it compares three. The line under <b>Tune</b> says which start won: for the snowman, “from the flattest cell”.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-plan-3">
+      <span class="tag">Method · Plan</span>
+      <h3>How ring to ring goes</h3>
+      <p>Ring to ring works knot by knot from a rim, one front at a time: the ring on the weaver’s side first, then the next ring there, and another front only when this one is finished or blocked. A lath is cut where it is threaded, and a joint lies only through knots that are already woven.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-plan-4">
+      <span class="tag">Method · Plan</span>
+      <h3>Several weavers</h3>
+      <p>With cell tour every site goes to the nearest start, and each weaver works outward from their own. With ring to ring each weaver takes a rim, the lowest first. When the rims run out, a weaver starts at the site farthest from the others. Where two fronts meet a strand is cut and joined.</p>
+      <p>With the start on auto, cell tour looks for the first start as it does for one weaver. Every further weaver starts at the site farthest from the others. So the first start decides how evenly the work is shared.</p>
+      <h3 class="wp-fig-h">Two and three weavers on a tree</h3>
+    <figure class="wp-fig-in" id="fig-weavers"></figure>
+      <p>When all weave at the same time, the longest share counts. On this tree it is 217 steps with two weavers and 147 with three, against 370 for one alone. With laths this long every weaver more costs joints, because more fronts meet: 15 with one, 31 with two, 63 with three. Laths of 30&nbsp;cm are joined so often anyway that it hardly matters: 95, 94 and 91 joints, before Tune.</p>
+      <p>These plans are tuned: under Profile, press <b>Tune</b>. Tune looks for the best fit, not for an even share. Here the best fit starts at the foot of the tree, and the share is good too. Before Tune, auto starts these long laths in the fork, and A alone has 302 steps with two weavers. With laths of up to about 50&nbsp;cm, auto shares the knots of two weavers half and half.</p>
+      <p>To be sure of the share, pick the starts yourself: set the start to <b>picked on the surface</b>, press <b>Pick starts…</b> and click one site for each weaver.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-plan-5">
+      <span class="tag">Method · Plan</span>
+      <h3>The plan cuts too</h3>
+      <p>With the cut rule by the weaving order, a joint lies where the plan needs a new piece. That is why this rule gives 25 pieces on the snowman where the other three give 19: every piece is woven in one go.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="profile" data-group="profile" data-sum="What the plan is scored on, and tuning it.">
+    <h2>Profile</h2>
+    <p class="wp-sec-lede">Profile sets what the plan is scored on, and tunes it.</p>
+    <p>A plan is not good or bad in itself. It is good for someone: for one weaver who wants to stay in one place, or for a workshop that wants few joints. Profile scores the plan on seven axes, each from 0 to 1, and you say how much each one matters.</p>
+    <h3 class="wp-fig-h">Two plans under three profiles</h3>
+    <figure class="wp-fig-in" id="fig-profile"></figure>
+    <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">axis</th><th scope="col">what it counts</th><th scope="col">the snowman’s plan</th><th scope="col">score</th></tr></thead><tbody><tr><th scope="row">no jumps</th><td data-h="what it counts">moves longer than a lath, or to another front</td><td data-h="the snowman’s plan">0 jumps</td><td data-h="score">1.00</td></tr><tr><th scope="row">short moves</th><td data-h="what it counts">the way between two knots that are not next to each other</td><td data-h="the snowman’s plan">74 edges in 43 moves</td><td data-h="score">0.57</td></tr><tr><th scope="row">few joints</th><td data-h="what it counts">the pieces, against the fewest the lath length allows</td><td data-h="the snowman’s plan">25 pieces</td><td data-h="score">0.72</td></tr><tr><th scope="row">clear way</th><td data-h="what it counts">loose ends of other laths that lie across the end you thread</td><td data-h="the snowman’s plan">1.9 at a knot</td><td data-h="score">0.51</td></tr><tr><th scope="row">few closing strips</th><td data-h="what it counts">pieces joined at both ends: they must fit between two woven parts</td><td data-h="the snowman’s plan">7 pieces</td><td data-h="score">0.54</td></tr><tr><th scope="row">figure first</th><td data-h="what it counts">how early the curved parts and the features are there</td><td data-h="the snowman’s plan">curved parts 52&nbsp;%, features 36&nbsp;%</td><td data-h="score">0.44</td></tr><tr><th scope="row">shape held</th><td data-h="what it counts">how well the half-woven work holds its shape</td><td data-h="the snowman’s plan">—</td><td data-h="score">0.69</td></tr></tbody></table></div>
+    <dl class="wp-tl">
+      <div><dt><b>the handles</b><span class="w">on the chart</span></dt><dd>Drag a handle outward and its axis matters more.</dd></div>
+      <div><dt><b>the profiles</b><span class="w">the drop-down</span></dt><dd>Five sets of handles, ready made: <b>balanced</b>, <b>stay where the work is</b>, <b>fewest joints</b>, <b>figure first</b>, <b>clear way</b>. Once you drag a handle it reads <b>my own (the handles)</b>.</dd></div>
+      <div><dt><b>Tune</b></dt><dd>Makes a few hundred plans and keeps the one that suits the profile best. The grey outline on the chart is then the plan before any tuning. <b>Reset</b> goes back to it.</dd></div>
+      <div><dt><b>the fit</b><span class="w">the line under Tune</span></dt><dd>How well the plan suits the profile, in per cent. For the snowman under balanced: 65.5&nbsp;%.</dd></div>
+      <div><dt><b>table · parameters</b><span class="w">folded</span></dt><dd>Every axis with its measure and its score, and the parameters Tune has set.</dd></div>
+    </dl>
+    <p>A plan that wins under one profile can lose under another. Under <b>fewest joints</b>, Tune finds a plan of 22 pieces for the snowman: its fit is 72.9&nbsp;%, against 68.0&nbsp;% for the plan before. Under <b>stay where the work is</b> the plan before wins, with 71.9&nbsp;% against 69.3&nbsp;%.</p>
+    <div class="wp-method wp-method-block" id="m-profile-1">
+      <span class="tag">Method · Profile</span>
+      <h3>Seven scores</h3>
+      <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">axis</th><th scope="col">score</th></tr></thead><tbody><tr><th scope="row">no jumps</th><td data-h="score">1 / (1 + jumps per 100 knots)</td></tr><tr><th scope="row">short moves</th><td data-h="score">1 / (1 + way per knot / 0.2 <i>a</i>)</td></tr><tr><th scope="row">few joints</th><td data-h="score">fewest pieces / pieces</td></tr><tr><th scope="row">clear way</th><td data-h="score">1 / (1 + loose ends in the way per knot / 2)</td></tr><tr><th scope="row">few closing strips</th><td data-h="score">1 / (1 + 3 · closing pieces / pieces)</td></tr><tr><th scope="row">figure first</th><td data-h="score">the mean of three shares: how soon the singular sites are closed, how soon the features are complete, and how far a limb is finished once it is begun</td></tr><tr><th scope="row">shape held</th><td data-h="score">the mean of three: little spring-back in laths whose sites are still open, singular sites soon held by the knots round them, the first loop round a tube closed early</td></tr></tbody></table></div>
+      <p>A jump is a move to a knot farther away than a lath is long, or to another front: another stretch of the open edge of the weave, more than 3 edges away. A shape without limbs has two shares in figure first, and a shape without a loop round it has two in shape held. The snowman has neither.</p>
+      <h3 class="wp-fig-h">Loose ends in the way</h3>
+    <figure class="wp-fig-in" id="fig-loose"></figure>
+    </div>
+    <div class="wp-method wp-method-block" id="m-profile-2">
+      <span class="tag">Method · Profile</span>
+      <h3>The fit</h3>
+      <p>Each axis has a score <i>s</i> and a weight <i>w</i>, the place of its handle. The fit is what the scores reach, weighted by what matters.</p>
+      <div class="wp-eq"><div class="wp-tex block">\text{fit} = 1 - \frac{\sum_i w_i\,(1 - s_i)}{\sum_i w_i}</div><div class="here">A plan loses a further 0.2&nbsp;% for every place where a lath skips more than one knot that is not woven yet. The snowman’s plan has two such places.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-profile-3">
+      <span class="tag">Method · Profile</span>
+      <h3>Tune</h3>
+      <p>Each method has a few parameters, such as the start rule and the order rule of the cell tour. Tune searches them by dual annealing: it makes a plan for each set of parameters it tries, scores it, and keeps the one with the best fit.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="marker" data-group="marker" data-sum="Reference marks on the model.">
+    <h2>Marker</h2>
+    <p class="wp-sec-lede">Marker puts reference marks on the model.</p>
+    <p>A reference mark ties the work in your hands to the model on the screen. Put a clip, a tape or a pen mark on a lath or at a site of the real weave. Then mark the same piece or site here, in the same colour.</p>
+    <h3 class="wp-fig-h">A marked lath and a marked site</h3>
+    <figure class="wp-fig-in" id="fig-marker"></figure>
+    <p>Esc ends the marking. After a click in the view, the bar at the pointer offers <b>Marker</b> too. The name of a mark is your own: red clip, start, corner. <b>Display</b> shows the marks or hides them, all at once.</p>
+    <h3 class="wp-fig-h">The marked piece in Check</h3>
+    <figure class="wp-fig-in" id="fig-marker-check"></figure>
+    <p class="wp-note">The marks are kept in this browser, under the name of the file. Each pattern has marks of its own.</p>
+    <div class="wp-method wp-method-block" id="m-marker-1">
+      <span class="tag">Method · Marker</span>
+      <h3>A mark is one knot</h3>
+      <p>A mark on a piece is kept as the knot you clicked, on its strand. When the plan cuts the strand in another way, the mark stays with the piece that holds this knot. So a mark finds its piece again after a new plan.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="check" data-group="check" data-sum="The lengths of the strands and of the pieces.">
+    <h2>Check</h2>
+    <p class="wp-sec-lede">Check shows the lengths of the strands and of the pieces.</p>
+    <h3 class="wp-fig-h">Check after 60 steps</h3>
+    <figure class="wp-fig-in" id="fig-check"></figure>
+    <p>The snowman has 11 strands of 36 to 253&nbsp;cm, and 5 of them are longer than a lath. The plan cuts them into 25 pieces of 61&nbsp;cm on average, the shortest 23&nbsp;cm.</p>
+    <p>The dashed line is the lath length. The dotted line is the shortest piece that can be joined at both ends; a piece below it is orange.</p>
+    <dl class="wp-tl">
+      <div><dt><b>colour</b></dt><dd><b>woven</b> follows the History bar: grey is not woven yet, light is woven, strong is the lath in hand. A marked piece has its mark’s colour. <b>highlight</b> draws every bar blue and lights the selected ones.</dd></div>
+      <div><dt><b>a click on a bar</b></dt><dd>Writes the bar’s line under the chart and lights the piece on the model. Shift, ⌘ or Ctrl adds or removes one.</dd></div>
+      <div><dt><b>a window</b></dt><dd>Drawn over the ends of bars, it selects those pieces. A click on a lath, or a window drawn in the view, selects pieces too.</dd></div>
+    </dl>
+    <div class="wp-method wp-method-block" id="m-check-1">
+      <span class="tag">Method · Check</span>
+      <h3>How a length is measured</h3>
+      <p>Discretise and Check measure along the lattice: from knot to knot, along the strand. The exported plan measures a lath as it is woven, over and under, which is about 1&nbsp;cm more on the snowman.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-check-2">
+      <span class="tag">Method · Check</span>
+      <h3>Too short to be joined at both ends</h3>
+      <p>A piece needs an overlap of <i>k</i> knots at each end and one knot between them.</p>
+      <div class="wp-eq"><div class="wp-tex block">\text{knots} \ge 2k + 1</div><div class="here">With an overlap of 4 knots a piece needs 9. A piece with fewer is drawn orange.</div></div>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="history" data-nav="History bar" data-icon="run" data-where="the bar at the foot of the view" data-sum="The steps of the plan: play them, or go back and forward step by step.">
+    <h2>History bar</h2>
+    <p class="wp-sec-lede">The History bar holds the steps of the plan: play them, or go back and forward step by step.</p>
+    <h3 class="wp-fig-h">The History bar</h3>
+    <figure class="wp-fig-in" id="fig-history"></figure>
+    <p>The bar has two rows. <b>History</b> is the whole plan, one chip for each step. <b>Direction</b> is the step in front, knot by knot.</p>
+    <p>On a keyboard, Home, ←, space, → and End go through the steps. Shift and space plays the knots of the step, and R reverses the lath, which works with cell tour. The speed goes from 0.5 to 8 a second: steps, or knots with <b>All sub-steps</b>. Drag the marker, the line with a dot behind the chip in front, to roll the weave back or forward.</p>
+    <p class="wp-tl-t">Two more tags in Direction</p>
+    <dl class="wp-tl">
+      <div><dt><b>a tag in the other colour</b></dt><dd>The overlap of a joint: here the end of the piece lies on the piece it is joined to.</dd></div>
+      <div><dt><b>a tag with a ring</b></dt><dd>A clip point: at this knot the lath is held by friction only.</dd></div>
+    </dl>
+    <h3 class="wp-fig-h">The chips of the History bar</h3>
+    <figure class="wp-fig-in" id="fig-chips"></figure>
+    <p>With several weavers the bar has one track for each. The check box of a track shows or hides this weaver in the view, and takes their steps into the play.</p>
+    <p><b>Woven.</b> At the table you may close a site earlier than the plan has it. Click this site in the view and choose <b>Woven</b> at the pointer. The bar takes the site in at the step in front, and the later sites keep their order. A click on the site again offers <b>Undo woven</b>.</p>
+    <h3 class="wp-fig-h">Woven</h3>
+    <figure class="wp-fig-in" id="fig-woven"></figure>
+    <p class="wp-note">When a setting would make a new plan, a notice asks. <b>Keep my order</b> goes back to the settings your order was made with. <b>New plan</b> drops the order.</p>
+    <div class="wp-method wp-method-block" id="m-history-1">
+      <span class="tag">Method · History bar</span>
+      <h3>The woven part, read as a surface</h3>
+      <p>Beside the counter stand χ and <b>holes</b>. They say in what state the woven part is.</p>
+      <div class="wp-eq"><div class="wp-tex block">\chi = \text{parts} - \text{loops}</div><div class="here">The bar counts χ as sites − knots + closed triangles. One patch without a hole has χ = 1. A knot closes a loop when it joins two sites that the weave already connects, and χ drops by one.</div></div>
+      <p>A hole is a place where the weave has closed round something that is not woven yet: a patch of sites, or a gap of a few triangles that the next knots fill. On a tube or a handle the bar also counts the rounds: the loops round the shape that are closed. The snowman has none, since every loop on it can be shrunk to a point.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-history-2">
+      <span class="tag">Method · History bar</span>
+      <h3>When a site can be called woven</h3>
+      <p>The site is still open, and it lies beside a site that is woven.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="display" data-nav="Display" data-icon="display" data-where="panel · Display" data-sum="What the view draws, and the relaxed shape from Simulate.">
+    <h2>Display</h2>
+    <p class="wp-sec-lede">Display sets what the view draws, and shows the relaxed shape from Simulate.</p>
+    <h3 class="wp-fig-h">What Display can draw</h3>
+    <figure class="wp-fig-in" id="fig-display"></figure>
+    <dl class="wp-tl">
+      <div><dt><b>relaxed shape</b><span class="w">shape</span></dt><dd>A switch. On, the view draws the plan on the shape Simulate found, and a line under the switch says how far the knots moved. The plan, the joints, the lengths and the marks stay the designed ones.</dd></div>
+      <div><dt><b>layers</b></dt><dd>Tags that switch a layer on or off. The figure above has them one at a time.</dd></div>
+      <div><dt><b>colour</b><span class="w">laths</span></dt><dd><b>by piece</b>, <b>by family</b>, <b>by weaver</b>, <b>by part of the figure</b>, <b>by stress</b> or <b>by marker</b>.</dd></div>
+      <div><dt><b>width · thickness</b><span class="w">laths</span></dt><dd>The section of a lath, in edges of the lattice.</dd></div>
+      <div><dt><b>remainder</b><span class="w">laths</span></dt><dd>What is not woven yet of a lath in hand: <b>hanging</b> straight on from its last knot, <b>on the surface</b> along the way it will go, or <b>hidden</b>.</dd></div>
+      <div><dt><b>camera</b></dt><dd><b>fixed</b>, <b>follows: pan</b>, or <b>follows: turn to the cell</b>, which also turns the view to the side of the model the step is on. The model stays upright.</dd></div>
+      <div><dt><b>flip the lath side</b></dt><dd>The laths lie on the outside of the shape, and over and under are read from there. Where a shape has no side that is outside everywhere, flip it: the laths move to the other side, and over and under swap with them.</dd></div>
+    </dl>
+    <h3 class="wp-fig-h">Designed and relaxed</h3>
+    <figure class="wp-fig-in" id="fig-relaxed"></figure>
+    <p class="wp-note">The buttons of the view and <b>Mouse and touch</b> are the same in every workspace. <a href="model.html#display">Model’s page</a> has them.</p>
+    <div class="wp-method wp-method-block" id="m-display-1">
+      <span class="tag">Method · Display</span>
+      <h3>The colours of the laths</h3>
+      <p>By piece, a piece takes one of eight hues, and pieces that follow each other on a strand differ. What is woven of it has the light tint, the lath of the step in front the strong one, and what is not woven yet is grey.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-display-2">
+      <span class="tag">Method · Display</span>
+      <h3>The relaxed shape</h3>
+      <p>Simulate hands over the lattice as it lies once the weave has come to rest. Assemble draws the same plan on this shape. It does not plan again: the steps, the joints and the lengths are those of the designed shape.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="limits" data-nav="Limits" data-icon="close" data-sum="Where the method and the app say no, and what to do then.">
+    <h2>Limits</h2>
+    <p class="wp-sec-lede">Limits says where the method and the app stop, and what to do then.</p>
+    <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">what you meet</th><th scope="col">where it shows</th><th scope="col">what to do</th></tr></thead><tbody><tr><th scope="row">The relaxed shape needs the hexagonal weave</th><td data-h="where it shows">With another pattern, <b>relaxed shape</b> in Display reads “hexagonal weave only”.</td><td data-h="what to do">Choose <b>Hexagonal weave</b> in Pattern, or weave on the designed shape.</td></tr><tr><th scope="row">Woven needs the cell tour</th><td data-h="where it shows">With ring to ring, and with Star weave or Hemp leaf, a click on a site does not offer <b>Woven</b>.</td><td data-h="what to do">Set <b>method</b> to cell tour in Plan. Star weave and Hemp leaf have no <b>Woven</b>.</td></tr><tr><th scope="row">Ring to ring sets its own joints</th><td data-h="where it shows">Ring to ring cuts a lath as it goes. With it, Discretise offers <b>by the weaving order</b> only and says so.</td><td data-h="what to do">For joints set by a rule, or shared with Simulate, set <b>method</b> to cell tour in Plan.</td></tr><tr><th scope="row">Pieces woven from two places</th><td data-h="where it shows">With joints set by a rule, Discretise may say that some pieces “are woven from two places”: the weaving order does not reach them in one go.</td><td data-h="what to do">Set <b>cut</b> to <b>by the weaving order</b>: then every piece is woven in one go.</td></tr><tr><th scope="row">A lath too short for the overlap</th><td data-h="where it shows">Discretise says that the length “is too short for this overlap on some strands”.</td><td data-h="what to do">Type a longer lath, or a shorter overlap.</td></tr><tr><th scope="row">A piece too short to be joined at both ends</th><td data-h="where it shows">Check draws it orange: it has fewer than 2<i>k</i> + 1 knots for an overlap of <i>k</i>.</td><td data-h="what to do">Try another <b>cut</b>, or a shorter overlap.</td></tr><tr><th scope="row">Laths on the wrong side</th><td data-h="where it shows">Over and under are read from the outside of the shape. Some shapes have no side that is outside everywhere.</td><td data-h="what to do"><b>flip the lath side</b> in Display.</td></tr><tr><th scope="row">Stress is an estimate here</th><td data-h="where it shows"><b>by stress</b> in Display colours a lath by what the designed shape asks of it: bending, twist, and bending sideways.</td><td data-h="what to do">For the forces in the weave, run Simulate.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="wp-sec" id="share" data-nav="Sharing" data-icon="export" data-sum="What Assemble takes from Model and shares with Simulate.">
+    <h2>Sharing: how the three fit together</h2>
+    <p class="wp-sec-lede">The three workspaces share one lattice. Assemble takes it from Model, shares the lath length and the joints with Simulate, and takes the relaxed shape from Simulate.</p>
+    <div data-part="fit"></div>
+    <p class="wp-tl-t">File menu, Export</p>
+    <dl class="wp-tl">
+      <div><dt><b>Weaving plan</b><span class="w">JSON</span></dt><dd>For other programs: the sites, the knots, the pieces with their lengths, and the steps.</dd></div>
+      <div><dt><b>Strips</b><span class="w">CSV</span></dt><dd>A row for every knot of every piece: over or under, the piece it crosses, and the step.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wp-sec" id="words" data-nav="Words" data-icon="info" data-where="the same on all three pages" data-sum="The words these pages use, one line each.">
+    <h2>Words</h2>
+    <div data-part="words"></div>
+  </section>
+
+  <footer class="wp-foot">
+    <p class="wp-draft">The numbers come from Assemble with the snowman of Model&rsquo;s page (163 sites, 100&nbsp;cm laths, an overlap of 6&nbsp;cm, one weaver).</p>
+    <p>The page names a control as Assemble shows it today, so strips and cells appear where the panels still say so. In its own sentences it says piece, site and knot.</p>
+    <p>How Weave came to be, what was measured, and the works it builds on: <a href="notes.html">Notes</a>.</p>
+  </footer>
+</main>
+
+</body>
+</html>

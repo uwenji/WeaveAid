@@ -64,7 +64,7 @@ const checked = (id) => (m) => !!m.$(id)?.checked;
 
 export default {
   id: 'simulate', name: 'Simulate', icon: 'simulate', blurb: 'the woven structure under load',
-  docs: [{ label: 'Theory', sub: 'the rod model, the contact at the knots', href: 'simulate/theory.html' }],
+  docs: [{ label: 'Guide and method', sub: 'how to use Simulate, the rods, the contact at the knots', href: 'method/simulate.html' }],
   panels: {
     setup: { el: 'panel', title: 'Setup', icon: 'setup', mode: 'left', w: 350 },
     display: { el: 'display', title: 'Display', icon: 'display', mode: 'right', w: 324, closed: true },

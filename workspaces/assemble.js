@@ -69,7 +69,7 @@ function tapTips(m) {
 
 export default {
   id: 'assemble', name: 'Assemble', icon: 'assemble', blurb: 'the weaving plan, step by step',
-  docs: [{ label: 'Guide and method', sub: 'how to read the plan, how it is made', href: 'assemble/WeaveTogether-Method.html' }],
+  docs: [{ label: 'Guide and method', sub: 'how to read the plan, how it is made', href: 'method/assemble.html' }],
   panels: {
     // the view and the History bar come first here (Ji): Setup starts closed on small screens, a group on the rail opens it
     setup: { el: 'options', title: 'Setup', icon: 'setup', mode: 'left', w: 340, closed: 'narrow' },

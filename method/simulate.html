@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulate · From a weave to its shape under load · Weave</title>
+<meta name="description" content="What the Simulate workspace of Weave does, part by part, and the method beneath it.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/plex/plex.css">
+<link rel="stylesheet" href="../simulate/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="eq-tools.css">
+<link rel="stylesheet" href="figures-live.css">
+<link rel="stylesheet" href="simulate-figures.css">
+<script src="pages.js"></script>
+<script defer src="data/app.js"></script>
+<script defer src="data/simulate-dome.js"></script>
+<script defer src="../simulate/vendor/katex/katex.min.js"></script>
+<script defer src="figures.js"></script>
+<script defer src="figures-live.js"></script>
+<script defer src="data/simulate-run.js"></script><script defer src="data/simulate-test.js"></script>
+<script defer src="data/simulate-snowman.js"></script>
+<script defer src="data/simulate-shots.js"></script>
+<script defer src="simulate-figures.js"></script>
+<script defer src="data/eq-code-simulate.js"></script>
+<script defer src="eq-tools.js"></script>
+<script defer src="live/fig-loop.js"></script>
+<script defer src="live/fig-rod.js"></script>
+<script defer src="live/fig-compression.js"></script>
+<script defer src="live/fig-bookmark.js"></script>
+<script defer src="live/fig-gap.js"></script>
+<script defer src="live/fig-through.js"></script>
+<script defer src="live/fig-arch.js"></script>
+<script defer src="live/fig-stick.js"></script>
+<script defer src="live/fig-segments.js"></script>
+<script defer src="live/fig-shares.js"></script>
+<script defer src="live/fig-dent.js"></script>
+<style>
+  .wp-kept{ margin-top: 26px; }
+  .wp-kept-note{ margin: 0 0 4px; color: var(--dim); font-size: 13px; line-height: 1.45; }
+  .wp-kept-note b{ color: var(--fg); font-weight: 500; }
+</style>
+</head>
+<body data-page="simulate" data-app="../" data-app-public="https://uwenji.github.io/WeaveAid/">
+<main class="wp-page">
+
+  <section class="wp-hero" id="top" data-nav="Simulate" data-icon="simulate">
+    <div class="wp-hero-head">
+      <div class="wp-kicker">Weave · Simulate</div>
+      <h1>From a weave to its shape under load</h1>
+      <p class="wp-lede">Simulate lets the woven structure settle under its loads. It shows the shape the weave takes, the forces in its laths and at its knots, and what the supports must hold.</p>
+    </div>
+    <div class="wp-hero-io">
+      <dl class="wp-io">
+        <div><dt>Comes in</dt><dd>A lattice from Model or from a file, or a scene from Examples. The lath length and the joints are shared with Assemble.</dd></div>
+        <div><dt>You get</dt><dd>The shape at rest, the moments and forces along every lath, the push and the slip at every knot, and the forces at the supports.</dd></div>
+        <div><dt>After this page</dt><dd>You can set up a run on a lattice of your own, read the Monitor and Results, and fit the values to a test.</dd></div>
+      </dl>
+    </div>
+    <figure id="fig-hero"></figure>
+  </section>
+
+  <section class="wp-map" aria-label="The parts of this page">
+    <h2>The page follows Simulate&rsquo;s rail</h2>
+    <p>A first run, then the rail group by group on the v5 dome, then what lies outside the rail, then simulating for Assemble.</p>
+    <div class="wp-map-list" data-part="map"></div>
+  </section>
+
+  <section class="wp-sec" id="start" data-nav="A first run" data-icon="run" data-where="File menu · Examples · scenes" data-sum="The v5 dome from Examples, run to rest, and what the screen says then.">
+    <h2>A first run on the v5 dome</h2>
+    <p class="wp-sec-lede">One example carries this page: the v5 dome from Examples. Open it, press Run, and read what comes out.</p>
+    <p>A lattice says where the laths go. It does not say how the weave stands. Laths are straight and stiff, weaving bends them, and at every knot two of them push on each other. Simulate lets them move until all forces cancel. What is left is the shape at rest.</p>
+    <ol class="wp-steps"><li>Open the File menu, <b>Examples</b>, scenes, and take <b>v5 dome (cm)</b>.</li><li>Press <b>Run</b> in the play bar. The laths settle. After 3&nbsp;534 iterations the Monitor says <b>converged</b>.</li><li>In Display, set <b>laths by</b> to <b>Mx flatwise moment</b>. The colour now says how hard each lath is bent.</li></ol>
+    <h3 class="wp-fig-h">What the run did</h3>
+    <figure class="wp-fig-in" id="fig-run"></figure>
+    <p>The dome is 190&nbsp;cm across and 48&nbsp;cm high. Its 20 laths cross at 130 knots. Together they are 36&nbsp;m long and weigh 40&nbsp;N, about as much as four litres of water. Both ends of every lath are held.</p>
+    <h3 class="wp-fig-h">Simulate’s screen</h3>
+    <figure class="wp-fig-in" id="fig-screen"></figure>
+    <p>A run needs six things. Each is a group of the rail, and a part of this page.</p>
+    <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">group</th><th scope="col">what it says</th><th scope="col">on the dome</th></tr></thead><tbody><tr><th scope="row">Weave</th><td data-h="what it says">how the laths lie on the lattice, and which one is on top</td><td data-h="on the dome">20 laths, over one and under the next</td></tr><tr><th scope="row">Material</th><td data-h="what it says">what a lath is made of, and its section</td><td data-h="on the dome">E 10&nbsp;000&nbsp;N/mm², 2.0&nbsp;×&nbsp;0.8&nbsp;cm</td></tr><tr><th scope="row">Contact</th><td data-h="what it says">how two laths push and rub at a knot</td><td data-h="on the dome">friction 0.35</td></tr><tr><th scope="row">Loads</th><td data-h="what it says">what presses on the weave</td><td data-h="on the dome">its own weight</td></tr><tr><th scope="row">Supports</th><td data-h="what it says">where it is held</td><td data-h="on the dome">both ends of every lath, 40 supports</td></tr><tr><th scope="row">Solver</th><td data-h="what it says">when the run may stop</td><td data-h="on the dome">a residual of 0.0001</td></tr></tbody></table></div>
+    <p class="wp-note">A scene keeps all six in one file. A lattice that comes from Model takes the place of the one in front, and the values you have set stay.</p>
+    <div class="wp-method wp-method-block" id="m-start-1">
+      <span class="tag">Method · A first run</span>
+      <h3>What is solved</h3>
+      <p>Every lath is an elastic rod, cut into short rod segments. The rods touch at the knots. The run looks for the positions at which the energy has no slope left: the force at every point and the turning moment on every rod segment are zero.</p>
+      <div class="wp-eq"><div class="wp-tex block">E = E_{\text{rods}} + E_{\text{contact}} - \sum_i \mathbf f_i\cdot\mathbf x_i, \qquad \mathbf F_i = -\frac{\partial E}{\partial \mathbf x_i} = \mathbf 0</div><div class="here"><b>x</b><sub>i</sub> are the points of the rods and <b>f</b><sub>i</sub> the loads on them. Friction is not in the energy: it limits the sideways force at a knot, see Contact.</div></div>
+      <p>The dome has 1&nbsp;020 points and 1&nbsp;000 rod segments. A free point can move three ways and a rod segment can turn three ways. With 40 points held that makes 5&nbsp;940 unknowns.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="weave" data-group="weave" data-sum="The laths on the lattice, over and under at the knots.">
+    <h2>Weave</h2>
+    <p class="wp-sec-lede">Weave lays the laths on the lattice and says which lath lies on top at each knot.</p>
+    <p>A lath follows a line of the lattice from edge to edge. It goes over one lath and under the next, all the way along. The dome&rsquo;s laths come in four lengths, 141, 168, 197 and 222&nbsp;cm, five of each.</p>
+    <h3 class="wp-fig-h">Over one, under the next</h3>
+    <figure class="wp-fig-in" id="fig-weave"></figure>
+    <dl class="wp-tl">
+      <div><dt><b>subdivisions / span</b></dt><dd>Rod segments between two knots, 4 on the dome. More of them bend more smoothly and take longer.</dd></div>
+      <div><dt><b>overhang</b></dt><dd>How far a lath runs past its last knot, 5&nbsp;cm on the dome.</dd></div>
+      <div><dt><b>knot pre-offset</b></dt><dd><b>half height</b> starts the upper lath half a thickness above the lattice and the lower one half a thickness below. <b>none</b> starts both on the lattice, inside each other.</dd></div>
+      <div><dt><b>seed phase</b></dt><dd>0 or 1: which lath lies on top at the first knot. All other knots follow.</dd></div>
+      <div><dt><b>Regenerate</b><span class="w">tool</span></dt><dd>Weaves the lattice again with the values above.</dd></div>
+      <div><dt><b>Flip knots</b><span class="w">tool</span></dt><dd>Click a lath at a knot, and over and under change places there. <b>Clear flips</b> takes all of them back.</dd></div>
+    </dl>
+    <div class="wp-method wp-method-block" id="m-weave-1">
+      <span class="tag">Method · Weave</span>
+      <h3>Over and under</h3>
+      <p>Number the knots along a lath <i>s</i> as <i>k</i> = 0, 1, 2 and so on. The lath lies on top at every second one.</p>
+      <div class="wp-eq"><div class="wp-tex block">\mathrm{over}_s(k) \iff (k + \varphi_s) \bmod 2 = 0</div><div class="here">φ<sub>s</sub> is 0 or 1. <b>seed phase</b> sets it for the first lath. At every knot exactly one of the two laths may be on top, and that fixes φ for all the others.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-weave-2">
+      <span class="tag">Method · Weave</span>
+      <h3>Where a lath starts</h3>
+      <p>The laths are drawn as smooth curves through the middles of the lattice edges. The pre-offset then moves the curve up or down at each knot, with a soft change in between.</p>
+      <div class="wp-eq"><div class="wp-tex block">\mathbf x(t) = \mathbf c(t) + \bigl[w\,o_k + (1-w)\,o_{k+1}\bigr]\,\hat{\mathbf n}(t), \qquad w = \tfrac12\,(1 + \cos \pi t)</div><div class="here"><b>c</b> is the smooth curve between knot <i>k</i> and the next, <i>o</i> is plus or minus half a thickness, and <b>n</b> stands upright on the lattice.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-weave-3">
+      <span class="tag">Method · Weave</span>
+      <h3>Why the dome shows five families</h3>
+      <p>Two laths that meet in one triangle of the lattice get different families, and each lath takes the first one that is free. Three are enough where every site has six neighbours. The dome&rsquo;s crown has a site with five, and there the count goes up to five. Families are colours for the eye. They change nothing in the run.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="material" data-group="material" data-sum="The material and the section of a lath.">
+    <h2>Material</h2>
+    <p class="wp-sec-lede">Material says what a lath is made of and how wide and thick it is.</p>
+    <p>A lath bends easily the flat way and hardly at all on edge. The dome&rsquo;s lath is 2.0&nbsp;cm wide and 0.8&nbsp;cm thick, which makes it six times stiffer on edge than flat.</p>
+    <dl class="wp-tl">
+      <div><dt><b>E, G, density</b></dt><dd>The stiffness of the material along the lath, its stiffness in shear, and its weight. The units are those of Model option: on the dome N/cm², so 1&nbsp;000&nbsp;000 is 10&nbsp;000&nbsp;N/mm².</dd></div>
+      <div><dt><b>width X, height Y</b></dt><dd>The section. X runs across the lath, Y through its thickness.</dd></div>
+      <div><dt><b>lath groups</b></dt><dd>Gives some laths, or single pieces between joints, a material and a section of their own. Click them in the view, then <b>Assign</b>.</dd></div>
+      <div><dt><b>embedment</b><span class="w">fold</span></dt><dd>Stiffness and strength across the grain, for the dents at a knot.</dd></div>
+      <div><dt><b>section constants</b><span class="w">fold</span></dt><dd>The bending and twisting constants that follow from the section. <b>set by hand</b> lets you type them.</dd></div>
+      <div><dt><b>active beam</b><span class="w">fold</span></dt><dd>How much of the bending stays in the lath. See below.</dd></div>
+    </dl>
+    <p><b>activation</b> is the value that matters most here. At 1 a lath is straight when nothing holds it, as a sawn lath is. Weaving it into the dome bends it, and it wants to spring back. At 0 it is at rest in the shape it was woven in, as if it had been steamed or had crept into it.</p>
+    <h3 class="wp-fig-h">Flat at rest</h3>
+    <figure class="wp-fig-in" id="fig-energy"></figure>
+    <p>With straight laths the dome holds seventeen times as much energy in bending as with laths that already have its shape. That is why its supports have so much to hold, long before you add a load.</p>
+    <div class="wp-method wp-method-block" id="m-material-1">
+      <span class="tag">Method · Material</span>
+      <h3>A lath as a rod with a frame</h3>
+      <p>The solver knows a lath by its centre line <b>r</b> and by a small frame that travels along it: X across, Y through the thickness, Z along. Bending tilts the frame, twisting spins it.</p>
+      <h3 class="wp-fig-h">A rod with a frame</h3>
+    <figure class="wp-fig-in" id="fig-rod"></figure>
+      <div class="wp-eq"><div class="wp-tex block">\boldsymbol\Gamma = R^{\top}\mathbf r' - \mathbf e_3 = (\gamma_1,\ \gamma_2,\ \varepsilon), \qquad \boldsymbol\Omega = \operatorname{axial}\bigl(R^{\top}R'\bigr) = (\kappa_1,\ \kappa_2,\ \tau)</div><div class="here">The first three are two shears and the stretch, the last three the bending flat, the bending on edge and the twist.</div></div>
+      <div class="wp-eq"><div class="wp-tex block">E = \tfrac12\int \Bigl[EA\,\varepsilon^2 + \kappa_s GA\,(\gamma_1^2+\gamma_2^2) + EI_x(\kappa_1-\kappa_1^0)^2 + EI_y(\kappa_2-\kappa_2^0)^2 + GJ(\tau-\tau^0)^2\Bigr]\,ds</div><div class="here">Each strain costs energy by its own stiffness. For the dome&rsquo;s lath <i>EI</i><sub>x</sub> is 85&nbsp;330 and <i>EI</i><sub>y</sub> 533&nbsp;300&nbsp;N&nbsp;cm². κ<sub>s</sub> is 5/6.</div></div>
+      <h3 class="wp-fig-h">A lath in short rod segments</h3>
+    <figure class="wp-fig-in" id="fig-segments"></figure>
+    </div>
+    <div class="wp-method wp-method-block" id="m-material-2">
+      <span class="tag">Method · Material</span>
+      <h3>At rest flat, or at rest as built</h3>
+      <p>The values with a small 0 are the bends a lath has when it is at rest. Activation moves them between the woven shape and a straight lath.</p>
+      <div class="wp-eq"><div class="wp-tex block">\boldsymbol\Omega^0 = (1-a)\,\boldsymbol\Omega_{\text{woven}}</div><div class="here">With <i>a</i> = 1 the lath is straight at rest. <b>advanced</b> gives bending flat, bending on edge and twist an activation each.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-material-3">
+      <span class="tag">Method · Material</span>
+      <h3>A lath in compression</h3>
+      <p>A lath that is pushed from its ends bends more than the load across it alone would bend it. The solver finds this by itself, because it balances the forces on the bent shape and not on the straight one.</p>
+      <figure class="wp-fig-in" id="fig-compression"></figure>
+      <div class="wp-eq"><div class="wp-tex block">w = \frac{w_0}{1 - P/P_{cr}}, \qquad P_{cr} = \frac{\pi^2 EI}{L^2}</div><div class="here"><i>w</i><sub>0</sub> is the sag without the push, <i>P</i> the push, and <i>P</i><sub>cr</sub> the push at which the lath buckles. This formula is a check for the solver, not a part of it.</div></div>
+    </div>
+    <details class="wp-method wp-more" id="m-material-more">
+      <summary>Further equations of this part <span>2</span></summary>
+      <div class="wp-eq"><div class="name">The strains between rod segments</div><div class="wp-tex block">\boldsymbol\sigma_j = \frac{R_j^{\top}(\mathbf x_b-\mathbf x_a)}{l_j} - \mathbf e_3, \qquad \boldsymbol\Psi_i = \log\bigl(R_a^{\top}R_b\bigr)</div><div class="here">A rod segment <i>j</i> has one frame. Its stretch and shear are read from its two ends, and bending and twist from how far the frames of two neighbours are turned against each other.</div></div>
+      <div class="wp-eq"><div class="name">The section constants</div><div class="wp-tex block">I_x = \frac{w h^3}{12}, \qquad I_y = \frac{h w^3}{12}, \qquad J = w h^3\Bigl(\tfrac13 - 0.21\,\tfrac hw\bigl(1 - \tfrac{h^4}{12\,w^4}\bigr)\Bigr)</div><div class="here"><i>w</i> is the longer side here. On the dome 0.085, 0.533 and 0.256&nbsp;cm⁴.</div></div>
+    </details>
+  </section>
+
+  <section class="wp-sec" id="contact" data-group="contact" data-sum="Contact at the knots: friction and strength.">
+    <h2>Contact</h2>
+    <p class="wp-sec-lede">Contact says what happens where two laths touch: how hard they push apart, and when they slide.</p>
+    <p>At a knot one lath lies on another. They push apart, and they rub. While friction holds, the knot stays where it is. When the sideways force is too large, the laths slide along each other to a new place. This is how a weave settles.</p>
+    <h3 class="wp-fig-h">Where the weave slid</h3>
+    <figure class="wp-fig-in" id="fig-knots"></figure>
+    <p>The slide gathers in the centre because the supports are on the boundary. They hold both ends of every lath, so the knots at the rim slide only about 0.1&nbsp;cm. Round the crown, where the knots press hardest, up to 651&nbsp;N, they slide about 0.9&nbsp;cm. Without supports, standing on the ground, the crown slides about as far, and the rim slides too, about 0.5&nbsp;cm.</p>
+    <dl class="wp-tl">
+      <div><dt><b>μ friction</b></dt><dd>How well the laths grip. 0.35 on the dome.</dd></div>
+      <div><dt><b>strength (normal)</b></dt><dd>The spring that keeps two laths apart. A stiffer spring lets them sink into each other less and takes longer to settle.</dd></div>
+      <div><dt><b>stick strength</b></dt><dd>The spring that holds a knot in place until friction gives way.</dd></div>
+      <div><dt><b>slip rate</b></dt><dd>How much of the excess a sliding knot gives up in one iteration.</dd></div>
+      <div><dt><b>lock all knots (fastened)</b></dt><dd>No knot slides any more, as if every one were bolted.</dd></div>
+      <div><dt><b>Fix, Swivel, Free</b><span class="w">bar at the pointer</span></dt><dd>For the knots you select. <b>Fix</b> stops them from sliding, and also from turning while <b>rotational (scissor) friction</b> is on. <b>Swivel</b> is a pin: no sliding, free turning. <b>Free</b> takes it back.</dd></div>
+      <div><dt><b>knot mechanics</b><span class="w">fold</span></dt><dd>Two effects that are off at first: friction against the scissor movement of two laths, and dents, where a lath presses its edge into the one it lies on.</dd></div>
+    </dl>
+    <div class="wp-method wp-method-block" id="m-contact-1">
+      <span class="tag">Method · Contact</span>
+      <h3>Where a knot is on its lath</h3>
+      <p>A knot is not tied to a point of the rod. Each of the two laths keeps a place <i>u</i> for it, like a bookmark in a book. Sliding moves the bookmark and leaves the rod as it is.</p>
+      <h3 class="wp-fig-h">The bookmark that slides</h3>
+    <figure class="wp-fig-in" id="fig-bookmark"></figure>
+      <div class="wp-eq"><div class="wp-tex block">u \in [0, N], \qquad i = \lfloor u \rfloor, \qquad t = u - i</div><div class="here"><i>N</i> is the number of rod segments of the lath, <i>i</i> the rod segment the knot is on, and <i>t</i> how far along it. The push goes to the two ends of that rod segment, with the shares 1 − <i>t</i> and <i>t</i>.</div></div>
+      <h3 class="wp-fig-h">The push goes to the points</h3>
+    <figure class="wp-fig-in" id="fig-shares"></figure>
+      <p>The push acts at the surface of the lath, half a thickness from its centre line, and so does the friction. What the two would turn goes to the frame of the rod segment.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-contact-2">
+      <span class="tag">Method · Contact</span>
+      <h3>How far apart two laths must be</h3>
+      <p>Two laths touch when the gap between their centre lines is as large as the two half sections, measured along the direction <b>n</b> in which they push.</p>
+      <figure class="wp-fig-in" id="fig-gap"></figure>
+      <div class="wp-eq"><div class="wp-tex block">h(\mathbf n) = \tfrac w2\,|\mathbf n\cdot\mathbf X| + \tfrac h2\,|\mathbf n\cdot\mathbf Y|, \qquad p = h_A + h_B - g, \qquad F_n = k_n\,\max(p, 0)</div><div class="here"><i>g</i> is the gap, <i>p</i> how far the laths sink into each other, and <i>k</i><sub>n</sub> the strength. At the dome&rsquo;s hardest knot <i>p</i> is 651&nbsp;/&nbsp;2&nbsp;300 = 0.28&nbsp;cm.</div></div>
+      <h3 class="wp-fig-h">Why laths do not pass through each other</h3>
+    <figure class="wp-fig-in" id="fig-through"></figure>
+    </div>
+    <div class="wp-method wp-method-block" id="m-contact-3">
+      <span class="tag">Method · Contact</span>
+      <h3>How much the spring matters</h3>
+      <p>The spring is a tool of the solver, not a property of wood. So it is worth trying another value and seeing what changes.</p>
+      <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">strength, N/cm</th><th scope="col">largest movement</th><th scope="col">largest moment</th><th scope="col">hardest push</th></tr></thead><tbody><tr><th scope="row">2&nbsp;300, as the scene</th><td data-h="largest movement">2.5&nbsp;cm</td><td data-h="largest moment">3&nbsp;842&nbsp;N&nbsp;cm</td><td data-h="hardest push">651&nbsp;N</td></tr><tr><th scope="row">10&nbsp;000</th><td data-h="largest movement">2.3&nbsp;cm</td><td data-h="largest moment">4&nbsp;213&nbsp;N&nbsp;cm</td><td data-h="hardest push">804&nbsp;N</td></tr><tr><th scope="row">40&nbsp;000</th><td data-h="largest movement">2.3&nbsp;cm</td><td data-h="largest moment">4&nbsp;317&nbsp;N&nbsp;cm</td><td data-h="hardest push">1&nbsp;653&nbsp;N</td></tr><tr><th scope="row">140&nbsp;000</th><td data-h="largest movement">2.3&nbsp;cm</td><td data-h="largest moment">4&nbsp;308&nbsp;N&nbsp;cm</td><td data-h="hardest push">4&nbsp;791&nbsp;N</td></tr></tbody></table></div>
+      <p>The shape and the bending hardly change. The push at a single knot does. Trust the first two, and read the push as a comparison between knots, not as a number for a test.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-contact-4">
+      <span class="tag">Method · Contact</span>
+      <h3>Hold, then slide</h3>
+      <figure class="wp-fig-in" id="fig-stick"></figure>
+      <div class="wp-eq"><div class="wp-tex block">\mathbf F_t = k_t\,\mathbf S_t, \qquad |\mathbf F_t| \le \mu F_n \ \Rightarrow\ \text{the knot holds}</div><div class="here"><b>S</b><sub>t</sub> is how far the two bookmarks have been pulled apart sideways and <i>k</i><sub>t</sub> the stick strength.</div></div>
+      <div class="wp-eq"><div class="wp-tex block">s = r_s\Bigl(1 - \frac{\mu F_n}{|\mathbf F_t|}\Bigr), \qquad \Delta u_A = \frac{s\,a}{L_A}, \quad \Delta u_B = -\frac{s\,b}{L_B}</div><div class="here">Beyond the limit both bookmarks move by a share of what is too much. <i>a</i> and <i>b</i> are the parts of <b>S</b><sub>t</sub> along the two laths, <i>L</i> the lengths of their rod segments, <i>r</i><sub>s</sub> the slip rate.</div></div>
+    </div>
+    <details class="wp-method wp-more" id="m-contact-more">
+      <summary>Further equations of this part <span>3</span></summary>
+      <div class="wp-eq"><div class="name">Friction against the scissor movement</div><div class="wp-tex block">M = k_r\,(\theta - \theta_0), \qquad |M| \le \beta_r\,\mu\,F_n\,r, \qquad k_r = k_t\,r^2</div><div class="here">θ is the angle between the laths, <i>r</i> the radius of a round patch that would rub as the real one does, and β<sub>r</sub> the factor in the fold. Off at first.</div></div>
+      <h3 class="wp-fig-h">Dents that grip</h3>
+    <figure class="wp-fig-in" id="fig-dent"></figure>
+      <div class="wp-eq"><div class="name">The depth of a dent</div><div class="wp-tex block">\delta = \sqrt{\frac{F_n}{f_{c,90}}\,\sin\theta\; s_A s_B}, \qquad s = \sin\varphi\cos\varphi</div><div class="here">The depth of a dent, from the push and the crushing strength across the grain. φ is how far a lath is tipped on its edge. A dent stays when the push gives way. A knot that has climbed out of its dent leaves it behind and can press a new one. Off at first.</div></div>
+      <div class="wp-eq"><div class="name">Closing the last gap</div><div class="wp-tex block">F_n = \max(0,\ \lambda + k_n p)</div><div class="here"><b>augmented-Lagrangian gap</b> adds a push λ of its own at each knot and corrects it from time to time, until the laths no longer sink into each other. The spring can then stay soft.</div></div>
+    </details>
+  </section>
+
+  <section class="wp-sec" id="loads" data-group="loads" data-sum="Self-weight, distributed loads and point loads.">
+    <h2>Loads</h2>
+    <p class="wp-sec-lede">Loads says what presses on the weave: its own weight, a load spread over it, and loads at single places.</p>
+    <p>The dome weighs 40&nbsp;N. Its bent laths push and pull with up to 960&nbsp;N along their length. So the weave is loaded before you add anything, and its weight hardly counts: without gravity the dome comes to rest in the same shape.</p>
+    <dl class="wp-tl">
+      <div><dt><b>gravity</b><span class="w">tool</span></dt><dd>The weight of the laths, along the direction beside it.</dd></div>
+      <div><dt><b>UDL</b></dt><dd>A load spread evenly, per length of lath or per area of the lattice.</dd></div>
+      <div><dt><b>point loads</b></dt><dd>A force at a knot. Select a lath beside a knot in the view, set the direction and the magnitude, then <b>Add to selection</b>.</dd></div>
+      <div><dt><b>frame axis</b><span class="w">in point loads</span></dt><dd>The direction follows the lath: along it, across it, or upright on it.</dd></div>
+    </dl>
+    <h3 class="wp-fig-h">A load at the crown</h3>
+    <figure class="wp-fig-in" id="fig-loads"></figure>
+    <p>With 400&nbsp;N the loaded knot moves 0.6&nbsp;cm, with 800&nbsp;N 1.4&nbsp;cm. Twice the load gives more than twice the movement: the dome gets softer as the load grows.</p>
+    <h3 class="wp-fig-h">One knot, or the whole dome</h3>
+    <figure class="wp-fig-in" id="fig-spread"></figure>
+    <p>To see what a load does by itself, run the weave without it, press <b>Zero</b> in the play bar, add the load and run again. <b>delta</b> in Display then shows only the difference.</p>
+    <div class="wp-method wp-method-block" id="m-loads-1">
+      <span class="tag">Method · Loads</span>
+      <h3>From a load to the points of the rods</h3>
+      <p>The run knows forces only at points. A load per length goes to the two ends of each rod segment, half to each.</p>
+      <div class="wp-eq"><div class="wp-tex block">\mathbf f_i = \tfrac12\,(l_{i-1} + l_i)\,\mathbf q</div><div class="here"><b>q</b> is the load per length, and <i>l</i> the lengths of the rod segments on both sides of point <i>i</i>. The weight is <b>q</b> = density × section × <i>g</i>, straight down.</div></div>
+      <p>A load per area is multiplied by the whole area of the lattice and then shared out by the same lengths. Openings are not left out, so it stands for a skin that lies on the weave.</p>
+      <p>A load along a frame axis turns with the lath in every iteration. A load with a world vector keeps its direction.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="supports" data-group="anchors" data-sum="The supports and the ground.">
+    <h2>Supports</h2>
+    <p class="wp-sec-lede">Supports says where the weave is held: at knots, and on the ground.</p>
+    <p>A support holds the lath at a knot. You say which movements it stops. The dome has 40 supports, one at each end of its 20 laths, and all are pinned.</p>
+    <h3 class="wp-fig-h">What the supports hold</h3>
+    <figure class="wp-fig-in" id="fig-supports"></figure>
+    <p>Each support of the dome holds between 222 and 931&nbsp;N, most of it sideways, while the whole dome weighs 40&nbsp;N. The bent laths want to spring open, and the supports keep them from it. If you build this dome, the ring at its foot has that work to do.</p>
+    <dl class="wp-tl">
+      <div><dt><b>Add support</b><span class="w">tool, and bar at the pointer</span></dt><dd>A support at the knots you have selected, fixed as ticked under <b>fix</b>.</dd></div>
+      <div><dt><b>fix</b></dt><dd><b>X Y Z</b> stop movement, <b>rX rY rZ</b> stop turning. <b>pin</b> ticks the first three, <b>fixed</b> all six.</dd></div>
+      <div><dt><b>add at</b></dt><dd>A support by rule: at the <b>starts</b> or <b>ends</b> of all strands, or on the <b>boundary</b>. It follows when the lattice changes.</dd></div>
+      <div><dt><b>select, Z range</b></dt><dd>Selects by rule, or every lath at a knot between two heights.</dd></div>
+      <div><dt><b>Ground</b><span class="w">tool</span></dt><dd>A level plane no lath can pass, with friction μ. <b>at lowest</b> puts it under the lowest point.</dd></div>
+    </dl>
+    <p>A strand that closes into a ring has no ends, so a support at the ends holds nothing there. For the snowman, select its base by height.</p>
+    <div class="wp-method wp-method-block" id="m-supports-1">
+      <span class="tag">Method · Supports</span>
+      <h3>What a support holds</h3>
+      <p>A held direction is taken out of the run: the point does not move that way. What the laths would push there is what the support holds.</p>
+      <div class="wp-eq"><div class="wp-tex block">\mathbf R_i = -\mathbf F_i \quad\text{in the held directions}</div><div class="here">The Monitor adds these up under Extremes, together with the loads. When the sums do not cancel, it says that the supports do not balance the loads.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-supports-2">
+      <span class="tag">Method · Supports</span>
+      <h3>Standing on the ground</h3>
+      <p>The ground pushes a point back when the lath reaches below it, and holds it sideways until friction gives way.</p>
+      <div class="wp-eq"><div class="wp-tex block">p = z_0 + \tfrac12 w\,|X_z| + \tfrac12 h\,|Y_z| - x_z, \qquad F_n = k_n\,p \ \ (p &gt; 0), \qquad |\mathbf F_t| \le \mu_g F_n</div><div class="here"><i>z</i><sub>0</sub> is the height of the ground, <i>x</i><sub>z</sub> the height of the point, and the two terms between them the half section above it.</div></div>
+      <p>Without any support the model can also slide, turn and tip as a whole. The run gives it six movements of its own for that, and does not stop before the ground carries the whole load.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="solver" data-group="solver" data-sum="Backend, tolerance, damping.">
+    <h2>Solver</h2>
+    <p class="wp-sec-lede">Solver sets how the run looks for the state at rest, and when it says it has found it.</p>
+    <p>The run does not solve one large equation. It lets the weave move, a little in every iteration, and stops all movement again and again until nothing wants to move any more.</p>
+    <h3 class="wp-fig-h">One round of the solver</h3>
+    <figure class="wp-fig-in" id="fig-loop"></figure>
+    <dl class="wp-tl">
+      <div><dt><b>backend</b></dt><dd><b>WebGPU</b> runs on the graphics chip and is fast. <b>CPU f64</b> is slower and more precise, and is the one to compare with. <b>f64 polish</b> finishes on the CPU what WebGPU has begun.</dd></div>
+      <div><dt><b>tolerance</b></dt><dd>How small the forces left over must be, against the largest force in the weave. Below it the run says converged.</dd></div>
+      <div><dt><b>twist warm-up</b></dt><dd>For the first iterations only the frames of the laths turn. The points wait. 300 on the dome.</dd></div>
+      <div><dt><b>kinetic damping</b></dt><dd>Stops all movement each time its energy passes a peak. On at first, and best left on.</dd></div>
+      <div><dt><b>mass scale, viscous damping</b></dt><dd>Slower and calmer steps, for a run that jumps about.</dd></div>
+      <div><dt><b>prestress ref</b></dt><dd><b>flat</b> uses the activations of Material. <b>asbuilt</b> sets all of them to 0.</dd></div>
+      <div><dt><b>Zero</b><span class="w">tool</span></dt><dd>Lets the weave settle a little longer, takes that state as the one movement is counted from, and pauses.</dd></div>
+    </dl>
+    <p>The dome comes to rest after 3&nbsp;534 iterations, of 8&nbsp;000 at most. When a run reaches <b>max</b> without converging, press <b>Run</b> again: it goes on from where it is. If the residual no longer falls, look at the Monitor: a knot may slide back and forth, or the weave may be giving way.</p>
+    <div class="wp-method wp-method-block" id="m-solver-1">
+      <span class="tag">Method · Solver</span>
+      <h3>One iteration</h3>
+      <p>Each point has a mass that is not its weight. It is chosen from the stiffness around the point, so that stiff places do not overshoot.</p>
+      <h3 class="wp-fig-h">An arch that settles</h3>
+    <figure class="wp-fig-in" id="fig-arch"></figure>
+      <div class="wp-eq"><div class="wp-tex block">\mathbf v_i \leftarrow \mathbf v_i + \frac{\mathbf F_i}{m_i}, \qquad \mathbf x_i \leftarrow \mathbf x_i + \mathbf v_i, \qquad m_i = m_s \sum_k k_{ik}</div><div class="here"><i>m</i><sub>s</sub> is the mass scale and <i>k</i> the stiffnesses that meet at the point. The frames of the rod segments turn in the same way, by their moments.</div></div>
+      <p>Then the energy of the movement is compared with the one before. When it has fallen, the weave has just swung through a place of rest. The run goes back one iteration and sets every speed to zero.</p>
+      <div class="wp-eq"><div class="wp-tex block">K = \tfrac12 \sum_i m_i\,|\mathbf v_i|^2 + \dots, \qquad K^{(k)} &lt; K^{(k-1)} \ \Rightarrow\ \mathbf x \leftarrow \mathbf x^{(k-1)},\ \ \mathbf v = \mathbf 0</div><div class="here">The dots stand for the same sum over the turning of the frames.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-solver-2">
+      <span class="tag">Method · Solver</span>
+      <h3>When it stops</h3>
+      <div class="wp-eq"><div class="wp-tex block">r = \max\Bigl(\frac{\max_i|\mathbf F_i|}{F_{\text{ref}}},\ \frac{\max_j|\mathbf T_j|}{F_{\text{ref}}\,l_{\min}}\Bigr) \le 10^{-4}</div><div class="here"><b>F</b><sub>i</sub> is the force left at a free point and <b>T</b><sub>j</sub> the moment left on a rod segment. <i>F</i><sub>ref</sub> is the largest of the loads, the forces along the laths, the moments over a rod segment&rsquo;s length, and the pushes at the knots.</div></div>
+      <p>The measure is the weave&rsquo;s own largest force. In a dense weave of stiff laths that is far more than its weight. Such a run can converge while the supports do not yet balance the loads, and the Monitor then says so under Extremes.</p>
+      <p>The path to the rest is not real time. Friction remembers the path, so the order in which loads are added can change the result a little.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="joints" data-group="joints" data-sum="The lath length, the overlap, and where the joints go.">
+    <h2>Joints</h2>
+    <p class="wp-sec-lede">Joints cuts the strands into pieces. It is the same panel as Discretise in Assemble, and the two share one result.</p>
+    <p>From its first knot to its last, a strand of the dome is up to 212&nbsp;cm long. With laths of 100&nbsp;cm and an overlap of 6&nbsp;cm they become 56 pieces with 36 joints, from 37 laths with 7&nbsp;% offcut. <a href="assemble.html#discretise">Discretise on Assemble&rsquo;s page</a> explains the lath length, the overlap, <b>Suggest length</b> and the four ways to cut.</p>
+    <p>Simulate adds one thing: after a run it knows how hard every place works. Under <b>advanced</b> a search moves the joints to better places.</p>
+    <dl class="wp-tl">
+      <div><dt><b>Run, Step</b><span class="w">place the joints</span></dt><dd>Moves the joints, a random one at a time, and keeps what is better.</dd></div>
+      <div><dt><b>what a good place is</b></dt><dd>Six weights: how sharply the lath bends at the joints, the values of the last run there (<b>structural</b>, with <b>result layer</b> to choose which), the spacing of the joints, and how equal the pieces are.</dd></div>
+      <div><dt><b>extra joints / strand</b></dt><dd>More joints than the lath length asks for.</dd></div>
+      <div><dt><b>Reset joints</b></dt><dd>Back to the rule under <b>cut</b>.</dd></div>
+    </dl>
+    <p class="wp-note"><b>structural</b> is 0 at first. Set it above 0 after a run, and the joints keep away from the places that work hardest. Joints you change here show as <b>needs update</b> in Assemble.</p>
+    <div class="wp-method wp-method-block" id="m-joints-1">
+      <span class="tag">Method · Joints</span>
+      <h3>What the search makes small</h3>
+      <div class="wp-eq"><div class="wp-tex block">J = \sum_c w_c\,\frac{J_c}{J_c^{\,0}}, \qquad P(\text{accept}) = \min\bigl(1,\ e^{-\Delta J/T}\bigr)</div><div class="here">Each of the six measures <i>J</i><sub>c</sub> is divided by its value at the start, so that they can be added. A worse place is sometimes accepted, less and less often as <i>T</i> falls. This is simulated annealing.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-joints-2">
+      <span class="tag">Method · Joints</span>
+      <h3>What a joint is to the run</h3>
+      <p>Nothing. The run treats a strand as one lath from end to end, and a joint makes it neither softer nor stiffer. The moment at a joint in Results is what the joint would have to carry. If you know how stiff your joints are, give those pieces a lath group of their own.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="test" data-group="test" data-sum="A physical test on a probe knot, and the fit of the values to it.">
+    <h2>Test</h2>
+    <p class="wp-sec-lede">Test takes a physical test of a woven piece and finds the values with which the model does what the piece did.</p>
+    <p>Some values cannot be looked up: how well two laths grip, or how much of its bending a lath has kept. You find them with a test. A machine pulls or presses one knot, the <b>probe</b>, and records force against travel. Tapes at a few knots show how far the laths slid.</p>
+    <h3 class="wp-fig-h">From the file of the machine to a curve</h3>
+    <figure class="wp-fig-in" id="fig-csv"></figure>
+    <p>The file of the machine is a <b>.csv</b>, a table written as text. The first line is the heading. Every other line is one moment, with three numbers between semicolons: the force in N, the time in s, the travel in mm. Test reads them by their place, so the order must stay. A second file holds how far the laths slid at the taped knots, at the times of the first.</p>
+    <h3 class="wp-fig-h">How Fit finds a value</h3>
+    <figure class="wp-fig-in" id="fig-fit"></figure>
+    <ol class="wp-steps"><li><b>Open test…</b> takes the folder of a test. Its scene and lattice open in the view, with the probe marked.</li><li><b>Check</b> says whether the test can carry a fit.</li><li><b>Fit</b> plays the test again and again with other values and keeps the best. <b>Stop</b> ends it.</li><li>Read which values the test holds. A value it does not hold stays as you set it.</li><li><b>Export values…</b> writes them to a file. Another scene of the same lath takes them with <b>Open values…</b> in the File menu.</li></ol>
+    <dl class="wp-tl">
+      <div><dt><b>Replay</b><span class="w">play bar</span></dt><dd>Plays the test in the view with the values found.</dd></div>
+      <div><dt><b>Export report…</b></dt><dd>One page with the curves, the slides, the knots as pictures and the values.</dd></div>
+    </dl>
+    <p>What you may say after a fit depends on what it was compared with. The values belong to this lath, this section and this subdivision. That they also hold for another shape is something to test, not to assume.</p>
+    <div class="wp-method wp-method-block" id="m-test-1">
+      <span class="tag">Method · Test</span>
+      <h3>How far the model is from the test</h3>
+      <div class="wp-eq"><div class="wp-tex block">J = \frac{\operatorname{rms}(F_{\text{sim}} - F_{\text{test}})}{\max F_{\text{test}}}</div><div class="here">The misfit of the figure above: the typical distance between the two curves, as a share of the largest force of the test. When knots were taped, their slides are compared in the same way and added.</div></div>
+      <p>The search tries eight sets of values, learns from the better ones where to look next, and tries eight more. It is an evolution strategy, CMA-ES. It ends when two rounds have gained next to nothing.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-test-2">
+      <span class="tag">Method · Test</span>
+      <h3>Three kinds of values</h3>
+      <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">kind</th><th scope="col">how you find it</th><th scope="col">which</th></tr></thead><tbody><tr><th scope="row">measured</th><td data-h="how you find it">a test of the material</td><td data-h="which">E, G, density, μ, E90, fc90, H</td></tr><tr><th scope="row">tried until nothing changes</th><td data-h="how you find it">a stiffer spring, a finer rod</td><td data-h="which">strength, stick strength, subdivisions, slip rate</td></tr><tr><th scope="row">fitted</th><td data-h="how you find it">a test of a woven piece, as here</td><td data-h="which">activation, the stiffness factors, torsion factor, and μ where no other test gives it</td></tr></tbody></table></div>
+      <p class="wp-note">Simulate helps to understand a weave and to compare designs with each other and with tests. It does not replace the check of a building by an engineer.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="results" data-group="results" data-sum="The strands with their pieces, the joints with their moment.">
+    <h2>Results</h2>
+    <p class="wp-sec-lede">Results shows what holds once the run is at rest.</p>
+    <h3 class="wp-fig-h">The Results panel</h3>
+    <figure class="wp-fig-in" id="fig-results"></figure>
+    <dl class="wp-tl">
+      <div><dt><b>strands and their pieces</b></dt><dd>A row for each strand. Two bars one above the other are a joint. Click a piece to see it on the model.</dd></div>
+      <div><dt><b>joints and their moment</b></dt><dd>Every joint, the hardest worked first. <b>result layer</b> chooses the value. On the dome the hardest joint carries 2&nbsp;472&nbsp;N&nbsp;cm, 66&nbsp;% of the largest moment.</dd></div>
+      <div><dt><b>relaxed shape</b></dt><dd>The shape at rest goes to Assemble when a run converges. <b>Share the shape now</b> hands over a state that has not.</dd></div>
+      <div><dt><b>Export</b><span class="w">File menu</span></dt><dd><b>Scene</b> with all its values, <b>Results</b> as numbers, a <b>Screenshot</b>, or a <b>Rhino file</b> with the bent laths in layers.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wp-sec" id="playbar" data-nav="Play bar" data-icon="run" data-where="the bar at the foot of the view" data-sum="Run, step and reset, with Zero and Step.">
+    <h2>Play bar</h2>
+    <p class="wp-sec-lede">The play bar runs the solver and shows how far it is.</p>
+    <h3 class="wp-fig-h">The play bar</h3>
+    <figure class="wp-fig-in" id="fig-playbar"></figure>
+    <p><b>Run</b> pauses with a second press. <b>Reset</b> brings back the woven shape. The slider shows how far the run has come against <b>max</b>. The run goes on, slowly, while another workspace is in front.</p>
+  </section>
+
+  <section class="wp-sec" id="monitor" data-nav="Monitor" data-icon="monitor" data-where="panel · Monitor" data-sum="How the run is going.">
+    <h2>Monitor</h2>
+    <p class="wp-sec-lede">The Monitor says how the run is going and whether its result can be trusted.</p>
+    <h3 class="wp-fig-h">The Monitor</h3>
+    <figure class="wp-fig-in" id="fig-monitor"></figure>
+    <h3 class="wp-fig-h">The run, line by line</h3>
+    <figure class="wp-fig-in" id="fig-settle"></figure>
+    <dl class="wp-tl">
+      <div><dt><b>Convergence</b></dt><dd>The residual should fall to the dashed line. The grey line drops each time the movement is stopped.</dd></div>
+      <div><dt><b>Energy</b></dt><dd>Where the energy sits. When its parts are level, the shape no longer changes much.</dd></div>
+      <div><dt><b>Knots</b></dt><dd>Follows up to 8 knots. Each chart draws one value for all of them.</dd></div>
+      <div><dt><b>Stability</b></dt><dd><b>Check now</b> looks whether the shape would give way. A check changes nothing in the run.</dd></div>
+      <div><dt><b>Extremes</b></dt><dd>The smallest and largest of every value, and whether the supports balance the loads.</dd></div>
+    </dl>
+    <p>A run that has converged is not always a weave that stands safely. The dome below carries more and more load. Its movement grows smoothly and gives no warning, while the number of the stability check falls to zero.</p>
+    <h3 class="wp-fig-h">How far from giving way</h3>
+    <figure class="wp-fig-in" id="fig-giveway"></figure>
+    <div class="wp-method wp-method-block" id="m-monitor-1">
+      <span class="tag">Method · Monitor</span>
+      <h3>What the stability check looks for</h3>
+      <p>Push the weave a little out of its place of rest. If it swings back whichever way you push it, it is stable. The check looks for the way in which it swings back most weakly, the softest mode.</p>
+      <div class="wp-eq"><div class="wp-tex block">K = -\frac{\partial \mathbf g}{\partial \mathbf q}, \qquad A = M^{-1/2}\,\tfrac12\,(K + K^{\top})\,M^{-1/2}, \qquad \lambda_0 = \text{the eigenvalue of } A \text{ nearest to } 0</div><div class="here"><b>g</b> are the forces and moments left in the run, <b>q</b> all its unknowns and <i>M</i> the masses of the solver. At 0 the weave has nothing to swing back with. Every value below 0 is an unstable mode.</div></div>
+      <p class="wp-note">The knots are held as they are during a check: one that sticks goes on sticking. So the check says how the shape gives way, not how a knot starts to slide.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="display" data-nav="Display" data-icon="display" data-where="panel · Display" data-sum="What the view draws.">
+    <h2>Display</h2>
+    <p class="wp-sec-lede">Display chooses what the view draws and what the colours of the laths mean.</p>
+    <h3 class="wp-fig-h">The Display panel</h3>
+    <figure class="wp-fig-in" id="fig-display"></figure>
+    <h3 class="wp-fig-h">A value along the laths</h3>
+    <figure class="wp-fig-in" id="fig-values"></figure>
+    <dl class="wp-tl">
+      <div><dt><b>laths by</b></dt><dd>How the laths are coloured: by family, over and under, piece, lath group or strand, or by a value of the run. The values along a lath are the moments <b>Mx</b> and <b>My</b>, the torsion <b>T</b> and the force <b>N</b>. At the knots they are the push <b>Fn</b>, the sideways force <b>Ft</b>, the slip and a few more.</dd></div>
+      <div><dt><b>palette, smooth, bands</b></dt><dd>The colours, and whether they run into each other or stand in ten steps.</dd></div>
+      <div><dt><b>delta</b></dt><dd>Only what has changed since <b>Zero</b>.</dd></div>
+      <div><dt><b>Diagram</b></dt><dd>Draws one value as a curve that stands on every lath, or the forces at the supports as arrows (<b>R</b>).</dd></div>
+      <div><dt><b>deformation ×</b></dt><dd>Draws the movement larger than it is. 1 is true to size.</dd></div>
+    </dl>
+    <p class="wp-note"><b>N</b> is positive where a lath is pulled and negative where it is pressed. <b>Mx</b> bends a lath the flat way, <b>My</b> on edge.</p>
+  </section>
+
+  <section class="wp-sec" id="forassemble" data-nav="For Assemble" data-icon="assemble" data-where="Simulate, then Assemble · Display" data-sum="The relaxed shape of the snowman, and weaving on it.">
+    <h2>Simulating for Assemble</h2>
+    <p class="wp-sec-lede">A weave does not keep the shape it was drawn in. Simulate finds the shape it settles into, and Assemble can weave on that.</p>
+    <h3 class="wp-fig-h">The snowman, relaxed</h3>
+    <figure class="wp-fig-in" id="fig-snowman"></figure>
+    <p>The snowman of the other two pages is 28.5&nbsp;cm tall here, woven from laths of 1.0 by 0.2&nbsp;cm. As it settles it grows: its head rises by about 1&nbsp;cm. No lath moves more than 1.6&nbsp;cm, and the base stays where it is held.</p>
+    <ol class="wp-steps"><li>Hold the snowman where it stands: in Supports select its base with <b>Z range</b>, then <b>Add support</b>. Its strands are rings, so a support at the ends would hold nothing.</li><li>Press <b>Run</b> and wait until it says converged. This run is longer than the dome&rsquo;s: 26&nbsp;085 iterations.</li><li>Go to Assemble. In its Display, switch on <b>relaxed shape</b>.</li></ol>
+    <p>Assemble now draws its plan on the shape at rest. The steps, the pieces and the lengths stay as they were. What you gain is a picture that looks more like the work in your hands.</p>
+    <p class="wp-note">The snowman weighs only 2&nbsp;N, while its laths push on each other with hundreds of newtons. You can use its shape at rest. The forces at its supports you cannot use: the run stops before they are exact to a newton.</p>
+    <div class="wp-method wp-method-block" id="m-forassemble-1">
+      <span class="tag">Method · For Assemble</span>
+      <h3>What is handed over</h3>
+      <p>For every knot, the place half way between the two points where its laths touch, together with the place it had in the design. Assemble finds its own knots by the design place, so the two workspaces may number them differently. It goes one way, from Simulate to Assemble.</p>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="limits" data-nav="Limits" data-icon="close" data-sum="Where the model and the app say no, and what to do then.">
+    <h2>What Simulate cannot do, and what it says then</h2>
+    <p class="wp-sec-lede">Each limit with what the app shows, and the way out.</p>
+    <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">what you meet</th><th scope="col">where it shows</th><th scope="col">what to do</th></tr></thead><tbody><tr><th scope="row">The run stops and has not converged</th><td data-h="where it shows">The play bar stands at <b>max</b>, and the Monitor does not say converged.</td><td data-h="what to do">Press <b>Run</b> again. If the residual stays level, raise the mass scale, or add the load in smaller steps.</td></tr><tr><th scope="row">The supports do not balance the loads</th><td data-h="where it shows">Monitor, Extremes: “the supports do not balance the loads”.</td><td data-h="what to do">Lower the tolerance and run on. Until then, do not use the forces at the supports.</td></tr><tr><th scope="row">The weave gives way</th><td data-h="where it shows">Monitor, Stability: the softest mode is below 0.</td><td data-h="what to do">Less load, more supports or a thicker lath. Do not use this state.</td></tr><tr><th scope="row">No support</th><td data-h="where it shows">Supports: “no support yet: the model is free”.</td><td data-h="what to do">Add a support, or a ground for it to stand on.</td></tr><tr><th scope="row">Over and under cannot take turns</th><td data-h="where it shows">Weave counts “parity conflicts”.</td><td data-h="what to do">Flip those knots by hand. It happens on a surface with only one side, such as a Möbius band, or where triangles of the lattice face different ways.</td></tr><tr><th scope="row">No WebGPU</th><td data-h="where it shows">A message at the top; the run goes on with <b>CPU f64</b>.</td><td data-h="what to do">Nothing. The result is as good, it only takes longer.</td></tr><tr><th scope="row">Laths much wider than the lattice allows</th><td data-h="where it shows">A question when the lattice comes in.</td><td data-h="what to do">Let Simulate scale the lattice, or take a narrower lath.</td></tr></tbody></table></div>
+    <p>The model leaves things out. A lath never breaks: Simulate shows moments and forces, and you compare them with what your material can take. It knows no wind, no moisture and no time. A lath that has crept is shown by a smaller activation, set by you.</p>
+  </section>
+
+  <section class="wp-sec" id="share" data-nav="Sharing" data-icon="export" data-sum="What Simulate takes from Model and Assemble, and what it gives back.">
+    <h2>Sharing: how the three fit together</h2>
+    <p class="wp-sec-lede">Simulate takes the lattice and the joints, and gives back joints and the relaxed shape.</p>
+    <div data-part="fit"></div>
+  </section>
+
+  <section class="wp-sec" id="words" data-nav="Words" data-icon="info" data-where="the same on all three pages" data-sum="The words these pages use, one line each.">
+    <h2>Words</h2>
+    <div data-part="words"></div>
+  </section>
+
+  <footer class="wp-foot">
+    <p class="wp-draft">The numbers come from runs of the scenes v5 dome (cm) and snowmen in Simulate itself, on the CPU. A run with WebGPU can differ in the last figures.</p>
+    <p>The page names a control as Simulate shows it today.</p>
+    <p>How Weave came to be, what was measured, and the works it builds on: <a href="notes.html">Notes</a>.</p>
+  </footer>
+</main>
+
+<script>
+WeavePages.ready(function () {
+  var D = WeavePagesData.simulateDome, F = D.facts;
+  WeavePages.shot(document.getElementById('fig-hero'), {
+    pic: D.hero, marks: [],
+    alt: 'The v5 dome from Examples in Simulate, at rest: twenty laths woven over a low dome, held at both ends, with the probe of a test marked at its crown.',
+    caption: 'The v5 dome at rest, as Simulate draws it: ' + F.strands + ' laths, ' + F.knots + ' knots, ' + F.supports + ' supports. The arrow marks the knot a test presses on.'
+  });
+});
+</script>
+</body>
+</html>

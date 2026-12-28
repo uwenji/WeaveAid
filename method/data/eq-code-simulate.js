@@ -1,0 +1,25 @@
+/* the app’s file and function at the equations of Simulate’s page, by the TeX of the equation; made by render.py */
+(window.WeavePagesData = window.WeavePagesData || {}).eqCode = Object.assign((window.WeavePagesData || {}).eqCode || {}, {
+ "E = E_{\\text{rods}} + E_{\\text{contact}} - \\sum_i \\mathbf f_i\\cdot\\mathbf x_i, \\qquad \\mathbf F_i = -\\frac{\\partial E}{\\partial \\mathbf x_i} = \\mathbf 0": "solver_cpu.js · CpuSolver.step",
+ "\\mathrm{over}_s(k) \\iff (k + \\varphi_s) \\bmod 2 = 0": "topology.js · assignParity",
+ "\\mathbf x(t) = \\mathbf c(t) + \\bigl[w\\,o_k + (1-w)\\,o_{k+1}\\bigr]\\,\\hat{\\mathbf n}(t), \\qquad w = \\tfrac12\\,(1 + \\cos \\pi t)": "topology.js · buildPolylines",
+ "\\boldsymbol\\Omega^0 = (1-a)\\,\\boldsymbol\\Omega_{\\text{woven}}": "solver_cpu.js · CpuSolver.rebuildGoals",
+ "\\boldsymbol\\sigma_j = \\frac{R_j^{\\top}(\\mathbf x_b-\\mathbf x_a)}{l_j} - \\mathbf e_3, \\qquad \\boldsymbol\\Psi_i = \\log\\bigl(R_a^{\\top}R_b\\bigr)": "rod_cosserat.js · CosseratRod.apply",
+ "I_x = \\frac{w h^3}{12}, \\qquad I_y = \\frac{h w^3}{12}, \\qquad J = w h^3\\Bigl(\\tfrac13 - 0.21\\,\\tfrac hw\\bigl(1 - \\tfrac{h^4}{12\\,w^4}\\bigr)\\Bigr)": "params.js · rectTorsionConstant",
+ "u \\in [0, N], \\qquad i = \\lfloor u \\rfloor, \\qquad t = u - i": "solver_cpu.js · PolylineContact._segment",
+ "h(\\mathbf n) = \\tfrac w2\\,|\\mathbf n\\cdot\\mathbf X| + \\tfrac h2\\,|\\mathbf n\\cdot\\mathbf Y|, \\qquad p = h_A + h_B - g, \\qquad F_n = k_n\\,\\max(p, 0)": "solver_cpu.js · PolylineContact._support",
+ "\\mathbf F_t = k_t\\,\\mathbf S_t, \\qquad |\\mathbf F_t| \\le \\mu F_n \\ \\Rightarrow\\ \\text{the knot holds}": "solver_cpu.js · PolylineContact.apply",
+ "s = r_s\\Bigl(1 - \\frac{\\mu F_n}{|\\mathbf F_t|}\\Bigr), \\qquad \\Delta u_A = \\frac{s\\,a}{L_A}, \\quad \\Delta u_B = -\\frac{s\\,b}{L_B}": "solver_cpu.js · PolylineContact.apply",
+ "M = k_r\\,(\\theta - \\theta_0), \\qquad |M| \\le \\beta_r\\,\\mu\\,F_n\\,r, \\qquad k_r = k_t\\,r^2": "solver_cpu.js · PolylineContact._rotationalFriction",
+ "\\delta = \\sqrt{\\frac{F_n}{f_{c,90}}\\,\\sin\\theta\\; s_A s_B}, \\qquad s = \\sin\\varphi\\cos\\varphi": "solver_cpu.js · PolylineContact._seatUpdate",
+ "F_n = \\max(0,\\ \\lambda + k_n p)": "solver_cpu.js · PolylineContact.alValue",
+ "\\mathbf f_i = \\tfrac12\\,(l_{i-1} + l_i)\\,\\mathbf q": "model.js · Loads",
+ "\\mathbf R_i = -\\mathbf F_i \\quad\\text{in the held directions}": "solver_cpu.js · CpuSolver.step",
+ "p = z_0 + \\tfrac12 w\\,|X_z| + \\tfrac12 h\\,|Y_z| - x_z, \\qquad F_n = k_n\\,p \\ \\ (p > 0), \\qquad |\\mathbf F_t| \\le \\mu_g F_n": "solver_cpu.js · Floor.apply",
+ "\\mathbf v_i \\leftarrow \\mathbf v_i + \\frac{\\mathbf F_i}{m_i}, \\qquad \\mathbf x_i \\leftarrow \\mathbf x_i + \\mathbf v_i, \\qquad m_i = m_s \\sum_k k_{ik}": "solver_cpu.js · CpuSolver.step",
+ "K = \\tfrac12 \\sum_i m_i\\,|\\mathbf v_i|^2 + \\dots, \\qquad K^{(k)} < K^{(k-1)} \\ \\Rightarrow\\ \\mathbf x \\leftarrow \\mathbf x^{(k-1)},\\ \\ \\mathbf v = \\mathbf 0": "solver_cpu.js · CpuSolver.step",
+ "r = \\max\\Bigl(\\frac{\\max_i|\\mathbf F_i|}{F_{\\text{ref}}},\\ \\frac{\\max_j|\\mathbf T_j|}{F_{\\text{ref}}\\,l_{\\min}}\\Bigr) \\le 10^{-4}": "solver_cpu.js · CpuSolver.forceRef",
+ "J = \\sum_c w_c\\,\\frac{J_c}{J_c^{\\,0}}, \\qquad P(\\text{accept}) = \\min\\bigl(1,\\ e^{-\\Delta J/T}\\bigr)": "discretize.js · Discretizer.energy",
+ "J = \\frac{\\operatorname{rms}(F_{\\text{sim}} - F_{\\text{test}})}{\\max F_{\\text{test}}}": "shared/testfit/index.js · misfits",
+ "K = -\\frac{\\partial \\mathbf g}{\\partial \\mathbf q}, \\qquad A = M^{-1/2}\\,\\tfrac12\\,(K + K^{\\top})\\,M^{-1/2}, \\qquad \\lambda_0 = \\text{the eigenvalue of } A \\text{ nearest to } 0": "stability.js · stability"
+});

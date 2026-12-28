@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model · from a surface to a lattice you can weave · Weave</title>
+<meta name="description" content="What the Model workspace of Weave does, tool by tool, and the method beneath it.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/plex/plex.css">
+<link rel="stylesheet" href="../simulate/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="figures-live.css">
+<link rel="stylesheet" href="eq-tools.css">
+<script src="pages.js"></script>
+<script defer src="data/app.js"></script>
+<script defer src="data/snowman.js"></script>
+<script defer src="../simulate/vendor/katex/katex.min.js"></script>
+<script defer src="data/model-figures.js"></script>
+<script defer src="data/model-shots.js"></script>
+<script defer src="figures.js"></script>
+<script defer src="model-figures.js"></script>
+<script defer src="figures-live.js"></script>
+<script defer src="data/stripes-pair.js"></script>
+<script defer src="live/fig-curvature.js"></script>
+<script defer src="live/fig-ring.js"></script>
+<script defer src="live/fig-stripes.js"></script>
+<script defer src="live/fig-seed.js"></script>
+<script defer src="live/fig-livepatch.js"></script>
+<script defer src="data/eq-code.js"></script>
+<script defer src="eq-tools.js"></script>
+</head>
+<body data-page="model" data-app="../" data-app-public="https://uwenji.github.io/WeaveAid/">
+<main class="wp-page">
+
+  <!-- ============================================================ the first screen -->
+  <section class="wp-hero" id="top" data-nav="Model" data-icon="model">
+    <div class="wp-hero-head">
+      <div class="wp-kicker">Weave · Model</div>
+      <h1>From a surface to a lattice you can weave</h1>
+      <p class="wp-lede">Model grows a lattice of triangles on a surface. Two laths cross at the middle of every edge of the lattice, one over and one under: that is a knot. So the lattice already says where each lath runs.</p>
+    </div>
+    <div class="wp-hero-io">
+      <dl class="wp-io">
+        <div><dt>Comes in</dt><dd>A surface: a mesh you open, or one from Examples.</dd></div>
+        <div><dt>You get</dt><dd>A lattice: triangles whose corners, the sites, lie about one edge length <i>a</i> apart. Where the shape needs it, a site has fewer or more than six neighbours, most often five or seven: a singular site. Assemble and Simulate take it from there.</dd></div>
+        <div><dt>After this page</dt><dd>You can set the density, choose where the singular sites (the 5s and 7s) go, edit the lattice, and see the laths it gives.</dd></div>
+      </dl>
+      <p class="wp-hint-depth wp-guide-only">This is the Guide. <button type="button" data-set-depth="method">Method</button> adds the equations beneath each part.</p>
+    </div>
+    <figure id="fig-hero" aria-label="The snowman as a surface, as a lattice, and as laths"></figure>
+  </section>
+
+  <section class="wp-method wp-method-block" id="m-count" aria-label="Method: the count behind the picture">
+    <span class="tag">Method · the count behind the picture</span>
+    <h3>Why this snowman has 483 knots</h3>
+    <p>A lattice of triangles on a closed surface obeys Euler&rsquo;s formula: sites − edges + triangles = χ. χ is 2 for a shape of the sphere&rsquo;s kind, such as the snowman, and 0 for a torus; Examples shows it beside each surface. Every triangle has three edges and every edge two triangles, so the edges, and with them the knots, follow from the sites alone.</p>
+    <div class="wp-eq"><div class="wp-tex block">E = 3\,(V - \chi) = 3V - 6</div><div class="here"><i>V</i> sites, <i>E</i> edges. On the snowman: <b>3 × 163 − 6 = 483</b> edges, with a knot at the middle of each.</div></div>
+  </section>
+
+  <section class="wp-map" aria-label="The parts of this page">
+    <h2>The page follows Model&rsquo;s rail</h2>
+    <p>First how to start, then the rail group by group, then what lies outside the rail.</p>
+    <div class="wp-map-list" data-part="map"></div>
+  </section>
+
+  <!-- ============================================================ the parts. This pass: the outline of each. -->
+  <section class="wp-sec" id="start" data-nav="Start" data-icon="open" data-where="File menu · play bar · Display" data-sum="Open a surface, set its size, run the growth, switch on the laths.">
+    <h2>Start</h2>
+    <ul class="wp-tools"><li>Open a surface</li><li>Examples</li><li>Model option</li><li>the play bar</li></ul>
+    <p class="wp-sec-lede">To start, open a surface, say how large it is and choose Uniform field. The lattice forms by itself, and Display shows the laths.</p>
+    <h3 class="wp-fig-h">Model’s screen</h3>
+    <figure class="wp-fig-in" id="fig-screen"></figure>
+    <h3 class="wp-fig-h">The first steps with the snowman</h3>
+    <figure class="wp-fig-in" id="fig-start"></figure>
+    <ol class="wp-steps"><li><b>File menu</b>, the chip with the surface’s name: <b>Examples…</b> shows every surface as a picture; <b>Open a surface…</b> takes your own mesh.</li><li><b>Model option…</b>, in the same menu: type the height, 30&nbsp;cm, as the last number of <b>size</b>. The other two follow.</li><li>On the rail, <b>Singular</b>, then <b>Uniform field</b>: it usually gives the best lattice. A new lattice forms by itself, as a pattern of spots that settles step by step, here to step 10&nbsp;000. On a computer without a graphics card that took about two and a half minutes.</li><li><b>Display</b>: switch on <b>laths</b>.</li></ol>
+    <p class="wp-note">New to WeaveAid? In the menu <b>More</b>, at the right end of the top bar, <b>Tutorial</b> weaves a snowman with you in 12 tasks. The app offers it on the first visit too.</p>
+  </section>
+
+  <section class="wp-sec" id="density" data-group="density" data-sum="How fine the lattice is: the edge&nbsp;a, or the number of sites.">
+    <h2>Density</h2>
+    <ul class="wp-tools" data-from-app><li>Edge</li><li>Sites</li><li>Carrier</li></ul>
+    <p class="wp-sec-lede">Density sets how fine the lattice is. You set the edge <i>a</i> or the number of sites, and one gives the other.</p>
+    <h3 class="wp-fig-h">The snowman at three edge lengths</h3>
+    <figure class="wp-fig-in" id="fig-density"></figure>
+    <dl class="wp-tl wp-tl-ic">
+      <div><dt data-ic="edge-a"><b>Edge</b></dt><dd>The slider and box <b>edge length a:</b> count in the file’s units. The line under <b>Sites</b> gives centimetres, once the size is set in Model option.</dd></div>
+      <div><dt data-ic="sites"><b>Sites</b></dt><dd>The box after <b>≈</b>: type a number of sites and <i>a</i> follows. The lattice comes out close to it: 80 typed gave 83 sites.</dd></div>
+      <div><dt data-ic="lattice"><b>Carrier</b></dt><dd><b>×2</b>, <b>×4</b> and <b>×8</b> mesh the surface finer, for a shorter edge: <i>a</i> can be 6 to 14 edges of the surface’s mesh long. On the snowman ×1 allows 1.88 to 4.38&nbsp;cm, 389 to 71 sites. <b>×2</b> sets <i>a</i> to 1.56&nbsp;cm, about 560 sites, and forms more slowly.</dd></div>
+      <div><dt><b>the mark</b><span class="w">the ringed i beside ×8</span></dt><dd>Green: <i>a</i> is 6 to 12 edges of the surface’s mesh long. Orange, 12 to 14: the surface is meshed finer than this edge needs. If Carrier stands above ×1, go one step down.</dd></div>
+    </dl>
+    <p class="wp-note">A new Edge, Sites or Carrier value starts the lattice again: settle them before Edit.</p>
+    <div class="wp-method wp-method-block" id="m-density-1">
+      <span class="tag">Method · Density</span>
+      <h3>From the edge to the wavenumber and to the sites</h3>
+      <p>The growth equation selects one wavenumber. Rows of sites lie √3/2 · <i>a</i> apart, and the app makes that distance one wavelength.</p>
+      <div class="wp-eq"><div class="wp-tex block">q_0 = \frac{2\pi}{\tfrac{\sqrt{3}}{2}\,a} = \frac{4\pi}{\sqrt{3}\,a}</div><div class="here">The line under Sites shows it per unit of the file: <span class="wp-mono">q0 = 0.218</span> for the snowman’s <i>a</i> of 33.268 units, which is 2.889&nbsp;cm.</div></div>
+      <p>Each site takes √3/2 · <i>a</i>² of the surface’s area <i>A</i>.</p>
+      <div class="wp-eq"><div class="wp-tex block">V \approx \frac{A}{\tfrac{\sqrt{3}}{2}\,a^{2}}</div><div class="here">On the snowman: 1187&nbsp;cm² of surface over 7.23&nbsp;cm² a site gives 164, the number Sites shows at the start; 164 grew. A number typed into Sites gives <i>a</i> by the same equation.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-density-2">
+      <span class="tag">Method · Density</span>
+      <h3>Why 6 to 14 edges per a</h3>
+      <p>The pattern is computed on the surface’s mesh, of edge <i>h</i>, and the growth equation applies its Laplacian twice. The app asks for at least 6 edges per <i>a</i>. Even then this Laplacian reads a wavenumber <i>k</i> slightly low:</p>
+      <div class="wp-eq"><div class="wp-tex block">\lambda(k) \approx k^{2}\Bigl(1 - \frac{(kh)^{2}}{24}\Bigr)</div><div class="here">λ is what the surface’s mesh makes of <i>k</i>². Left alone, the edge would come out at 0.970&nbsp;<i>a</i> with 6 edges per <i>a</i>, and at 0.987&nbsp;<i>a</i> on the snowman. With <b>correct q0 for the carrier</b> ticked, the app puts <span class="wp-mono">λ(q0)</span> in place of <span class="wp-mono">q0²</span>, and the edge comes out close to <i>a</i>: 2.87&nbsp;cm for 2.89 on the snowman.</div></div>
+      <p>More edges per <i>a</i> cost time: the app gives each step more <b>CG iterations</b>, 13 for the snowman at the start and 26 at 80 sites. So the range ends at 14, and the mark warns from 12.</p>
+    </div>
+    <details class="wp-method wp-more" id="m-density-more">
+      <summary>Further equations of this part <span>7</span></summary>
+      <div class="wp-eq"><div class="name">Edge from sites</div><div class="wp-tex block">a = \sqrt{\frac{A}{\tfrac{\sqrt{3}}{2}\,V}}</div><div class="here">What a number typed into Sites becomes, before the range holds it.</div></div>
+      <div class="wp-eq"><div class="name">Range of the edge</div><div class="wp-tex block">6\,h \le a \le 14\,h</div><div class="here">h is the edge of the surface’s mesh: 0.31 cm on the snowman, so a runs from 1.88 cm to 4.38 cm.</div></div>
+      <div class="wp-eq"><div class="name">A Carrier step</div><div class="wp-tex block">h_L = \frac{h}{2^{L}}, \qquad a_{\text{new}} = \min\bigl(10\,h_L,\ \max(6\,h_L,\ a)\bigr)</div><div class="here">L = 1, 2, 3 is ×2, ×4, ×8, with 4 to the power L times the triangles in the surface’s mesh.</div></div>
+      <div class="wp-eq"><div class="name">Wavenumber without the correction</div><div class="wp-tex block">k = q_0\Bigl(1 + \frac{(q_0 h)^{2}}{48}\Bigr)</div><div class="here">What the pattern selects with the tick off: the edge is then a divided by the bracket.</div></div>
+      <div class="wp-eq"><div class="name">The correction</div><div class="wp-tex block">\lambda(q_0) = q_0^{2}\Bigl(1 - \frac{(q_0 h)^{2}}{24}\Bigr)</div><div class="here">With correct q0 for the carrier ticked, the growth equation uses this in place of q0 squared.</div></div>
+      <div class="wp-eq"><div class="name">CG iterations of a step</div><div class="wp-tex block">n = \min\Bigl(40,\ \max\Bigl(8,\ \operatorname{round}\Bigl[12\,\Bigl(\frac{a}{9h}\Bigr)^{2}\Bigr]\Bigr)\Bigr)</div><div class="here">The number the app sets, until you type one into CG iterations.</div></div>
+      <div class="wp-eq"><div class="name">The edge a surface opens with</div><div class="wp-tex block">a_0 = \frac{D}{13}</div><div class="here">D is the diagonal of the bounding box. Remeshed at 120 edges across D, a surface opens at 9.2 edges per a.</div></div>
+    </details>
+  </section>
+
+  <section class="wp-sec" id="singular" data-group="sing" data-sum="Which method places the 5s and 7s: three to choose from.">
+    <h2>Singular</h2>
+    <ul class="wp-tools" data-from-app><li>Uniform field</li><li>From curvature</li><li>Local centre</li></ul>
+    <p class="wp-sec-lede">A shape closed like a ball, such as the snowman, cannot be covered by sites with six neighbours alone. Singular decides where the others, the singular sites, go.</p>
+    <div class="wp-method wp-method-block" id="m-twelve">
+      <span class="tag">Method · how far the sites must depart from six</span>
+      <h3>Singular sites worth 12</h3>
+      <p>Euler&rsquo;s formula also says how far the sites must depart from six neighbours. A site with <i>n</i> neighbours adds 6 − <i>n</i>, and the sum over all sites is fixed by the shape, not by the method.</p>
+      <div class="wp-eq"><div class="wp-tex block">\sum_i \,(6 - n_i) = 6\chi = 12</div><div class="here">On the snowman: one 3 adds 3, fifteen 5s add 1 each, six 7s take 1 each: <b>3 + 15 − 6 = 12</b>. Twenty-two singular sites, worth 12.</div></div>
+      <h3 class="wp-fig-h">What the number of neighbours does</h3>
+      <figure class="wp-fig-in" id="fig-curvature"></figure>
+      <p>So no method can remove the singular sites of such a shape. Singular and Edit decide how many there are beyond what the 12 asks for, and where they sit.</p>
+    </div>
+    <p>Model opens with <b>Local centre</b>; the lattices of this page are grown with <b>Uniform field</b>. A click on another method starts a new lattice.</p>
+    <div class="wp-tbl-w"><table class="wp-tbl"><thead><tr><th scope="col">Method</th><th scope="col">It asks</th><th scope="col">Where the singular sites go</th><th scope="col">Take it when</th></tr></thead><tbody><tr><th scope="row"><b>Uniform field</b></th><td data-h="It asks">Nothing.</td><td data-h="Where the singular sites go">The app lays the directions of the lattice over the whole surface as smoothly as it can. Singular sites come where they cannot fit, drawn to where the surface curves.</td><td data-h="Take it when">First: it usually gives the best lattice, with few singular sites and an even edge.</td></tr><tr><th scope="row"><b>From curvature</b></th><td data-h="It asks">A surface meshed finely enough: try <b>Carrier</b> ×2 when the top bar’s message warns of edges longer than <i>a</i>/6.</td><td data-h="Where the singular sites go">Where the surface curves: 5s on domes, 7s in necks. The edge varies with the curvature.</td><td data-h="Take it when">The singular sites should sit on the curvature, and the edge may vary.</td></tr><tr><th scope="row"><b>Local centre</b></th><td data-h="It asks">A centre, and how many neighbours the site there gets: its valence. The app proposes both.</td><td data-h="Where the singular sites go">A site of that valence at the centre, where the surface can hold it. The lattice spreads from there, and the others come as it closes.</td><td data-h="Take it when">One place, such as a tip, should hold a site you choose.</td></tr></tbody></table></div>
+    <h3 class="wp-fig-h">The same snowman by the three methods</h3>
+    <figure class="wp-fig-in" id="fig-methods"></figure>
+    <p>The methods also differ in how even the edge comes out: nine edges in ten measure 0.88 to 1.12 <i>a</i> with <b>Uniform field</b> and <b>Local centre</b>, 0.69 to 1.27 <i>a</i> with <b>From curvature</b>.</p>
+    <h3 class="wp-fig-h">What the singular sites add up to</h3>
+    <figure class="wp-fig-in" id="fig-shapes"></figure>
+    <p>The shape fixes the sum, not the number of singular sites. The torus could do with none and has 22 here: eleven 5s and eleven 7s, which cancel. <b>Edit</b> can take some of them out.</p>
+    <p class="wp-tl-t">Local centre</p>
+    <dl class="wp-tl">
+      <div><dt><b>valence at the centre</b></dt><dd>3 to 9 neighbours asked for the site at the centre; on a round part an 8 or a 9 breaks up into 7s. <b>Use detected</b> takes the app’s proposal again.</dd></div>
+      <div><dt><b>Pick centre on surface…</b></dt><dd>Then click the surface: the centre goes there.</dd></div>
+    </dl>
+    <div class="wp-method wp-method-block" id="m-singular-1">
+      <span class="tag">Method · Singular</span>
+      <h3>The direction field and its stripe phases</h3>
+      <p>The two field methods solve for the lattice's direction θ at each point of the surface's mesh. A turn of 60° changes nothing, so θ enters six-fold, as a complex number <i>z</i>.</p>
+      <div class="wp-eq"><div class="wp-tex block">\min_{z} \sum_{i \sim j} w_{ij}\, \bigl| z_j - e^{6\mathrm{i}\, r_{ij}}\, z_i \bigr|^2, \qquad z_i = e^{6\mathrm{i}\,\theta_i}</div><div class="here"><i>r</i> carries a direction along an edge of the surface's mesh, <i>w</i> weighs the edge. Where <i>z</i> cannot stay smooth it has a singular point. On the snowman at the opening edge, with <b>singularities on the curvature</b> ticked: 24, eighteen 5s and six 7s; without the tick, twelve 5s. The lattice grown from it has 25 singular sites at step 10&nbsp;000.</div></div>
+      <h3 class="wp-fig-h">How a tip gets its number</h3>
+    <figure class="wp-fig-in" id="fig-ring"></figure>
+      <p>Three stripe phases follow, one per family, each advancing by <i>q</i>₀ per unit length across one lattice direction.</p>
+      <h3 class="wp-fig-h">Three families of stripes</h3>
+    <figure class="wp-fig-in" id="fig-stripes"></figure>
+      <p>The mean of their cosines is the pattern the growth starts from.</p>
+      <h3 class="wp-fig-h">The start pattern</h3>
+    <figure class="wp-fig-in" id="fig-seed"></figure>
+    </div>
+    <div class="wp-method wp-method-block" id="m-singular-2">
+      <span class="tag">Method · Singular</span>
+      <h3>From curvature: cones first, then a size field</h3>
+      <p>The cones come from the curvature alone. The app divides the surface into patches 0.75 <i>a</i> apart and walks from patch to nearest unvisited patch, adding up the curvature. Whenever the sum passes 30°, either way, it sets a cone worth the nearest whole number of 60°, one to three, and carries the rest on. Five passes then even out the spacing.</p>
+      <div class="wp-eq"><div class="wp-tex block">-\Delta\varphi = \sum_{c} (6 - n_c)\,\tfrac{\pi}{3}\,\delta_c \;-\; K, \qquad \text{edge} = a\, e^{-\varphi}</div><div class="here"><i>K</i> is the curvature of the surface, <i>n</i> the neighbours of cone <i>c</i>; δ spreads the cone's angle over 0.5 <i>a</i>. Scaled by the size field φ, the surface is flat between the cones, or nearly so with <b>flat on developable parts</b> ticked, as Model opens; field, stripes and growth run there. On the snowman at the opening edge: 31 cones worth 12, and an edge from 0.65 <i>a</i> at a 5 to 2.2 <i>a</i> at a 7.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-singular-3">
+      <span class="tag">Method · Singular</span>
+      <h3>The seed of Local centre</h3>
+      <p><b>Local centre</b> starts from one patch of pattern, written in the distance ρ from the centre and the angle ϑ round it, on the surface.</p>
+      <div class="wp-eq"><div class="wp-tex block">u_0 = \tfrac13 \sum_{j=0}^{2} \cos\bigl(q_0\, \mathbf{k}_j \cdot \zeta\bigr)\; e^{-(\rho / R a)^4}, \qquad \zeta = \rho\, e^{\mathrm{i}\,\vartheta\, n/6}</div><div class="here">Three waves 120° apart give the pattern of a lattice with edge <i>a</i>; <i>R</i> is the seed radius. The factor <i>n</i>/6 folds one turn round the centre onto <i>n</i> sixths of that pattern, so the centre gets <i>n</i> neighbours: three at the tip of the snowman. In Display the layer <b>ref edge</b> draws them. <b>seed rotation [°]</b> adds to the angle of ζ.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-singular-4">
+      <span class="tag">Method · Singular</span>
+      <h3>Further switches of Singular</h3>
+      <dl class="wp-tl wp-tl-ic">
+      <div><dt><b>singularities on the curvature</b><span class="w">Uniform field and From curvature</span></dt><dd>Ticked as Model opens: draws the singular sites to where the surface curves.</dd></div>
+      <div><dt><b>flat on developable parts</b><span class="w">From curvature only</span></dt><dd>Ticked as Model opens: holds the edge near <i>a</i> where the surface is flat or bends one way only.</dd></div>
+      <div><dt><b>seed, seed radius [a], seed rotation [°]</b><span class="w">Local centre</span></dt><dd>The starting patch: its pattern, its size from 1 to 4 <i>a</i>, its turn up to 60°.</dd></div>
+      <div><dt data-ic="manual-centre"><b>Centre here</b><span class="w">at the pointer, after a click on the surface</span></dt><dd>Sets the centre there in one step.</dd></div>
+    </dl>
+    </div>
+    <details class="wp-method wp-more" id="m-singular-more">
+      <summary>Further equations of this part <span>8</span></summary>
+      <div class="wp-eq"><div class="name">Smoothest field</div><div class="wp-tex block">\min_{z}\; z^{*} L\, z \quad \text{with} \quad z^{*} M z = 1 \;\Longrightarrow\; L z = \lambda_{\min}\, M z</div><div class="here">The sum of the field as a matrix L, with M the area at each point: its least z at fixed total length is one eigenvector.</div></div>
+      <div class="wp-eq"><div class="name">Singularities on the curvature</div><div class="wp-tex block">z_i \leftarrow \frac{z_i}{|z_i|}, \qquad (M + \tau L)\, z' = M z, \qquad \tau = (0.5\,a)^2</div><div class="here">The tick: after the eigenvector, 20 passes, each to unit length and then a short diffusion.</div></div>
+      <div class="wp-eq"><div class="name">Stripe phases</div><div class="wp-tex block">\min_{\psi} \sum_{i \sim j} w_{ij} \sum_{k=0}^{2} \bigl| \psi_j^{(k')} - e^{\mathrm{i}\,\omega_{ij}^{(k)}}\, \psi_i^{(k)} \bigr|^2, \qquad \omega_{ij}^{(k)} = q_0 \int_i^j \mathbf{n}^{(k)} \cdot d\mathbf{l}</div><div class="here">One complex phase ψ per family k and point. n is the unit vector across lattice direction k; k′ is the family that k arrives as at j. A family that arrives reversed is conjugated.</div></div>
+      <div class="wp-eq"><div class="name">Start pattern of the field methods</div><div class="wp-tex block">u_0 = \tfrac13 \sum_{k=0}^{2} \cos\bigl(\arg \psi^{(k)}\bigr)</div><div class="here">A peak where three crests meet. If the sum of u0 cubed over the surface is negative, u0 changes sign, so that its peaks and not its hollows stand on a lattice.</div></div>
+      <div class="wp-eq"><div class="name">Cone rule</div><div class="wp-tex block">\Bigl|\sum K\Bigr| \ge 30^\circ \;\Longrightarrow\; s = \pm \min\Bigl(3,\, \max\bigl(1,\, \operatorname{round}\tfrac{|\sum K|}{60^\circ}\bigr)\Bigr), \qquad n_c = 6 - s</div><div class="here">The running sum of curvature along the walk, with its sign. The cone takes s × 60° off the sum.</div></div>
+      <div class="wp-eq"><div class="name">Scaled lengths</div><div class="wp-tex block">\hat\ell_{ij} = e^{(\varphi_i + \varphi_j)/2}\, \ell_{ij}, \qquad \sum_i m_i\, e^{2\varphi_i} = \sum_i m_i</div><div class="here">The edges of the surface's mesh under From curvature, m the area at each point. φ is shifted so that the area stays, and with it the number of sites.</div></div>
+      <div class="wp-eq"><div class="name">Flat on developable parts</div><div class="wp-tex block">w = 1 + 29\,\min\bigl(1,\, d_K / a\bigr)</div><div class="here">The tick: the weight on the Laplacian of φ. d_K is the distance to curvature of 5° or more per site; from 1 a away φ is 30 times stiffer.</div></div>
+      <div class="wp-eq"><div class="name">Gaussian spots</div><div class="wp-tex block">u_0 = e^{-\rho^2 / 2\sigma^2} + \sum_{k=1}^{n} e^{-|\mathbf{x} - \mathbf{x}_k|^2 / 2\sigma^2}, \qquad \sigma = 0.28\,a, \qquad \mathbf{x}_k = a\,\bigl(\cos(\alpha + \tfrac{2\pi k}{n}),\; \sin(\alpha + \tfrac{2\pi k}{n})\bigr)</div><div class="here">The other seed: one spot at the centre and n round it at distance a; α is the seed rotation. The seed radius does not enter.</div></div>
+    </details>
+  </section>
+
+  <section class="wp-sec" id="edit" data-group="edit" data-sum="Take out pairs of 5s and 7s and move singular sites, before and after the lattice is frozen for editing.">
+    <h2>Edit</h2>
+    <ul class="wp-tools" data-from-app><li>Heal pairs</li><li>Post Edit</li><li>Move pair</li></ul>
+    <p class="wp-sec-lede">Edit leaves fewer singular sites and a lattice that weaves better. <b>Post Edit</b> freezes the lattice; <b>Heal all</b> and <b>Move pair</b> then work on it.</p>
+    <p>What was done to the snowman of this page, once it had reached step 10&nbsp;000:</p>
+    <ol class="wp-steps"><li><b>Post Edit</b>: the lattice freezes.</li><li><b>Heal all</b>: fewer singular sites.</li><li><b>Move pair</b>, then <b>Accept</b> for as long as its card suggests a move, seven times here: less winding.</li></ol>
+    <h3 class="wp-fig-h">The snowman of this page through Edit</h3>
+    <figure class="wp-fig-in" id="fig-stages"></figure>
+    <p>Fewer singular sites are not the whole aim. A lattice weaves well when its laths twist little and few strands cross themselves: at such a knot both laths are of one family. <b>Move pair</b> counts both, and may add a 5 and a 7 to lower them.</p>
+    <p class="wp-tl-t">Post Edit: the frozen lattice</p>
+    <dl class="wp-tl wp-tl-ic">
+      <div><dt data-ic="post-edit"><b>Post Edit</b></dt><dd>Freezes the lattice at the step the play bar shows: let it reach the slider’s step first.</dd></div>
+      <div><dt><b>Heal, Heal all</b></dt><dd><b>Heal all</b>: every cluster of 5s and 7s loses those it can spare. <b>Heal</b>: the same for the cluster of a clicked 5 or 7; it reaches further, and may turn a 3 into three 5s.</dd></div>
+      <div><dt data-ic="smooth"><b>smooth</b></dt><dd>0 to 100 sweeps, 20 at first: sites slide on the surface and the laths run straighter.</dd></div>
+      <div><dt data-ic="export"><b>Export</b></dt><dd>The frozen lattice, edits included, as an OBJ file, to copy or download.</dd></div>
+      <div><dt data-ic="unfreeze"><b>Unfreeze</b></dt><dd>Back to the forming pattern. Asks first, then drops every edit made since the freeze.</dd></div>
+    </dl>
+    <p>While the lattice is frozen the play bar reads <span class="wp-mono">frozen</span>, and the sliders of Density, Singular and Formation are locked. Each edit is one step of <b>Undo</b>. Another method on the rail, or another surface, still starts a new lattice and drops the frozen one without asking: <b>Export</b> first.</p>
+    <p><b>Flip</b>, <b>Collapse</b> and <b>Split</b> each change the edge you click. <b>Heal</b> tries short runs of these three; use them by hand where it finds none.</p>
+    <h3 class="wp-fig-h">Flip, Collapse and Split</h3>
+    <figure class="wp-fig-in" id="fig-edits"></figure>
+    <p><b>Move pair</b> opens a card with three lines. <b>twist</b>, in degrees: how far a lath turns about its own length between two knots; the card gives the turn that only 1 such stretch in 20 exceeds. <b>winding</b>, in percent: the share of knots where a strand crosses itself. <b>singular</b>: their count, since a move of one site alone, marked <span class="wp-mono">alone</span>, adds a 5 and a 7.</p>
+    <h3 class="wp-fig-h">Move pair</h3>
+    <figure class="wp-fig-in" id="fig-move"></figure>
+    <p class="wp-tl-t">Move pair: the card</p>
+    <dl class="wp-tl">
+      <div><dt><b>suggested</b></dt><dd>Moves that worsen neither twist nor winding and improve one of them, one at a time.</dd></div>
+      <div><dt><b>by hand</b></dt><dd>Click a singular site, then one of the ringed sites: the card shows that move.</dd></div>
+      <div><dt><b>Skip, Accept</b></dt><dd><b>Skip</b> shows the next suggestion. <b>Accept</b> makes the move; nothing changes before. Esc closes the card.</dd></div>
+    </dl>
+    <p class="wp-tl-t">Before the freeze, if you wish</p>
+    <dl class="wp-tl wp-tl-ic">
+      <div><dt data-ic="heal"><b>Heal pairs</b></dt><dd>Works while the lattice still forms: it takes apart close clusters in the pattern, such as a 7 between two 5s, which leaves one 5. The snowman of this page was made without it.</dd></div>
+    </dl>
+    <div class="wp-method wp-method-block" id="m-edit-1">
+      <span class="tag">Method · Edit</span>
+      <h3>The three edits as counts of neighbours</h3>
+      <div class="wp-eq"><div class="wp-tex block">\begin{array}{lll}\text{Flip}\quad &amp; \Delta n_u=\Delta n_v=-1\quad &amp; \Delta n_p=\Delta n_q=+1\\ \text{Collapse}\quad &amp; n_{uv}=n_u+n_v-4\quad &amp; \Delta n_p=\Delta n_q=-1\\ \text{Split}\quad &amp; n_m=4\quad &amp; \Delta n_p=\Delta n_q=+1\end{array}</div><div class="here"><i>u</i>, <i>v</i>: the ends of the edge. <i>p</i>, <i>q</i>: the two sites opposite. <i>uv</i>: the one site the ends become. <i>m</i>: the new site. Each rule leaves the sum of 6 − <i>n</i> over all sites as it was, so the snowman keeps its 12. Collapse takes 3 knots away, Split adds 3.</div></div>
+      <p>A Move pair is a row of flips along one strand: every second edge the strand crosses, 24 at most. A site inside the row loses one neighbour and gains one. At each end one site gains and the site beside it loses: the 5 or the 7 there stands one edge on.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-edit-2">
+      <span class="tag">Method · Edit</span>
+      <h3>Twist and winding</h3>
+      <p>A lath is taken segment by segment, from one knot to the next: one segment round each corner of each triangle. Twist is measured after the smoothing as set; winding depends on the triangles alone.</p>
+      <div class="wp-eq"><div class="wp-tex block">\text{twist}=P_{95}\{\theta_h\},\qquad \theta_h=\big|\angle_{\mathbf t}(\mathbf n_0,\mathbf n_1)\big|</div><div class="here">θ: for each segment, the angle about the segment between the normals of the lattice at its two knots, in degrees. <i>P</i>95: the turn that 1 segment in 20 exceeds. After Heal all the snowman has 966 segments, and 48 of them turn more than its twist, shown as 15.7°.</div></div>
+      <div class="wp-eq"><div class="wp-tex block">\text{winding}=100\,\frac{E_{\text{self}}}{E}</div><div class="here">The knots where both laths belong to one strand, over all <i>E</i> knots, in percent. The snowman after Heal all: 207 of 483 knots, 43&nbsp;%. After the seven moves: 45 of 483, 9&nbsp;%.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-edit-3">
+      <span class="tag">Method · Edit</span>
+      <h3>The rule for a suggestion</h3>
+      <p>Every move on the card has been carried out in full, smoothing included. A suggestion must not raise winding, must not raise twist, and must lower one of the two. It must fold no further triangle and keep the edges about as even as the tool first found them. The card lists at most six pairs, none beaten by another pair in both numbers, then at most three single sites, none beaten by any move.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-edit-4">
+      <span class="tag">Method · Edit</span>
+      <h3>Further tools of Edit</h3>
+      <dl class="wp-tl wp-tl-ic">
+      <div><dt><b>lengths, hold rim, hold singular</b><span class="w">under smooth</span></dt><dd>What smooth keeps: each edge near its length, the rim sites still, the singular sites still.</dd></div>
+      <div><dt data-ic="to-rim"><b>To rim</b><span class="w">frozen lattice with a rim</span></dt><dd>Click a 5 or a 7: it walks to the nearest rim and leaves there, if a way is found.</dd></div>
+      <div><dt><b>Patch, Patch rim</b><span class="w">frozen lattice with a rim</span></dt><dd>Complete the triangles round a clicked rim site; or grow the rim, at most two rows a click, where surface is left.</dd></div>
+      <div><dt data-ic="glide"><b>glide</b><span class="w">with Heal pairs</span></dt><dd>Carries 5-7 pairs towards each other, to a single 5 or 7, or to the rim.</dd></div>
+      <div><dt data-ic="lone"><b>lone</b><span class="w">with Heal pairs</span></dt><dd>Walks a single 5 or 7 to where the surface curves its way. Experimental, starts off.</dd></div>
+      <div><dt data-ic="pin"><b>pin</b><span class="w">with Heal pairs</span></dt><dd>Holds in the pattern a heal that would not stay by itself.</dd></div>
+    </dl>
+    </div>
+    <details class="wp-method wp-more" id="m-edit-more">
+      <summary>Further equations of this part <span>8</span></summary>
+      <div class="wp-eq"><div class="name">The edits on an edge of the rim</div><div class="wp-tex block">\Delta n_p=-1\ \ (\text{Collapse}),\qquad \Delta n_p=+1\ \ (\text{Split})</div><div class="here">A rim edge has one opposite site p: Collapse turns a 7 there into a 6, Split a 5 into a 6. Flip does not take a rim edge.</div></div>
+      <div class="wp-eq"><div class="name">The two ends of a Move pair row</div><div class="wp-tex block">\Delta n_a=+1,\quad \Delta n_b=-1,\qquad \Delta n_p=-1,\quad \Delta n_q=+1,\qquad \sum_i|n_i'-6|\le\sum_i|n_i-6|,\quad S'\le S</div><div class="here">a, b: the two sites at one end of the row; p, q: at the other. A move is listed only if neither the sum nor the number S of singular sites rises.</div></div>
+      <div class="wp-eq"><div class="name">One site alone</div><div class="wp-tex block">\Delta S=+2</div><div class="here">The row of a single 5 or 7 ends between two sites with six neighbours, which become a 5 and a 7. Where the row runs out at a rim, S stays.</div></div>
+      <div class="wp-eq"><div class="name">The turn of one segment</div><div class="wp-tex block">\theta_h=\left|\operatorname{atan2}\big((\mathbf n_0^{\perp}\times\mathbf n_1^{\perp})\cdot\mathbf t,\ \mathbf n_0^{\perp}\cdot\mathbf n_1^{\perp}\big)\right|,\qquad \mathbf n^{\perp}=\mathbf n-(\mathbf n\cdot\mathbf t)\,\mathbf t</div><div class="here">t: the unit vector from the knot where the segment starts to the knot where it ends; n0, n1: the normals at these two knots.</div></div>
+      <div class="wp-eq"><div class="name">The normals</div><div class="wp-tex block">\mathbf N_i=\frac{\sum_{T\ni i}\mathbf A_T}{\big|\sum_{T\ni i}\mathbf A_T\big|},\qquad \mathbf n_{ij}=\frac{\mathbf N_i+\mathbf N_j}{|\mathbf N_i+\mathbf N_j|}</div><div class="here">A site's normal: the normals of its triangles weighted by area. A knot's normal: the mean of its two sites'. Both come from the lattice, not from the surface.</div></div>
+      <div class="wp-eq"><div class="name">A suggestion: the two numbers</div><div class="wp-tex block">w'\le w,\qquad [\tau']\le[\tau],\qquad [\tau']&lt;[\tau]\ \ \text{or}\ \ [w']&lt;[w],\qquad f'\le f</div><div class="here">w winding, τ twist, f folded triangles; primed: after the move. Brackets: as the card rounds them, twist to 0.1°, winding to 1 %.</div></div>
+      <div class="wp-eq"><div class="name">A suggestion: the evenness of the edges</div><div class="wp-tex block">c'\le\max(c_0+1,\ c),\qquad \ell'_{\max}\le\max(\ell_{\max,0}+0.03,\ 1.25),\qquad \ell'_{\min}\ge\min(\ell_{\min,0}-0.03,\ 0.78)</div><div class="here">c: the spread of the edge lengths, in percent of their mean. ℓ: the longest and the shortest edge over the mean. Index 0: when the tool first saw the lattice with this smoothing.</div></div>
+      <div class="wp-eq"><div class="name">A move by hand</div><div class="wp-tex block">f'\le f,\qquad \ell'_{\min}\ge\min(0.55,\ \ell_{\min}-0.03),\qquad \ell'_{\max}\le\max(1.6,\ \ell_{\max}+0.03)</div><div class="here">By hand the two numbers may get worse: only a row that folds or tears the lattice is left out.</div></div>
+    </details>
+  </section>
+
+  <section class="wp-sec" id="formation" data-group="grow" data-sum="How the growth runs: the play bar, the Growth chart, the pattern parameters.">
+    <h2>Formation</h2>
+    <ul class="wp-tools"><li>the play bar</li><li>Growth</li><li>pattern parameters</li></ul>
+    <p class="wp-sec-lede">Formation shows how the lattice forms. With Uniform field a pattern of spots covers the whole surface from the first step, and the steps let it settle; with Local centre it spreads from the centre. Each spot becomes a site. The play bar runs it.</p>
+    <h3 class="wp-fig-h">The pattern settling on the snowman</h3>
+    <figure class="wp-fig-in" id="fig-growth"></figure>
+    <p>Let the lattice reach the slider’s step before you freeze it.</p>
+    <p class="wp-tl-t">The play bar</p>
+    <dl class="wp-tl wp-tl-ic">
+      <div><dt data-ic="run"><b>run</b></dt><dd>Forms on past the slider’s step until pressed again, or until max steps. It does not stop a lattice still on its way to the slider’s step: pull the slider back instead.</dd></div>
+      <div><dt data-ic="step"><b>more steps</b></dt><dd>Sets the slider 500 steps past the step now computed, and forms on to there.</dd></div>
+      <div><dt data-ic="re-seed"><b>re-seed</b></dt><dd>Starts again at step 0 and forms to the slider’s step.</dd></div>
+      <div><dt><b>steps slider · max steps</b><span class="w">the slider, and the box after its number</span></dt><dd>The step to form to, or an earlier one to show. Max steps, 15 000, ends it.</dd></div>
+    </dl>
+    <p class="wp-tl-t">The panel</p>
+    <dl class="wp-tl">
+      <div><dt><b>Growth</b></dt><dd>Sites (the line <b>peaks</b>) and singular sites against the step. Its dashed forecast belongs to Local centre, whose pattern spreads as a front.</dd></div>
+      <div><dt><b>r, b (quadratic), dt</b></dt><dd>The pattern’s parameters; Method has the equation they stand in. Leave them as Model opens with them, −0.080, 1.20 and 0.10: with <b>r</b> or <b>b</b> much lower the pattern dies. Then set them back and press <b>re-seed</b>.</dd></div>
+    </dl>
+    <div class="wp-method wp-method-block" id="m-formation-1">
+      <span class="tag">Method · Formation</span>
+      <h3>The growth equation</h3>
+      <div class="wp-eq"><div class="wp-tex block">\frac{\partial u}{\partial t} = r\,u - \Bigl(1 + \frac{\Delta}{q_0^{2}}\Bigr)^{2} u + b\,u^{2} - u^{3}</div><div class="here"><i>u</i> is the pattern, one number at each point of the surface's mesh. <i>r</i> and <i>b</i> are the two sliders; <i>q</i>₀ comes from Density. With <i>r</i> below 0 a bare surface stays bare: the pattern spreads only from where it stands.</div></div>
+      <h3 class="wp-fig-h">The growth equation, live</h3>
+    <figure class="wp-fig-in" id="fig-livepatch"></figure>
+    </div>
+    <div class="wp-method wp-method-block" id="m-formation-2">
+      <span class="tag">Method · Formation</span>
+      <h3>One step of the play bar</h3>
+      <div class="wp-eq"><div class="wp-tex block">\bigl[(1 - \mathit{dt}\,r)\,M + \mathit{dt}\,S\,M^{-1}S\bigr]\,u^{+} = M\bigl(u + \mathit{dt}\,(b\,u^{2} - u^{3})\bigr),\qquad S = M - \frac{L}{q_0^{2}}</div><div class="here"><i>u</i>⁺ is the pattern after the step. <i>M</i> holds the area around each point. <i>L</i> is the cotangent Laplacian of the surface's mesh and stands for −Δ. The terms with <i>r</i> and <i>S</i> are taken at the new step, <i>b u</i>² − <i>u</i>³ at the old one. Conjugate gradients solve it, 13 iterations a step on the snowman. As Model opens, Density’s <b>correct q0 for the carrier</b> puts a factor on <i>q</i>₀²: see the further equations.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-formation-3">
+      <span class="tag">Method · Formation</span>
+      <h3>From the pattern to the lattice</h3>
+      <div class="wp-eq"><div class="wp-tex block">\text{point } i \text{ is a site}\quad\Longleftrightarrow\quad u_i &gt; u_j \ \text{ for every neighbour } j,\qquad u_i &gt; 0.4\,\max_k u_k</div><div class="here">Each point of the surface's mesh then takes the site nearest along the mesh's edges. Every triangle of the mesh whose corners took three different sites gives one triangle of the lattice. On the snowman at step 10 000: 164 sites, 324 triangles.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-formation-4">
+      <span class="tag">Method · Formation</span>
+      <h3>Where a pattern dies, is pinned, or grows</h3>
+      <p>The panel has this map of <b>r</b> and <b>b (quadratic)</b>: drag its dot to set both. It is a table the app carries, measured with this scheme for a front on a flat sheet, which is how <b>Local centre</b> grows. With <b>Uniform field</b> no front has to cross the surface; the pattern then holds well inside the part where the front advances.</p>
+      <h3 class="wp-fig-h">The map of r and b</h3>
+    <figure class="wp-fig-in" id="fig-map"></figure>
+    </div>
+    <details class="wp-method wp-more" id="m-formation-more">
+      <summary>Further equations of this part <span>8</span></summary>
+      <div class="wp-eq"><div class="name">S with Density's correction</div><div class="wp-tex block">S = M - \frac{L}{q_0^{2}\,\bigl(1 - (q_0 h)^{2}/24\bigr)}</div><div class="here">What the step uses while Density's correction of q₀ is on; h is the edge of the surface's mesh.</div></div>
+      <div class="wp-eq"><div class="name">Time</div><div class="wp-tex block">t = \text{steps} \times \mathit{dt}</div><div class="here">At dt 0.10 the 10 000 steps Model opens with are 1 000 units of time.</div></div>
+      <div class="wp-eq"><div class="name">CG iterations</div><div class="wp-tex block">n_{\mathrm{CG}} = \min\Bigl(40,\ \max\Bigl(8,\ \mathrm{round}\,12\,\bigl(\tfrac{a}{9h}\bigr)^{2}\Bigr)\Bigr)</div><div class="here">Iterations a step, set from the surface's edges per a: 13 on the snowman. A number typed into CG iterations replaces it.</div></div>
+      <div class="wp-eq"><div class="name">Where no triangle is made</div><div class="wp-tex block">\sqrt{\langle u^{2}\rangle} &lt; 0.15\,\max u</div><div class="here">⟨u²⟩ is u² smoothed over 0.35 a. A triangle of the mesh with such a corner, or with a corner on the rim, gives none.</div></div>
+      <div class="wp-eq"><div class="name">Singular sites</div><div class="wp-tex block">n_i = \#\{\text{triangles at site } i\},\qquad \text{singular: } i \text{ interior and } n_i \neq 6</div><div class="here">Interior: every lattice edge at the site lies in two triangles. This is the play bar's singular.</div></div>
+      <div class="wp-eq"><div class="name">Speed on the map</div><div class="wp-tex block">v_{100} = v\,\frac{\sqrt{3}}{4\pi}\,\mathit{dt}\cdot 100</div><div class="here">The table's speed v (measured at dt 0.10; the app corrects it a little at another dt), in lengths 1/q₀ per unit of time, as edges a per 100 steps: 0.51 at Model's setting.</div></div>
+      <div class="wp-eq"><div class="name">A round patch</div><div class="wp-tex block">\dot{R} = \frac{1}{q_0}\Bigl(v - \frac{D}{q_0 R}\Bigr),\qquad D = 0.8 + 3.4\,v</div><div class="here">The forecast's front. It is slower than a straight one and shrinks below R = D/(q₀ v): 0.77 a at Model's setting.</div></div>
+      <div class="wp-eq"><div class="name">ideal cover ▴</div><div class="wp-tex block">A\bigl(R(s)\bigr) \ge 0.995\,A_{\text{surface}}</div><div class="here">With Local centre: the first step s at which the forecast’s front has swept 99.5 % of the area, 2 700 on the snowman. Growth draws it with the field methods too, where no front runs.</div></div>
+    </details>
+  </section>
+
+  <section class="wp-sec" id="display" data-nav="Display" data-icon="display" data-where="panel · Display" data-sum="What the view draws: the laths, with over and under.">
+    <h2>Display</h2>
+    <ul class="wp-tools"><li>layers</li><li>laths</li><li>surface shows</li></ul>
+    <p class="wp-sec-lede">Display sets what the view draws: the lattice, the singular sites, the laths with over and under, and what the surface is coloured by.</p>
+    <p>At a knot one lath lies over and the other under, and along a lath over and under take turns.</p>
+    <h3 class="wp-fig-h">One knot up close</h3>
+    <figure class="wp-fig-in" id="fig-knot"></figure>
+    <p class="wp-tl-t">laths</p>
+    <dl class="wp-tl wp-tl-ic">
+      <div><dt data-ic="lattice"><b>laths</b></dt><dd><b>by family</b>: A blue, B yellow, C red. <b>by strand</b>: nine colours in turn, strand by strand. <b>plain</b>: grey.</dd></div>
+      <div><dt><b>lath width [a], thickness [a]</b></dt><dd>The drawn lath, in parts of the edge <i>a</i>. They change the picture, not the lattice.</dd></div>
+      <div><dt><b>flip input normal</b></dt><dd>Moves lattice, discs and laths to the other side of the surface; over and under swap. On a closed surface leave it off: the laths would lie inside.</dd></div>
+      <div><dt><b>singular</b><span class="w">the row of chips near the foot of the panel</span></dt><dd>A chip for each kind of singular site, with its count. A click hides its discs.</dd></div>
+    </dl>
+    <p>With <b>by family</b>, both laths at a knot have one colour where a strand crosses itself or another strand of its family: at 169 of this snowman’s 483 knots. Click a lath: the others fade, and the top bar gives its strand’s number, its family, and its knots as over and under. <b>Esc</b> lets it go.</p>
+    <h3 class="wp-fig-h">What Display can draw</h3>
+    <figure class="wp-fig-in" id="fig-layers"></figure>
+    <p class="wp-tl-t">layers</p>
+    <dl class="wp-tl">
+      <div><dt><b>field, lattice, singular, laths</b></dt><dd>The surface, the lines of the lattice, the discs on singular sites, the laths.</dd></div>
+      <div><dt><b>strain, orient</b></dt><dd>To judge a lattice by eye: an even lattice shows pale bars, and arrows in the colour of the lattice lines. The arrows turn amber, then red, where neighbouring ones disagree.</dd></div>
+      <div><dt><b>surface shows</b></dt><dd>What colours the surface: the pattern (<b>field u</b>), a curvature, the direction field or its size field, or plain.</dd></div>
+      <div><dt><b>bounding box</b></dt><dd>The surface’s three sizes in centimetres.</dd></div>
+    </dl>
+    <div class="wp-method wp-method-block" id="m-display-1">
+      <span class="tag">Method · Display</span>
+      <h3>Strands</h3>
+      <p>Inside a triangle a strand joins the middles of two edges, round the site they share. Through an edge it goes on round that edge's other end: one site on its left, the next on its right. It ends at an edge with one triangle, or closes on its start. Round a site with <i>n</i> neighbours lie <i>n</i> such segments, one fewer at the rim, singular or not.</p>
+      <div class="wp-eq"><div class="wp-tex block">\sum_{s} K_s = 2E</div><div class="here"><i>K</i> counts the knots along strand <i>s</i>, <i>E</i> the edges of the lattice. Every knot is passed twice. On the snowman the eleven strands pass 24 to 178 knots each, <b>966 = 2 × 483</b> in all.</div></div>
+    </div>
+    <div class="wp-method wp-method-block" id="m-display-2">
+      <span class="tag">Method · Display</span>
+      <h3>The three families</h3>
+      <p>A family is the colour of a whole strand; the app tries to give strands that cross different ones. On a flat sheet with six neighbours at every site, strands are straight lines and the families their three directions.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-display-3">
+      <span class="tag">Method · Display</span>
+      <h3>Over and under</h3>
+      <div class="wp-eq"><div class="wp-tex block">\mathrm{over}(s,i) = b_s \oplus (i \bmod 2)</div><div class="here"><i>i</i> counts the knots along strand <i>s</i>; ⊕ flips the answer at every odd one. <i>b</i>, 0 or 1 for the whole strand, is set so that the two laths of a knot differ. On the snowman they do at all 483 knots.</div></div>
+      <p>Which lath is over has no rule of its own: the first strand starts under, the rest follows.</p>
+    </div>
+    <div class="wp-method wp-method-block" id="m-display-4">
+      <span class="tag">Method · Display</span>
+      <h3>Further switches of Display</h3>
+      <dl class="wp-tl">
+      <div><dt><b>centre, ref edge</b><span class="w">layers</span></dt><dd>For Local centre: the seed’s centre, and a ring at distance <i>a</i> round it.</dd></div>
+      <div><dt><b>colour opacity</b></dt><dd>Fades the surface’s colouring towards the plain surface. The laths keep theirs.</dd></div>
+      <div><dt><b>parity conflicts, colour conflicts</b><span class="w">the last line of the panel</span></dt><dd>Knots where both laths come out over, or both under; pairs of strands of one colour that cross.</dd></div>
+      <div><dt><b>turntable [°/s]</b></dt><dd>The turning speed. The Turntable button at the cube, or T, starts and stops it.</dd></div>
+    </dl>
+    </div>
+    <details class="wp-method wp-more" id="m-display-more">
+      <summary>Further equations of this part <span>8</span></summary>
+      <div class="wp-eq"><div class="name">What a knot asks of its two strands</div><div class="wp-tex block">b_s \oplus b_q = 1 \oplus \big((i + j) \bmod 2\big)</div><div class="here">Strands s and q pass the knot as their knots i and j. Where no choice of b fits, Model counts a parity conflict.</div></div>
+      <div class="wp-eq"><div class="name">Height of a lath at a knot</div><div class="wp-tex block">z_{\mathrm{under}} = 0.45\,h + \tfrac{1}{2}\,t, \qquad z_{\mathrm{over}} = 0.45\,h + \tfrac{3}{2}\,t</div><div class="here">The lath's middle above the middle of the edge. h is the edge of the surface's mesh (its median when the mesh was made), t the thickness: the upper lath lies one thickness higher.</div></div>
+      <div class="wp-eq"><div class="name">Height between two knots</div><div class="wp-tex block">z(u) = z_0 + (z_1 - z_0)\,\tfrac{1}{2}\,(1 - \cos \pi u)</div><div class="here">A smooth step from the height at one knot, u = 0, to the height at the next, u = 1.</div></div>
+      <div class="wp-eq"><div class="name">The drawn lath as Model opens</div><div class="wp-tex block">w = 0.18\,a, \qquad t = 0.05\,a</div><div class="here">Width and thickness. On the snowman 0.52 cm and 0.14 cm.</div></div>
+      <div class="wp-eq"><div class="name">Pitch of a family</div><div class="wp-tex block">p = \tfrac{\sqrt{3}}{2}\,a</div><div class="here">Distance between neighbouring laths of one family where every site has six neighbours. On the snowman 2.50 cm.</div></div>
+      <div class="wp-eq"><div class="name">Strain of an edge</div><div class="wp-tex block">\varepsilon = \ell / a - 1</div><div class="here">What strain draws on an edge of length ℓ. Full colour at ± 15 %, or at the value typed in ± %.</div></div>
+      <div class="wp-eq"><div class="name">Direction of the lattice at a site</div><div class="wp-tex block">\theta = \tfrac{1}{6}\,\arg \sum_{k=1}^{6} e^{6\mathrm{i}\alpha_k}</div><div class="here">What orient measures at a site with six neighbours; α are the directions to them. The arrow is drawn 30° off the edges.</div></div>
+      <div class="wp-eq"><div class="name">Coherence</div><div class="wp-tex block">\Big|\tfrac{1}{N} \sum_{j=1}^{N} e^{6\mathrm{i}\theta_j}\Big|</div><div class="here">Printed under orient: 1 when all N sites with six neighbours share one direction.</div></div>
+    </details>
+  </section>
+
+  <section class="wp-sec" id="limits" data-nav="Limits" data-icon="close" data-sum="Where the method and the app say no, and what to do then.">
+    <h2>Limits</h2>
+    <div class="wp-lim" role="table">
+      <div class="wp-lim-h" role="row"><span role="columnheader">the limit</span><span role="columnheader">what the app shows</span><span role="columnheader">the way out</span></div>
+      <div role="row"><b role="cell">The edge has a shortest and a longest value</b><span role="cell" data-l="the app shows"><b>Edge</b> and <b>Sites</b> stop where the edge is 6 and 14 edges of the surface’s mesh long: the snowman takes 71 to 389 sites.</span><span role="cell" data-l="the way out">For a finer lattice, <b>Carrier</b> ×2.</span></div>
+      <div role="row"><b role="cell">Fine surfaces are slow</b><span role="cell" data-l="the app shows">The hover text of <b>Carrier</b> ×4 and ×8 says so: they want the graphics card.</span><span role="cell" data-l="the way out">Stay at ×1 or ×2 where the edge allows.</span></div>
+      <div role="row"><b role="cell">The pattern can die</b><span role="cell" data-l="the app shows">With <b>r</b> or <b>b</b> set low no site is left; the line under the two sliders says the seed dies out.</span><span role="cell" data-l="the way out">Set <b>r</b> and <b>b</b> back to −0.080 and 1.20, then <b>re-seed</b>.</span></div>
+      <div role="row"><b role="cell">A frozen lattice does not form on</b><span role="cell" data-l="the app shows">The play bar reads frozen, and its buttons only say so; Density and the sliders do not answer.</span><span role="cell" data-l="the way out"><b>Unfreeze</b> in Edit. It asks first, since the edits go: <b>Export</b> before.</span></div>
+      <div role="row"><b role="cell">A new method or surface drops the edits</b><span role="cell" data-l="the app shows">No question is asked.</span><span role="cell" data-l="the way out"><b>Export</b> before you click another method or open another surface.</span></div>
+      <div role="row"><b role="cell">Leaving while it forms</b><span role="cell" data-l="the app shows">Assemble and Simulate take the lattice as it is at that moment, also half formed.</span><span role="cell" data-l="the way out">Wait until the play bar reaches the step of its slider.</span></div>
+      <div role="row"><b role="cell">Model cannot open a lattice</b><span role="cell" data-l="the app shows"><b>Open a lattice…</b> opens the file in Assemble and says so.</span><span role="cell" data-l="the way out">To change a lattice, grow it again on its surface.</span></div>
+    </div>
+  </section>
+
+  <section class="wp-sec" id="share" data-nav="Sharing" data-icon="export" data-sum="Export and Model option, and how the three workspaces share the lattice.">
+    <h2>Sharing: how the three fit together</h2>
+    <p class="wp-sec-lede">The three workspaces share one lattice. Model cannot yet edit a lattice opened elsewhere: it keeps its own.</p>
+    <div data-part="fit"></div>
+    <p class="wp-tl-t">File menu, Export…</p>
+    <dl class="wp-tl">
+      <div><dt><b>Lattice</b></dt><dd>Model’s lattice as it is now, as an OBJ file whose first line carries the edge <i>a</i> and the scale. Once Assemble or Simulate has opened a lattice, it is that one.</dd></div>
+      <div><dt><b>Surface as a carrier file</b></dt><dd>Model meshes a surface you open once more, evenly, before a lattice forms on it. This saves that mesh as a .lshc file, which opens next time without the wait.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wp-sec" id="words" data-nav="Words" data-icon="info" data-where="the same on all three pages" data-sum="The words these pages use, one line each.">
+    <h2>Words</h2>
+    <div data-part="words"></div>
+  </section>
+
+  <footer class="wp-foot">
+    <p>How the pictures were made. Every lattice on this page was grown in Model on a surface from Examples, with Singular set to Uniform field unless the figure names another method, to step 10&nbsp;000, and saved with Export. The snowman (<span class="wp-mono">snowmen</span> in Examples) is 30&nbsp;cm tall, with the edge Model opens with unless the figure gives another. Three figures show it after Edit: the first screen, Move pair and the knot. There it went through Post Edit, Heal all (163 sites, 16 singular) and Move pair with Accept pressed seven times, until nothing more was suggested (22 singular; the winding fell from 43&nbsp;% to 9&nbsp;%). Laths are drawn as Model draws them, 0.18&nbsp;<i>a</i> wide.</p>
+    <p>How Weave came to be, what was measured, and the works it builds on: <a href="notes.html">Notes</a>.</p>
+  </footer>
+</main>
+
+<script>
+WeavePages.ready(function () {
+  var D = WeavePagesData.snowman, WP = WeavePages, L = WP.layers, f = D.facts, sc = WP.scene(D, 'front');
+  var cm = function (v, n) { return v.toFixed(n) + '\u00a0cm'; };
+  var seenSingular = 0; for (var i = 0; i < f.sites; i++) if (sc.singular(i) && sc.seenSite(i)) seenSingular++;
+  var longest = D.strands.reduce(function (p, s) { return s.knots.length > p.knots.length ? s : p; });
+
+  // the labels name things by their number in the example: say so if the example no longer fits them
+  var expect = function (ok, what) { if (!ok) console.warn('pages/model.html: the first figure no longer fits the example: ' + what); };
+  expect(D.val[61] === 5 && sc.seenSite(61), 'site 61 is labelled "5 neighbours"');
+  expect(D.val[60] === 7 && sc.seenSite(60), 'site 60 is labelled "a 7"');
+  expect(D.val[0] === 3 && sc.seenSite(0), 'site 0 is labelled "a 3"');
+  var nbOf = function (i) { var r = []; for (var e = 0; e < D.E.length / 2; e++) { if (D.E[2 * e] === i) r.push(D.E[2 * e + 1]); else if (D.E[2 * e + 1] === i) r.push(D.E[2 * e]); } return r; };
+  expect(D.val[99] === 6 && sc.seenSite(99) && nbOf(99).every(function (j) { return sc.seenSite(j); }), 'site 99 is labelled "6 neighbours", and all six are seen');
+  var eA = D.E[80], eB = D.E[81], eLen = Math.hypot(D.V[3 * eA] - D.V[3 * eB], D.V[3 * eA + 1] - D.V[3 * eB + 1], D.V[3 * eA + 2] - D.V[3 * eB + 2]) * D.cm;
+  expect(sc.seenKnot(40) && Math.abs(eLen - f.a_cm) < 0.03 * f.a_cm, 'the edge labelled "edge a, about ' + f.a_cm.toFixed(1) + ' cm" is within 3 % of a');
+  expect(sc.seenKnot(45), 'knot 45 is labelled');
+  expect(sc.over(1, D.strands[1].knots.indexOf(45)) && D.strands[1].family === 0 && D.strands[4].knots.indexOf(45) >= 0 && D.strands[4].family === 1, 'at knot 45 the blue lath is said to go over the yellow one');
+  var perFamily = [0, 0, 0]; D.strands.forEach(function (s) { perFamily[s.family]++; });
+  expect(f.strands === 11 && f.closedStrands === 11 && perFamily.join(' ') === '4 4 3', 'the page counts eleven closed strands, four blue, four yellow, three red');
+  var nv = {}; for (var j = 0; j < f.sites; j++) nv[D.val[j]] = (nv[D.val[j]] || 0) + 1;
+  expect(nv[3] === 1 && nv[5] === 15 && nv[7] === 6 && f.singular === 22 && !nv[4] && !nv[8], 'Singular says: one 3, fifteen 5s, six 7s, 3 + 15 - 6 = 12, twenty-two singular sites');
+  var atKnot = {}, oneColour = 0; D.strands.forEach(function (s, si) { s.knots.forEach(function (k) { (atKnot[k] = atKnot[k] || []).push(si); }); });
+  Object.keys(atKnot).forEach(function (k) { var a = atKnot[k]; if (a.length === 2 && D.strands[a[0]].family === D.strands[a[1]].family) oneColour++; });
+  expect(oneColour === 169 && f.knots === 483, 'Display says: at 169 of the 483 knots both laths have one colour');
+
+  WP.figure(document.getElementById('fig-hero'), {
+    data: D, view: 'front', labelPx: 124, labelPxNarrow: 92,
+    maxHeight: function () { return Math.max(300, Math.min(560, window.innerHeight - 230)); },
+    alt: 'The snowman from Examples in three states: the surface, the lattice grown on it, and the laths the lattice gives.',
+    layers: { surface: L.surface, lattice: L.lattice, laths: L.laths, singular: L.singular },
+    states: [
+      { name: 'surface', show: ['surface'], note: 'The surface. Here the snowman from Examples (named snowmen there), set to ' + cm(f.height_cm, 0) + ' tall in File, Model option.' },
+      { name: 'lattice', show: ['surface', 'lattice', 'singular'], note: 'The lattice: grown with Uniform field, then Heal all and Move pair in Edit. ' + f.sites + ' sites, about one edge\u00a0a apart. Most have six neighbours. The discs are the singular sites: ' + f.singular + ' in this lattice, ' + seenSingular + ' of them on this side.' },
+      { name: 'laths', show: ['surface', 'lattice', 'laths'], dim: ['lattice'], note: 'The laths it gives, with ' + f.knots + ' knots. Each lath goes over at one knot and under at the next.' },
+    ],
+    labels: [
+      { text: 'surface', sub: 'set to ' + cm(f.height_cm, 0) + ' tall', at: { box: [0.8, 0.66] }, side: 'right', y: 0.62, show: ['surface'] },
+      { text: 'a 3, at the tip', short: 'a 3', at: { site: 0 }, side: 'left', y: 0.07, show: ['lattice'] },
+      { text: 'singular site', short: 'a 5', sub: '5 neighbours', at: { site: 61 }, side: 'right', y: 0.36, show: ['lattice'] },
+      { text: 'a 7, at the neck', short: 'a 7', at: { site: 60 }, side: 'right', y: 0.55, show: ['lattice'] },
+      { text: 'site', sub: '6 neighbours', at: { site: 99 }, side: 'left', y: 0.2, show: ['lattice'] },
+      { text: 'edge a', sub: 'about ' + cm(f.a_cm, 1), at: { knot: 40 }, mark: true, side: 'right', y: 0.74, show: ['lattice'] },
+      { text: 'lath', at: { mid: [0, 67] }, side: 'left', y: 0.63, show: ['laths'] },
+      { text: 'knot', sub: ['here blue goes', 'over yellow'], at: { knot: 45 }, side: 'right', y: 0.64, show: ['laths'] },
+    ],
+    caption: 'Play steps through it. Blue, yellow and red are the three families of strands.'
+  });
+});
+</script>
+</body>
+</html>
